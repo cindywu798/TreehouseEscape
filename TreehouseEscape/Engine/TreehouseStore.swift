@@ -106,6 +106,45 @@ struct KidsRoomState: Codable {
     var artPlugInserted: Bool = false
     var artMirrorTiles: [Int] = [0, 0, 0] // options 0:☀️, 1:⭐, 2:💎, 3:🌈 -> target [1, 2, 3]
     var artMosaicSolved: Bool = false
+
+    // MARK: Room 7 — The Corner Bakery
+    var pastryBrushTaken: Bool = false
+    var bakBoxDigits: [Int] = [0, 0, 0] // target: 5, 3, 6 (Donuts, Cupcakes, Croissants)
+    var bakBoxUnlocked: Bool = false
+    var bakBoxLootTaken: Bool = false // gives pretzelRing + receiptRoll
+    var bakBoardBrushed: Bool = false // uses pastryBrush -> reveals 8/8 & 45¢ clue
+    var bakSlicesSelected: [Bool] = [false, false, false, false] // [+1, +2, +3, +5] eighths + 2/8 on stand -> 8/8
+    var bakCakeSolved: Bool = false
+    var bakStemTaken: Bool = false // gives brassStem
+    var bakReceiptInserted: Bool = false
+    var bakCoinCents: Int = 0 // target: 45 cents using +5¢, +10¢, +25¢
+    var bakRegisterSolved: Bool = false
+
+    // MARK: Room 8 — Children's Science Museum
+    var uvFlashlightTaken: Bool = false
+    var musBoxDigits: [Int] = [0, 0, 0] // target: 4, 5, 2 (Dino Eggs, Geodes, Ambers)
+    var musBoxUnlocked: Bool = false
+    var musBoxLootTaken: Bool = false // gives dinoBow + circuitBattery
+    var musNotebookRevealed: Bool = false // uses uvFlashlight -> reveals Red ON, Yellow OFF, Blue ON
+    var musMagnetPicked: [Bool] = [false, false, false, false, false] // 0:Paperclip(T), 1:Wood(F), 2:Bolt(T), 3:Eraser(F), 4:Key(T)
+    var musMagnetSolved: Bool = false
+    var musShaftTaken: Bool = false // gives fossilShaft
+    var musBatteryInserted: Bool = false
+    var musSwitches: [Bool] = [false, false, false] // target: [true, false, true] (Red ON, Yellow OFF, Blue ON)
+    var musCircuitSolved: Bool = false
+
+    // MARK: Room 9 — The Cozy Pet Shop
+    var petBrushTaken: Bool = false
+    var petBoxDigits: [Int] = [0, 0, 0] // target: 6, 2, 5 (Tennis Balls, Red Bones, Blue Fish)
+    var petBoxUnlocked: Bool = false
+    var petBoxLootTaken: Bool = false // gives pawBow + scalePin
+    var petMatBrushed: Bool = false // uses petBrush -> reveals 12 g treat bag clue
+    var petDietChoices: [Int] = [-1, -1, -1, -1] // Puppy(0:Bone), Kitty(1:Fish), Bunny(2:Carrot), Parrot(3:Seeds) -> target [0, 1, 2, 3]
+    var petSnackSolved: Bool = false
+    var petShaftTaken: Bool = false // gives collarShaft
+    var petPinInserted: Bool = false
+    var petWeightsSelected: [Bool] = [false, false, false, false] // [2, 3, 5, 7] g -> target 12 g (5+7 or 2+3+7)
+    var petScaleSolved: Bool = false
 }
 
 @MainActor
@@ -341,6 +380,24 @@ final class TreehouseStore: ObservableObject {
                 id: "shapes", emoji: "🔷",
                 title: KText("Polygon Sides Gallery", "几何图形边数"),
                 note: KText("Triangle = 3 sides, Pentagon = 5 sides, Hexagon = 6 sides → Paint Box 3 - 5 - 6!", "三角形=3边，五边形=5边，六边形=6边 → 颜料箱 3 - 5 - 6！")
+            ))
+        case .bakDisplayCase:
+            addSticker(KidsClueSticker(
+                id: "pastries", emoji: "🍩",
+                title: KText("Pastry Display Count", "甜品橱窗数量"),
+                note: KText("5 Pink Donuts · 3 Cherry Cupcakes · 6 Golden Croissants → Recipe Box 5 - 3 - 6!", "5个粉甜甜圈 · 3个樱桃纸杯蛋糕 · 6个黄金可颂 → 配方箱 5 - 3 - 6！")
+            ))
+        case .musFossilCase:
+            addSticker(KidsClueSticker(
+                id: "fossils", emoji: "🦕",
+                title: KText("Fossil Display Count", "化石展柜数量"),
+                note: KText("4 Dino Eggs · 5 Purple Geodes · 2 Golden Ambers → Specimen Box 4 - 5 - 2!", "4颗恐龙蛋 · 5块紫晶洞 · 2块金琥珀 → 标本箱 4 - 5 - 2！")
+            ))
+        case .petToyShelf:
+            addSticker(KidsClueSticker(
+                id: "pettoys", emoji: "🎾",
+                title: KText("Pet Toy Shelf Count", "萌宠玩具数量"),
+                note: KText("6 Tennis Balls · 2 Red Dog Bones · 5 Blue Plush Fish → Treat Box 6 - 2 - 5!", "6颗黄网球 · 2根红骨头 · 5条蓝鱼玩偶 → 零食箱 6 - 2 - 5！")
             ))
         default:
             break
@@ -1305,6 +1362,425 @@ final class TreehouseStore: ObservableObject {
         }
     }
 
+    // MARK: - ROOM 7: THE CORNER BAKERY
+
+    func pickupPastryBrush() {
+        guard !state.pastryBrushTaken else { return }
+        var s = state; s.pastryBrushTaken = true; state = s
+        addItem(.pastryBrush)
+    }
+
+    func brushBakeryBoard() {
+        guard !state.bakBoardBrushed else { return }
+        if selectedItem == .pastryBrush {
+            useUpItem(.pastryBrush)
+            var s = state; s.bakBoardBrushed = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            addSticker(KidsClueSticker(
+                id: "bakerNote", emoji: "🍰",
+                title: KText("Baker's Secret Note", "面包师的秘密笔记"),
+                note: KText("Fill the Cake Stand from 2/8 up to 8/8 (1 Whole Cake), and ring up 45¢ on the Cash Register!", "把蛋糕盘从 2/8 补满到 8/8（1整个蛋糕），并在收银机凑出 45¢！")
+            ))
+            cheerToast(t("Flour dusted off! Read the 8/8 cake & 45¢ register clues!", "面粉刷干净啦！露出 8/8 蛋糕与 45¢ 收银线索！"), happy: true)
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("White flour hides the note! Select your Blue Pastry Brush first.", "白面粉盖住了字迹！先选中「蓝色硅胶烘焙刷」吧。"), happy: false)
+        }
+    }
+
+    func stepBakBoxDigit(at idx: Int, delta: Int) {
+        guard !state.bakBoxUnlocked else { return }
+        var s = state
+        s.bakBoxDigits[idx] = (s.bakBoxDigits[idx] + delta + 10) % 10
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        if s.bakBoxDigits == [5, 3, 6] {
+            s.bakBoxUnlocked = true
+            state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            cheerToast(t("Sweet counting! The Pink Recipe Lockbox popped open!", "数得真准！粉色金属配方密码盒弹开啦！"), happy: true)
+        } else {
+            state = s
+        }
+    }
+
+    func collectBakBoxLoot() {
+        guard state.bakBoxUnlocked && !state.bakBoxLootTaken else { return }
+        var s = state; s.bakBoxLootTaken = true; state = s
+        addItem(.pretzelRing)
+        addItem(.receiptRoll)
+        cheerToast(t("Got Golden Pretzel Bow & Pink Receipt Roll!", "获得「金色椒盐钥匙头」和「粉色收银纸卷」！"), happy: true)
+    }
+
+    var currentBakEighths: Int {
+        let vals = [1, 2, 3, 5]
+        return 2 + state.bakSlicesSelected.enumerated().reduce(0) { acc, pair in
+            acc + (pair.element ? vals[pair.offset] : 0)
+        }
+    }
+
+    func toggleBakSlice(_ idx: Int) {
+        guard !state.bakCakeSolved else { return }
+        var s = state
+        s.bakSlicesSelected[idx].toggle()
+        state = s
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        if currentBakEighths == 8 {
+            var s2 = state
+            s2.bakCakeSolved = true
+            state = s2
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            cheerToast(t("8/8 = 1 Whole Cake! The cake stand drawer popped open!", "8/8 = 1 个完整大蛋糕！蛋糕架暗屉弹开啦！"), happy: true)
+        }
+    }
+
+    func collectBakStem() {
+        guard state.bakCakeSolved && !state.bakStemTaken else { return }
+        var s = state; s.bakStemTaken = true; state = s
+        addItem(.brassStem)
+    }
+
+    func insertReceiptRoll() {
+        guard !state.bakReceiptInserted else { return }
+        if selectedItem == .receiptRoll {
+            useUpItem(.receiptRoll)
+            var s = state; s.bakReceiptInserted = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playPickupSparkle()
+            cheerToast(t("Receipt Roll loaded! Now count out 45¢ in coins!", "收银纸卷装好啦！现在凑出正好 45¢ 零钱吧！"), happy: true)
+            checkBakRegisterSolved()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Select Pink Receipt Roll from your Backpack first!", "请先选中「粉色收银纸卷」！"), happy: false)
+        }
+    }
+
+    func addBakCoin(_ cents: Int) {
+        guard !state.bakRegisterSolved else { return }
+        var s = state
+        if s.bakCoinCents + cents > 45 {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Over 45¢! Tap Clear Coins and try a smaller coin.", "超过 45¢ 啦！点「清零」重新凑出正好 45¢ 吧！"), happy: false)
+            return
+        }
+        s.bakCoinCents += cents
+        state = s
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playCandyBell(index: cents == 25 ? 3 : (cents == 10 ? 2 : 1))
+        checkBakRegisterSolved()
+    }
+
+    func clearBakCoins() {
+        guard !state.bakRegisterSolved else { return }
+        var s = state; s.bakCoinCents = 0; state = s
+        KidsHaptics.shared.pop()
+    }
+
+    private func checkBakRegisterSolved() {
+        var s = state
+        guard !s.bakRegisterSolved, s.bakReceiptInserted, s.bakCoinCents == 45 else { return }
+        s.bakRegisterSolved = true
+        state = s
+        KidsHaptics.shared.cheer()
+        MarimbaSoundEngine.shared.playMagicCraft()
+        cheerToast(t("Cha-ching! 45¢ paid — the Mint Bakery Door bolt unlocked!", "叮当！正好 45¢ 收银完成，1号墙薄荷绿店门门栓已松开！"), happy: true)
+    }
+
+    func tryEscapeCornerBakery() {
+        if !state.bakRegisterSolved {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Ring up 45¢ at the Cash Register on Wall 4 first!", "先去4号墙复古收银机装入纸卷并凑出 45¢ 吧！"), happy: false)
+            return
+        }
+        if selectedItem == .bakeryKey {
+            useUpItem(.bakeryKey)
+            completeCurrentRoom()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Door bolt is open! Select your Golden Pretzel Key!", "门栓已松开！快选中拼好的「完整面包店金钥匙」吧！"), happy: false)
+        }
+    }
+
+    // MARK: - ROOM 8: CHILDREN'S SCIENCE MUSEUM
+
+    func pickupUvFlashlight() {
+        guard !state.uvFlashlightTaken else { return }
+        var s = state; s.uvFlashlightTaken = true; state = s
+        addItem(.uvFlashlight)
+    }
+
+    func revealMuseumNotebook() {
+        guard !state.musNotebookRevealed else { return }
+        if selectedItem == .uvFlashlight {
+            useUpItem(.uvFlashlight)
+            var s = state; s.musNotebookRevealed = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            addSticker(KidsClueSticker(
+                id: "circuitCode", emoji: "⚡",
+                title: KText("UV Circuit Blueprint", "紫外线电路图纸"),
+                note: KText("Wall 4 Circuit Switches: 🔴 Red = ON · 🟡 Yellow = OFF · 🔵 Blue = ON! (Only iron & steel stick to magnets!)", "4号墙电路开关：🔴红=开 · 🟡黄=关 · 🔵蓝=开！（磁铁只吸铁和钢哦！）")
+            ))
+            cheerToast(t("UV glow revealed the Circuit Switch Code (Red ON · Yellow OFF · Blue ON)!", "紫外线照出隐藏笔记：🔴红开 · 🟡黄关 · 🔵蓝开！"), happy: true)
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Invisible ink! Select your Purple UV Flashlight first.", "笔记上是隐形墨水！先选中「紫色紫外线手电」照一照吧。"), happy: false)
+        }
+    }
+
+    func stepMusBoxDigit(at idx: Int, delta: Int) {
+        guard !state.musBoxUnlocked else { return }
+        var s = state
+        s.musBoxDigits[idx] = (s.musBoxDigits[idx] + delta + 10) % 10
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        if s.musBoxDigits == [4, 5, 2] {
+            s.musBoxUnlocked = true
+            state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            cheerToast(t("Junior Paleontologist! The Navy Specimen Lockbox opened!", "小小古生物学家！蓝金标本密码箱弹开啦！"), happy: true)
+        } else {
+            state = s
+        }
+    }
+
+    func collectMusBoxLoot() {
+        guard state.musBoxUnlocked && !state.musBoxLootTaken else { return }
+        var s = state; s.musBoxLootTaken = true; state = s
+        addItem(.dinoBow)
+        addItem(.circuitBattery)
+        cheerToast(t("Got Brass Dino Key Head & 9V Museum Battery!", "获得「黄铜恐龙钥匙头」和「9V 科学电池」！"), happy: true)
+    }
+
+    func tapMagnetObject(_ idx: Int) {
+        guard !state.musMagnetSolved else { return }
+        let magnetic = [true, false, true, false, true] // Paperclip, Wood, Steel Bolt, Eraser, Iron Key
+        if !magnetic[idx] {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Wood and rubber don't stick to magnets! Pick iron & steel items.", "木头和橡皮擦不会被磁铁吸住哦！找找铁和钢制品吧！"), happy: false)
+            return
+        }
+        var s = state
+        guard !s.musMagnetPicked[idx] else { return }
+        s.musMagnetPicked[idx] = true
+        KidsHaptics.shared.pop()
+        MarimbaSoundEngine.shared.playCandyBell(index: idx % 4)
+        if s.musMagnetPicked[0] && s.musMagnetPicked[2] && s.musMagnetPicked[4] {
+            s.musMagnetSolved = true
+            state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            cheerToast(t("Magnet Pro! All 3 metal items attracted — Exhibit Drawer popped open!", "磁铁实验满分！3 件铁钢物品全吸住了，展品抽屉弹开啦！"), happy: true)
+        } else {
+            state = s
+        }
+    }
+
+    func collectFossilShaft() {
+        guard state.musMagnetSolved && !state.musShaftTaken else { return }
+        var s = state; s.musShaftTaken = true; state = s
+        addItem(.fossilShaft)
+    }
+
+    func insertCircuitBattery() {
+        guard !state.musBatteryInserted else { return }
+        if selectedItem == .circuitBattery {
+            useUpItem(.circuitBattery)
+            var s = state; s.musBatteryInserted = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playPickupSparkle()
+            checkMusCircuitSolved()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Select 9V Museum Battery from your Backpack first!", "请先选中「9V 科学电池」！"), happy: false)
+        }
+    }
+
+    func toggleMusSwitch(_ idx: Int) {
+        guard !state.musCircuitSolved else { return }
+        var s = state
+        s.musSwitches[idx].toggle()
+        state = s
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        checkMusCircuitSolved()
+    }
+
+    private func checkMusCircuitSolved() {
+        var s = state
+        guard !s.musCircuitSolved, s.musBatteryInserted, s.musSwitches == [true, false, true] else { return }
+        s.musCircuitSolved = true
+        state = s
+        KidsHaptics.shared.cheer()
+        MarimbaSoundEngine.shared.playMagicCraft()
+        cheerToast(t("⚡ Circuit Powered! All 7 gallery bulbs glow & the Museum Exit unlocked!", "⚡ 电路接通啦！7 盏灯泡全亮，1号墙展厅大门锁扣已松开！"), happy: true)
+    }
+
+    func tryEscapeScienceMuseum() {
+        if !state.musCircuitSolved {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Power up the Electric Circuit Wall on Wall 4 first!", "先去4号墙装入电池并按图纸拨好电路开关吧！"), happy: false)
+            return
+        }
+        if selectedItem == .museumKey {
+            useUpItem(.museumKey)
+            completeCurrentRoom()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Exit latch is powered! Select your Golden Dino Key!", "大门已通电解锁！快选中拼好的「完整恐龙博物馆钥匙」吧！"), happy: false)
+        }
+    }
+
+    // MARK: - ROOM 9: THE COZY PET SHOP
+
+    func pickupPetBrush() {
+        guard !state.petBrushTaken else { return }
+        var s = state; s.petBrushTaken = true; state = s
+        addItem(.petBrush)
+    }
+
+    func brushPawMat() {
+        guard !state.petMatBrushed else { return }
+        if selectedItem == .petBrush {
+            useUpItem(.petBrush)
+            var s = state; s.petMatBrushed = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            addSticker(KidsClueSticker(
+                id: "scaleClue", emoji: "⚖️",
+                title: KText("Pet Treat Weight Tag", "宠物零食重量签"),
+                note: KText("The Golden Pet Treats Bag weighs exactly 12 g! Balance the brass scale on Wall 4 with weights totaling 12 g.", "宠物零食袋正好重 12 g！去4号墙用砝码在黄铜天平凑出 12 g 配平吧！")
+            ))
+            cheerToast(t("Clean & fluffy! You found the 12 g Treat Weight Clue!", "刷干净啦！草垫下面写着「宠物零食袋正好重 12 g」！"), happy: true)
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Covered in sand & fur! Select your Soft Pet Brush first.", "草垫沾满了沙子和浮毛！先选中「柔软宠物梳」刷一刷吧。"), happy: false)
+        }
+    }
+
+    func stepPetBoxDigit(at idx: Int, delta: Int) {
+        guard !state.petBoxUnlocked else { return }
+        var s = state
+        s.petBoxDigits[idx] = (s.petBoxDigits[idx] + delta + 10) % 10
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        if s.petBoxDigits == [6, 2, 5] {
+            s.petBoxUnlocked = true
+            state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            cheerToast(t("Pawsome counting! The Coral Paw Lockbox clicked open!", "数得真棒！珊瑚橘爪印密码箱弹开啦！"), happy: true)
+        } else {
+            state = s
+        }
+    }
+
+    func collectPetBoxLoot() {
+        guard state.petBoxUnlocked && !state.petBoxLootTaken else { return }
+        var s = state; s.petBoxLootTaken = true; state = s
+        addItem(.pawBow)
+        addItem(.scalePin)
+        cheerToast(t("Got Golden Paw Head & Brass Scale Pointer!", "获得「金色爪印钥匙头」和「黄铜天平指针」！"), happy: true)
+    }
+
+    func pickPetDiet(row: Int, choice: Int) {
+        guard !state.petSnackSolved else { return }
+        var s = state
+        s.petDietChoices[row] = choice
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        if s.petDietChoices == [0, 1, 2, 3] {
+            s.petSnackSolved = true
+            state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            cheerToast(t("Junior Vet Star! Every pet got their healthy snack — drawer opened!", "小小萌宠营养师！四只小动物吃得超开心，暗屉弹开啦！"), happy: true)
+        } else {
+            state = s
+        }
+    }
+
+    func collectCollarShaft() {
+        guard state.petSnackSolved && !state.petShaftTaken else { return }
+        var s = state; s.petShaftTaken = true; state = s
+        addItem(.collarShaft)
+    }
+
+    func insertScalePin() {
+        guard !state.petPinInserted else { return }
+        if selectedItem == .scalePin {
+            useUpItem(.scalePin)
+            var s = state; s.petPinInserted = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playPickupSparkle()
+            checkPetScaleSolved()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Select Brass Scale Pointer from your Backpack first!", "请先选中「黄铜天平指针」！"), happy: false)
+        }
+    }
+
+    var currentPetGrams: Int {
+        let vals = [2, 3, 5, 7]
+        return state.petWeightsSelected.enumerated().reduce(0) { acc, pair in
+            acc + (pair.element ? vals[pair.offset] : 0)
+        }
+    }
+
+    func togglePetWeight(_ idx: Int) {
+        guard !state.petScaleSolved else { return }
+        var s = state
+        s.petWeightsSelected[idx].toggle()
+        state = s
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        checkPetScaleSolved()
+    }
+
+    private func checkPetScaleSolved() {
+        var s = state
+        guard !s.petScaleSolved, s.petPinInserted, currentPetGrams == 12 else { return }
+        s.petScaleSolved = true
+        state = s
+        KidsHaptics.shared.cheer()
+        MarimbaSoundEngine.shared.playMagicCraft()
+        cheerToast(t("⚖️ Perfect 12 g Balance! The Yellow Park Dutch Door unlocked!", "⚖️ 完美配平 12 g！1号墙黄色公园花园门已松开！"), happy: true)
+    }
+
+    func tryEscapePetShop() {
+        if !state.petScaleSolved {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Balance the 12 g Brass Scale on Wall 4 first!", "先去4号墙插入指针并配平 12 g 黄铜天平吧！"), happy: false)
+            return
+        }
+        if selectedItem == .petKey {
+            useUpItem(.petKey)
+            completeCurrentRoom()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Park gate latch is open! Select your Golden Paw-Tag Key!", "公园大门已松开！快选中拼好的「完整金色爪印钥匙」吧！"), happy: false)
+        }
+    }
+
     // MARK: - Complete Room
 
     private func completeCurrentRoom() {
@@ -1632,12 +2108,159 @@ final class TreehouseStore: ObservableObject {
                 clue: KText("Select your Master Artist Key and swing open the studio door!", "选中「完整艺术画室钥匙」打开画室门参加艺术展吧！"),
                 answer: KText("Wall 1 → Studio Balcony Door → select Master Artist Key → Open!", "1号墙→画室门→选中完整艺术画室钥匙→开门通关！")
             )
+
+        case .cornerBakery:
+            if !s.pastryBrushTaken {
+                return KidsHintStep(
+                    pipSay: KText("Grab the Blue Pastry Brush on Wall 2's prep counter!", "先去2号墙烘焙台拿上「蓝色硅胶烘焙刷」吧！"),
+                    clue: KText("It is resting right on the flour-dusted cutting board on the left.", "就在左边撒满面粉的木案板上！"),
+                    answer: KText("Wall 2 → tap Blue Pastry Brush.", "2号墙→点击拾取「蓝色硅胶烘焙刷」。")
+                )
+            }
+            if !s.bakBoardBrushed {
+                return KidsHintStep(
+                    pipSay: KText("Dust off the flour-covered Prep Board on Wall 2!", "用烘焙刷扫开2号墙案板上的白面粉吧！"),
+                    clue: KText("Select Blue Pastry Brush to reveal the baker's 8/8 & 45¢ note.", "选中「蓝色硅胶烘焙刷」刷开面粉，露出 8/8 与 45¢ 秘密笔记！"),
+                    answer: KText("Wall 2 → Flour Prep Board → select Blue Pastry Brush → Dust Off Flour!", "2号墙→撒粉木案板→选中烘焙刷→刷开面粉！")
+                )
+            }
+            if !s.bakBoxUnlocked || !s.bakBoxLootTaken {
+                return KidsHintStep(
+                    pipSay: KText("Count the treats in Wall 1's Glass Pastry Display Case!", "数一数1号墙玻璃橱窗三层甜品各有几个！"),
+                    clue: KText("5 Donuts · 3 Cherry Cupcakes · 6 Croissants → enter on Wall 2's Pink Recipe Lockbox.", "5个粉甜甜圈 · 3个樱桃蛋糕 · 6个可颂 → 填入2号墙粉色配方箱！"),
+                    answer: KText("Wall 2 → Pink Recipe Lockbox → enter 5 - 3 - 6 → Collect Pretzel Bow & Receipt Roll!", "2号墙→粉色配方箱→输入 5 - 3 - 6 → 拿取椒盐钥匙头与收银纸卷！")
+                )
+            }
+            if !s.bakCakeSolved || !s.bakStemTaken {
+                return KidsHintStep(
+                    pipSay: KText("Complete 1 Whole Cake (8/8) on Wall 3's Cake Stand!", "去3号墙把蛋糕分数盘拼满 8/8（1 整个蛋糕）吧！"),
+                    clue: KText("The stand already has 2/8 — add slices totaling 6/8 (like +1/8, +2/8, +3/8 or +1/8, +5/8)!", "蛋糕盘已有 2/8，再补上 6/8（比如 1/8+2/8+3/8 或 1/8+5/8）就满 8/8 啦！"),
+                    answer: KText("Wall 3 → Cake Stand → pick +1/8 & +5/8 (or +1/8, +2/8, +3/8) → Collect Brass Key Blade!", "3号墙→蛋糕盘→点选 +1/8 与 +5/8 → 拿「黄铜钥匙齿」！")
+                )
+            }
+            if !s.backpack.contains(.bakeryKey) {
+                return KidsHintStep(
+                    pipSay: KText("Assemble the Golden Pretzel Key in your Backpack!", "在小书包里拼好「完整面包店金钥匙」吧！"),
+                    clue: KText("Combine Golden Pretzel Bow + Brass Key Blade.", "点「拼合」→ 金色椒盐钥匙头 → 黄铜钥匙齿。"),
+                    answer: KText("Tap Combine → Golden Pretzel Bow → Brass Key Blade → Golden Pretzel Key!", "拼合得到「完整面包店金钥匙」！")
+                )
+            }
+            if !s.bakRegisterSolved {
+                return KidsHintStep(
+                    pipSay: KText("Ring up 45¢ at the Vintage Cash Register on Wall 4!", "去4号墙薄荷绿复古收银机凑出 45¢ 吧！"),
+                    clue: KText("Load Pink Receipt Roll, then tap coins adding up to 45¢ (e.g., 25¢ + 10¢ + 10¢)!", "先装入粉色收银纸卷，再点击硬币凑齐 45¢（例如 25¢ + 10¢ + 10¢）！"),
+                    answer: KText("Load Receipt Roll → tap +25¢, +10¢, +10¢ (= 45¢)!", "装入纸卷→点 +25¢、+10¢、+10¢（共 45¢）！")
+                )
+            }
+            return KidsHintStep(
+                pipSay: KText("The Mint Bakery Door on Wall 1 is ready to open!", "1号墙薄荷绿面包店大门门栓已经松开啦！"),
+                clue: KText("Select your Golden Pretzel Key and open the shop!", "选中「完整面包店金钥匙」开门迎客吧！"),
+                answer: KText("Wall 1 → Bakery Door → select Golden Pretzel Key → Open!", "1号墙→面包店门→选中完整面包店金钥匙→开门通关！")
+            )
+
+        case .scienceMuseum:
+            if !s.uvFlashlightTaken {
+                return KidsHintStep(
+                    pipSay: KText("Grab the Purple UV Flashlight on Wall 2's Discovery Bench!", "先去2号墙探索工作台拿起「紫色紫外线手电」吧！"),
+                    clue: KText("It is right behind the open spiral Field Notebook on the left.", "就在左边摊开的科学观察笔记后面！"),
+                    answer: KText("Wall 2 → tap Purple UV Flashlight.", "2号墙→点击拾取「紫色紫外线手电」。")
+                )
+            }
+            if !s.musNotebookRevealed {
+                return KidsHintStep(
+                    pipSay: KText("Shine your UV Flashlight on the Field Notebook on Wall 2!", "用紫外线手电照一照2号墙的科学观察笔记吧！"),
+                    clue: KText("Select Purple UV Flashlight to reveal the invisible Circuit Switch Code.", "选中「紫色紫外线手电」照亮隐形电路开关图纸！"),
+                    answer: KText("Wall 2 → Field Notebook → select UV Flashlight → Shine UV Light!", "2号墙→观察笔记→选紫外线手电→照出开关密码！")
+                )
+            }
+            if !s.musBoxUnlocked || !s.musBoxLootTaken {
+                return KidsHintStep(
+                    pipSay: KText("Count the fossils & gems in Wall 1's Display Case!", "数一数1号墙恐龙化石展柜三层各有几件展品！"),
+                    clue: KText("4 Dino Eggs · 5 Purple Geodes · 2 Golden Ambers → enter on Wall 2's Navy Specimen Box.", "4颗恐龙蛋 · 5块紫晶洞 · 2块金琥珀 → 输入2号墙蓝金标本箱！"),
+                    answer: KText("Wall 2 → Navy Specimen Box → enter 4 - 5 - 2 → Collect Dino Head & 9V Battery!", "2号墙→标本箱→输入 4 - 5 - 2 → 收下恐龙钥匙头与 9V 电池！")
+                )
+            }
+            if !s.musMagnetSolved || !s.musShaftTaken {
+                return KidsHintStep(
+                    pipSay: KText("Run the Magnetism Experiment on Wall 3!", "去3号墙做一做磁铁吸物科学实验吧！"),
+                    clue: KText("Tap ONLY the 3 iron & steel items (Paperclip, Steel Bolt, Iron Key) — skip wood and rubber!", "只点能被磁铁吸住的 3 件铁钢物品（回形针、钢螺栓、铁钥匙），别点木块和橡皮！"),
+                    answer: KText("Wall 3 → Magnetism Lab → tap Paperclip, Steel Bolt, Iron Key → Collect Steel Key Shaft!", "3号墙→依次点 回形针、钢螺栓、铁钥匙 → 拿「精钢钥匙杆」！")
+                )
+            }
+            if !s.backpack.contains(.museumKey) {
+                return KidsHintStep(
+                    pipSay: KText("Snap your Museum Key halves together in your Backpack!", "在小书包里拼好「完整恐龙博物馆钥匙」吧！"),
+                    clue: KText("Combine Brass Dino Key Head + Steel Key Shaft.", "点「拼合」→ 黄铜恐龙钥匙头 → 精钢钥匙杆。"),
+                    answer: KText("Tap Combine → Brass Dino Key Head → Steel Key Shaft → Golden Dino Key!", "拼合得到「完整恐龙博物馆钥匙」！")
+                )
+            }
+            if !s.musCircuitSolved {
+                return KidsHintStep(
+                    pipSay: KText("Power up the Electric Circuit Wall on Wall 4!", "去4号墙点亮三开关电路实验墙吧！"),
+                    clue: KText("Insert 9V Museum Battery, then match the UV Blueprint: Red ON · Yellow OFF · Blue ON!", "装上 9V 电池，再按紫外线图纸拨好开关：红开 · 黄关 · 蓝开！"),
+                    answer: KText("Insert 9V Battery → flip 🔴 Red ON and 🔵 Blue ON (leave 🟡 Yellow OFF)!", "装入电池→打开🔴红开关和🔵蓝开关（🟡黄保持关）！")
+                )
+            }
+            return KidsHintStep(
+                pipSay: KText("The Oak Museum Exit Door on Wall 1 is powered and ready!", "1号墙展厅大门已通电解锁啦！"),
+                clue: KText("Select your Golden Dino Key and join the courtyard parade!", "选中「完整恐龙博物馆钥匙」出门看庭院恐龙巡游吧！"),
+                answer: KText("Wall 1 → Museum Exit Door → select Golden Dino Key → Open!", "1号墙→展厅大门→选中恐龙博物馆钥匙→开门通关！")
+            )
+
+        case .petShop:
+            if !s.petBrushTaken {
+                return KidsHintStep(
+                    pipSay: KText("Pick up the yellow Soft Pet Brush on Wall 2's grooming counter!", "先去2号墙宠物美容台拿起黄色「柔软宠物梳」吧！"),
+                    clue: KText("It is right next to the woven Paw Mat on the wooden counter.", "就在木桌上爪印编织草垫旁边！"),
+                    answer: KText("Wall 2 → tap Soft Pet Brush.", "2号墙→点击拾取「柔软宠物梳」。")
+                )
+            }
+            if !s.petMatBrushed {
+                return KidsHintStep(
+                    pipSay: KText("Brush the sand & fur off Wall 2's Sandy Paw Mat!", "用宠物软梳把2号墙爪印草垫刷干净吧！"),
+                    clue: KText("Select Soft Pet Brush to uncover the 12 g Pet Treat weight tag.", "选中「柔软宠物梳」刷净草垫，露出 12 g 零食袋重量签！"),
+                    answer: KText("Wall 2 → Sandy Paw Mat → select Soft Pet Brush → Brush Clean!", "2号墙→沙尘草垫→选宠物软梳→刷干净！")
+                )
+            }
+            if !s.petBoxUnlocked || !s.petBoxLootTaken {
+                return KidsHintStep(
+                    pipSay: KText("Count the pet toys on Wall 1's wooden shelf!", "数一数1号墙萌宠玩具架三层各有几个玩具！"),
+                    clue: KText("6 Tennis Balls · 2 Red Dog Bones · 5 Blue Fish → enter on Wall 2's Coral Paw Lockbox.", "6颗网球 · 2根红骨头 · 5条蓝鱼 → 填入2号墙珊瑚橘爪印箱！"),
+                    answer: KText("Wall 2 → Coral Paw Lockbox → enter 6 - 2 - 5 → Collect Paw Head & Scale Pointer!", "2号墙→爪印箱→输入 6 - 2 - 5 → 拿取爪印钥匙头与天平指针！")
+                )
+            }
+            if !s.petSnackSolved || !s.petShaftTaken {
+                return KidsHintStep(
+                    pipSay: KText("Feed every pet their healthy snack at Wall 3's Pet Snack Bar!", "去3号墙萌宠健康零食台给 4 只小动物配好食物吧！"),
+                    clue: KText("Puppy → Bone, Kitty → Fish, Bunny → Carrot, Parrot → Seeds!", "小狗配骨头、小猫配小鱼、小兔配胡萝卜、鹦鹉配瓜子！"),
+                    answer: KText("Wall 3 → Pet Snack Bar → 🦴, 🐟, 🥕, 🌻 → Collect Silver Key Blade!", "3号墙→依次选 🦴、🐟、🥕、🌻 → 拿「银色项圈钥匙齿」！")
+                )
+            }
+            if !s.backpack.contains(.petKey) {
+                return KidsHintStep(
+                    pipSay: KText("Assemble the Golden Paw-Tag Key in your Backpack!", "在小书包里拼好「完整金色爪印钥匙」吧！"),
+                    clue: KText("Combine Golden Paw Head + Silver Key Blade.", "点「拼合」→ 金色爪印钥匙头 → 银色项圈钥匙齿。"),
+                    answer: KText("Tap Combine → Golden Paw Head → Silver Key Blade → Golden Paw-Tag Key!", "拼合得到「完整金色爪印钥匙」！")
+                )
+            }
+            if !s.petScaleSolved {
+                return KidsHintStep(
+                    pipSay: KText("Balance the 12 g Brass Scale on Wall 4!", "去4号墙配平 12 g 黄铜双盘天平吧！"),
+                    clue: KText("Insert Brass Scale Pointer, then pick weights adding to 12 g (5+7 or 2+3+7)!", "插上天平指针，再点选相加等于 12 g 的黄铜砝码（5+7 或 2+3+7）！"),
+                    answer: KText("Insert Scale Pointer → pick 5 g + 7 g (= 12 g)!", "插上指针→点选 5 g 与 7 g（共 12 g）！")
+                )
+            }
+            return KidsHintStep(
+                pipSay: KText("The Sunny Yellow Park Door on Wall 1 is unlocked and waiting!", "1号墙黄色公园荷兰门已经松开锁扣啦！"),
+                clue: KText("Select your Golden Paw-Tag Key and head out to the park!", "选中「完整金色爪印钥匙」推开公园门吧！"),
+                answer: KText("Wall 1 → Yellow Park Door → select Golden Paw-Tag Key → Open!", "1号墙→公园门→选中金色爪印钥匙→开门通关！")
+            )
         }
     }
 
     // MARK: - Persistence
 
-    private static let sessKey = "TreehouseEscape.sessions.v2"
+    private static let sessKey = "TreehouseEscape.sessions.v3"
     private static let recKey  = "TreehouseEscape.records.v1"
 
     private func saveAll() {

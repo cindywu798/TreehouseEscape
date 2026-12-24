@@ -201,6 +201,78 @@ struct KidsRoomWallView: View {
         case (.artStudio, .left): // art_w4: Stained-Glass Symmetry Mosaic (center)
             realSpot(KText("Mirror Symmetry Mosaic", "镜面对称彩绘墙"), solved: s.artMosaicSolved,
                      x: 0.50, y: 0.42, rw: 0.44, rh: 0.70, w: w, h: h) { store.openModal(.artSymmetry) }
+
+        // MARK: ROOM 7 — THE CORNER BAKERY
+        case (.cornerBakery, .front): // bak_w1: Glass Pastry Display (left), Mint Front Door (right)
+            realSpot(KText("Pastry Display Case", "甜品玻璃橱窗"), solved: s.bakBoxUnlocked,
+                     x: 0.255, y: 0.58, rw: 0.40, rh: 0.60, w: w, h: h) { store.openModal(.bakDisplayCase) }
+            realSpot(s.bakRegisterSolved ? KText("Bakery Door (Ready!)", "面包店门（已解锁！）") : KText("Mint Bakery Door", "薄荷绿店门"),
+                     solved: s.escaped, x: 0.75, y: 0.50, rw: 0.23, rh: 0.76, w: w, h: h) { store.openModal(.bakExitDoor) }
+
+        case (.cornerBakery, .right): // bak_w2: Flour Cutting Board (left), Pastry Brush (left-mid), Pink Lockbox (right)
+            realSpot(KText("Flour Prep Board", "撒粉木案板"), solved: s.bakBoardBrushed,
+                     x: 0.23, y: 0.75, rw: 0.36, rh: 0.22, w: w, h: h) { store.openModal(.bakFlourBoard) }
+            if !s.pastryBrushTaken {
+                pickupGlowSpot(KText("Pastry Brush", "烘焙刷"), emoji: "🖌️", x: 0.145, y: 0.68, w: w, h: h) { store.pickupPastryBrush() }
+            }
+            realSpot(s.bakBoxUnlocked ? KText("Recipe Lockbox (Open)", "配方盒（已开）") : KText("Pink Recipe Lockbox", "粉色配方密码盒"),
+                     solved: s.bakBoxLootTaken, x: 0.73, y: 0.65, rw: 0.27, rh: 0.34, w: w, h: h) { store.openModal(.bakRecipeBox) }
+
+        case (.cornerBakery, .back): // bak_w3: Rainbow Layer Cake Stand & Slice Plates (left)
+            realSpot(KText("Cake Fraction Stand", "蛋糕分数拼盘"), solved: s.bakStemTaken,
+                     x: 0.31, y: 0.72, rw: 0.38, rh: 0.36, w: w, h: h) { store.openModal(.bakCakeFraction) }
+
+        case (.cornerBakery, .left): // bak_w4: Mint Vintage Cash Register (center)
+            realSpot(KText("45¢ Coin Register", "45¢ 复古收银机"), solved: s.bakRegisterSolved,
+                     x: 0.50, y: 0.69, rw: 0.30, rh: 0.38, w: w, h: h) { store.openModal(.bakRegister) }
+
+        // MARK: ROOM 8 — CHILDREN'S SCIENCE MUSEUM
+        case (.scienceMuseum, .front): // mus_w1: Fossil Display Case (left), Museum Exit Door (right)
+            realSpot(KText("Fossil Display Case", "恐龙化石展柜"), solved: s.musBoxUnlocked,
+                     x: 0.265, y: 0.56, rw: 0.32, rh: 0.68, w: w, h: h) { store.openModal(.musFossilCase) }
+            realSpot(s.musCircuitSolved ? KText("Museum Exit (Ready!)", "展厅大门（已解锁！）") : KText("Museum Exit Door", "展厅橡木大门"),
+                     solved: s.escaped, x: 0.755, y: 0.56, rw: 0.22, rh: 0.64, w: w, h: h) { store.openModal(.musExitDoor) }
+
+        case (.scienceMuseum, .right): // mus_w2: Field Notebook (left-front), UV Flashlight (left-mid), Navy Lockbox (right)
+            realSpot(KText("Field Notebook", "科学观察笔记"), solved: s.musNotebookRevealed,
+                     x: 0.245, y: 0.73, rw: 0.28, rh: 0.20, w: w, h: h) { store.openModal(.musNotebook) }
+            if !s.uvFlashlightTaken {
+                pickupGlowSpot(KText("UV Flashlight", "紫外线手电"), emoji: "🔦", x: 0.23, y: 0.59, w: w, h: h) { store.pickupUvFlashlight() }
+            }
+            realSpot(s.musBoxUnlocked ? KText("Specimen Box (Open)", "标本箱（已开）") : KText("Navy Specimen Box", "蓝金标本密码箱"),
+                     solved: s.musBoxLootTaken, x: 0.73, y: 0.60, rw: 0.26, rh: 0.34, w: w, h: h) { store.openModal(.musSpecimenBox) }
+
+        case (.scienceMuseum, .back): // mus_w3: Magnetism Discovery Wall (center)
+            realSpot(KText("Magnetism Lab Wall", "磁铁吸物实验墙"), solved: s.musShaftTaken,
+                     x: 0.50, y: 0.48, rw: 0.42, rh: 0.62, w: w, h: h) { store.openModal(.musMagnetLab) }
+
+        case (.scienceMuseum, .left): // mus_w4: Electric Circuit Discovery Board (center)
+            realSpot(KText("Electric Circuit Wall", "三开关电路实验墙"), solved: s.musCircuitSolved,
+                     x: 0.50, y: 0.47, rw: 0.50, rh: 0.62, w: w, h: h) { store.openModal(.musCircuitWall) }
+
+        // MARK: ROOM 9 — THE COZY PET SHOP
+        case (.petShop, .front): // pet_w1: Pet Toy Shelf (left), Yellow Park Dutch Door (right)
+            realSpot(KText("Pet Toy Shelf", "萌宠玩具陈列架"), solved: s.petBoxUnlocked,
+                     x: 0.32, y: 0.63, rw: 0.36, rh: 0.54, w: w, h: h) { store.openModal(.petToyShelf) }
+            realSpot(s.petScaleSolved ? KText("Park Door (Ready!)", "公园门（已解锁！）") : KText("Yellow Park Door", "黄色花园荷兰门"),
+                     solved: s.escaped, x: 0.74, y: 0.52, rw: 0.22, rh: 0.74, w: w, h: h) { store.openModal(.petExitDoor) }
+
+        case (.petShop, .right): // pet_w2: Sandy Paw Mat (left), Pet Brush (center), Coral Lockbox (right)
+            realSpot(KText("Sandy Paw Mat", "沙尘爪印草垫"), solved: s.petMatBrushed,
+                     x: 0.265, y: 0.70, rw: 0.26, rh: 0.20, w: w, h: h) { store.openModal(.petPawMat) }
+            if !s.petBrushTaken {
+                pickupGlowSpot(KText("Pet Brush", "宠物软梳"), emoji: "🪮", x: 0.435, y: 0.68, w: w, h: h) { store.pickupPetBrush() }
+            }
+            realSpot(s.petBoxUnlocked ? KText("Treat Lockbox (Open)", "零食箱（已开）") : KText("Coral Paw Lockbox", "珊瑚橘爪印箱"),
+                     solved: s.petBoxLootTaken, x: 0.74, y: 0.60, rw: 0.24, rh: 0.32, w: w, h: h) { store.openModal(.petTreatBox) }
+
+        case (.petShop, .back): // pet_w3: Pet Snack Bar (center)
+            realSpot(KText("Pet Snack Bar", "萌宠健康零食台"), solved: s.petShaftTaken,
+                     x: 0.50, y: 0.56, rw: 0.56, rh: 0.62, w: w, h: h) { store.openModal(.petSnackBar) }
+
+        case (.petShop, .left): // pet_w4: Brass Two-Pan Balance Scale (center)
+            realSpot(KText("12 g Balance Scale", "12 g 黄铜天平"), solved: s.petScaleSolved,
+                     x: 0.50, y: 0.56, rw: 0.44, rh: 0.60, w: w, h: h) { store.openModal(.petBalanceScale) }
         }
     }
 

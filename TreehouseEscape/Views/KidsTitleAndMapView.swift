@@ -22,7 +22,7 @@ struct KidsTitleView: View {
                     HStack {
                         HStack(spacing: 6) {
                             Text("🏡")
-                            Text(store.t("AGES 6–12 · 6 REAL-WORLD KIDS ESCAPE ROOMS", "小学生真实房间 · 6 大益智密室逃脱"))
+                            Text(store.t("AGES 6–12 · 9 REAL-WORLD KIDS ESCAPE ROOMS", "小学生真实房间 · 9 大益智密室逃脱"))
                                 .font(.system(size: 12, weight: .heavy, design: .rounded))
                                 .foregroundColor(StorybookTheme.leafGreen)
                         }
@@ -72,7 +72,7 @@ struct KidsTitleView: View {
                     Spacer()
 
                     HStack(spacing: 14) {
-                        badgeChip("🏡", KText("6 Real Rooms · 24 Walls", "6 间真实房间 · 24 面实景"))
+                        badgeChip("🏡", KText("9 Real Rooms · 36 Walls", "9 间真实房间 · 36 面实景"))
                         badgeChip("🖍️", KText("Apple Pencil Doodle Pad", "手写彩色算草板"))
                         badgeChip("✨", KText("No Ads · 100% Offline", "无广告 · 纯离线"))
                     }
@@ -92,10 +92,10 @@ struct KidsTitleView: View {
                 .shadow(color: Color.black.opacity(0.16), radius: 16, y: 8)
 
             HStack(spacing: 8) {
-                miniThumb("cls_w1")
                 miniThumb("lib_w1")
-                miniThumb("grn_w1")
-                miniThumb("art_w4")
+                miniThumb("bak_w1")
+                miniThumb("mus_w1")
+                miniThumb("pet_w1")
             }
         }
     }
@@ -119,8 +119,8 @@ struct KidsTitleView: View {
                 .foregroundColor(StorybookTheme.sunnyOrange)
 
             Text(store.t(
-                "Explore 6 sunlit real-world rooms — Bedroom, Classroom, Kitchen & Living Room, Neighborhood Library, Glass Greenhouse, and Art & Music Studio! Solve elementary math, science, clock, reading, and symmetry clues to escape!",
-                "探索 6 间阳光真实生活场景：卧室、小学教室、温馨客厅、社区图书馆、植物温室与艺术音乐画室！用小学数学、科学、时钟、阅读和对称推理找齐钥匙通关吧！"
+                "Explore 9 sunlit real-world rooms — Bedroom, Classroom, Kitchen, Library, Greenhouse, Art Studio, Corner Bakery, Science Museum, and Cozy Pet Shop! Solve math, fractions, magnets, circuits, clocks, and balance clues to escape!",
+                "探索 9 间阳光真实生活场景：卧室、小学教室、温馨客厅、社区图书馆、植物温室、艺术画室、街角面包店、儿童科学博物馆与阳光萌宠店！用数学、分数、磁铁、电路、时钟和天平推理通关吧！"
             ))
             .font(.system(size: 15, weight: .medium, design: .rounded))
             .foregroundColor(StorybookTheme.softCocoa)
@@ -135,7 +135,7 @@ struct KidsTitleView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Text("🗺️")
-                        Text(store.t("All 6 Rooms", "选择 6 间房间"))
+                        Text(store.t("All 9 Rooms", "选择 9 间房间"))
                     }
                     .padding(.horizontal, 6)
                 }
@@ -194,7 +194,7 @@ struct KidsMapView: View {
                         Spacer()
 
                         VStack(spacing: 2) {
-                            Text(store.t("SUNNYROOM DETECTIVE MAP · 6 ROOMS", "阳光真实房间地图 · 共 6 关"))
+                            Text(store.t("SUNNYROOM DETECTIVE MAP · 9 ROOMS", "阳光真实房间地图 · 共 9 关"))
                                 .font(.system(size: 11, weight: .heavy, design: .rounded))
                                 .foregroundColor(StorybookTheme.sunnyOrange)
                             Text(store.t("Pick Any Real Room to Explore!", "任选一间真实房间开始探险吧！"))

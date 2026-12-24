@@ -167,6 +167,27 @@ struct KidsPuzzleModalOverlay: View {
         case .artPiano:          artPianoView
         case .artSymmetry:       artSymmetryView
         case .artExitDoor:       artExitDoorView
+
+        case .bakDisplayCase:    bakDisplayCaseView
+        case .bakFlourBoard:     bakFlourBoardView
+        case .bakRecipeBox:      bakRecipeBoxView
+        case .bakCakeFraction:   bakCakeFractionView
+        case .bakRegister:       bakRegisterView
+        case .bakExitDoor:       bakExitDoorView
+
+        case .musFossilCase:     musFossilCaseView
+        case .musNotebook:       musNotebookView
+        case .musSpecimenBox:    musSpecimenBoxView
+        case .musMagnetLab:      musMagnetLabView
+        case .musCircuitWall:    musCircuitWallView
+        case .musExitDoor:       musExitDoorView
+
+        case .petToyShelf:       petToyShelfView
+        case .petPawMat:         petPawMatView
+        case .petTreatBox:       petTreatBoxView
+        case .petSnackBar:       petSnackBarView
+        case .petBalanceScale:   petBalanceScaleView
+        case .petExitDoor:       petExitDoorView
         }
     }
 
@@ -1857,6 +1878,753 @@ struct KidsPuzzleModalOverlay: View {
                 store.tryEscapeArtStudio()
             }
             .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.hex("F08C00"), fg: .white))
+        }
+    }
+
+    // MARK: - ROOM 7 MODALS (THE CORNER BAKERY)
+
+    private var bakDisplayCaseView: some View {
+        VStack(spacing: 12) {
+            Text(store.t("Count each row of freshly baked treats in the glass pastry case!", "数一数玻璃甜品橱窗里三层点心各有多少个！"))
+                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .foregroundColor(StorybookTheme.softCocoa)
+                .multilineTextAlignment(.center)
+
+            HStack(spacing: 12) {
+                plantCountCard(title: KText("Pink Donuts", "粉甜甜圈"), icon: "🍩", count: 5, bg: StorybookTheme.berryPink)
+                plantCountCard(title: KText("Cupcakes", "樱桃蛋糕"), icon: "🧁", count: 3, bg: StorybookTheme.woodBorder)
+                plantCountCard(title: KText("Croissants", "黄金可颂"), icon: "🥐", count: 6, bg: StorybookTheme.sunnyOrange)
+            }
+        }
+    }
+
+    private var bakFlourBoardView: some View {
+        let s = store.state
+        return VStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(red: 0.96, green: 0.91, blue: 0.82))
+                .frame(height: 100)
+                .overlay(
+                    Group {
+                        if s.bakBoardBrushed {
+                            VStack(spacing: 5) {
+                                Text("🍰 " + store.t("Cake Stand: 2/8 → 8/8 (1 Whole Cake)", "蛋糕拼盘：2/8 补满到 8/8（1整个蛋糕）"))
+                                    .font(.system(size: 14, weight: .black, design: .rounded))
+                                    .foregroundColor(StorybookTheme.cocoaInk)
+                                Text("🪙 " + store.t("Cash Register Total: 45¢", "收银机收款金额：45¢"))
+                                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                    .foregroundColor(StorybookTheme.hex("E65A8C"))
+                            }
+                        } else {
+                            Text("☁️  ⭐  ☁️").font(.system(size: 40))
+                        }
+                    }
+                )
+            if !s.bakBoardBrushed {
+                Text(store.t("White baking flour covers the prep board! Select your Blue Pastry Brush below to dust it off.", "白面粉盖住了案板上的烘焙笔记！先选中下方「蓝色硅胶烘焙刷」扫开吧。"))
+                    .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+                Button(store.t("🖌️ Dust Flour Off with Pastry Brush!", "🖌️ 用蓝色烘焙刷刷开面粉！")) {
+                    store.brushBakeryBoard()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.hex("E65A8C"), fg: .white))
+            } else {
+                Text(store.t("Clue saved to your Clue Stickers! Check the Cake Stand on Wall 3 & Register on Wall 4.", "线索已贴进贴纸本！快去3号墙拼蛋糕、4号墙收银机吧！"))
+                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.leafGreen)
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    private var bakRecipeBoxView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            if !s.bakBoxUnlocked {
+                Text(store.t("Enter the Donuts · Cupcakes · Croissants counts from Wall 1's Pastry Case!", "输入1号墙甜品橱窗 甜甜圈 · 樱桃蛋糕 · 可颂 的数量！"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+            }
+            threeDigitLock(digits: s.bakBoxDigits, unlocked: s.bakBoxUnlocked, color: StorybookTheme.hex("E65A8C")) { idx, d in
+                store.stepBakBoxDigit(at: idx, delta: d)
+            }
+            if s.bakBoxUnlocked {
+                VStack(spacing: 10) {
+                    if !s.bakBoxLootTaken {
+                        HStack(spacing: 22) {
+                            KidsItemBadgeView(item: .pretzelRing, size: 50)
+                            KidsItemBadgeView(item: .receiptRoll, size: 50)
+                        }
+                        Button(store.t("Collect Pretzel Bow & Receipt Roll!", "收下椒盐钥匙头与粉色纸卷！")) {
+                            store.collectBakBoxLoot()
+                        }
+                        .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                    } else {
+                        Text(store.t("Pink Recipe Lockbox emptied!", "粉色配方密码盒已拿空！"))
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.leafGreen.opacity(0.55), lineWidth: 2))
+            }
+        }
+    }
+
+    private var bakCakeFractionView: some View {
+        let s = store.state
+        let sliceVals = [1, 2, 3, 5]
+        let cur = store.currentBakEighths
+        return VStack(spacing: 11) {
+            if s.bakCakeSolved {
+                HStack(spacing: 14) {
+                    if !s.bakStemTaken {
+                        KidsItemBadgeView(item: .brassStem, size: 46)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(store.t("🎉 8/8 = 1 Whole Cake! Drawer Opened!", "🎉 8/8 = 1 整个大蛋糕！暗屉弹开啦！"))
+                                .font(.system(size: 14, weight: .black, design: .rounded))
+                                .foregroundColor(StorybookTheme.leafGreen)
+                            Button(store.t("Collect Brass Key Blade!", "拿取黄铜钥匙齿！")) {
+                                store.collectBakStem()
+                            }
+                            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                        }
+                        Spacer(minLength: 0)
+                    } else {
+                        Text(store.t("✅ Whole 8/8 cake complete! Brass Key Blade collected.", "✅ 8/8 完整蛋糕已拼好！已收下黄铜钥匙齿。"))
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.leafGreen, lineWidth: 2))
+            } else {
+                Text(store.t("The stand starts with 2/8 of a cake — tap slice plates to build exactly 8/8 (1 Whole Cake)!", "蛋糕盘已有 2/8 块蛋糕 — 点选下方蛋糕片拼满正好 8/8（1 整个蛋糕）！"))
+                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+            }
+
+            HStack(spacing: 14) {
+                HStack(spacing: 4) {
+                    ForEach(0..<8, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(i < min(cur, 8) ? (cur == 8 ? StorybookTheme.leafGreen : StorybookTheme.hex("E65A8C")) : StorybookTheme.woodBorder.opacity(0.22))
+                            .frame(width: 24, height: 26)
+                    }
+                }
+                Text("\(cur) / 8")
+                    .font(.system(size: 22, weight: .black, design: .rounded))
+                    .foregroundColor(cur == 8 ? StorybookTheme.leafGreen : (cur > 8 ? StorybookTheme.berryPink : StorybookTheme.cocoaInk))
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(RoundedRectangle(cornerRadius: 14).fill(StorybookTheme.creamCanvas))
+
+            HStack(spacing: 10) {
+                ForEach(0..<4, id: \.self) { idx in
+                    let sel = s.bakSlicesSelected[idx]
+                    Button {
+                        store.toggleBakSlice(idx)
+                    } label: {
+                        VStack(spacing: 3) {
+                            Text("🍰").font(.system(size: 24))
+                            Text("+\(sliceVals[idx])/8")
+                                .font(.system(size: 16, weight: .black, design: .rounded))
+                                .foregroundColor(sel ? .white : StorybookTheme.cocoaInk)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background(RoundedRectangle(cornerRadius: 13).fill(sel ? StorybookTheme.hex("E65A8C") : StorybookTheme.creamCanvas))
+                        .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(StorybookTheme.hex("E65A8C"), lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(s.bakCakeSolved)
+                }
+            }
+        }
+    }
+
+    private var bakRegisterView: some View {
+        let s = store.state
+        return VStack(spacing: 11) {
+            if s.bakRegisterSolved {
+                Text(store.t("🪙 Cha-ching! 45¢ paid — the Mint Bakery Door bolt unlocked!", "🪙 叮当！正好 45¢ 收银完成，1号墙薄荷绿店门门栓已松开！"))
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundColor(StorybookTheme.leafGreen)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(StorybookTheme.leafGreen.opacity(0.12)))
+            } else {
+                HStack(spacing: 10) {
+                    Button(s.bakReceiptInserted ? store.t("🧾 Receipt Roll Loaded ✓", "🧾 收银纸卷已装 ✓") : store.t("Load Pink Receipt Roll", "装入粉色收银纸卷")) {
+                        store.insertReceiptRoll()
+                    }
+                    .buttonStyle(KidsBouncyButtonStyle(bg: s.bakReceiptInserted ? StorybookTheme.leafGreen : StorybookTheme.hex("E65A8C"), fg: .white))
+                    .disabled(s.bakReceiptInserted)
+
+                    Button(store.t("↺ Clear Coins", "↺ 零钱清零")) {
+                        store.clearBakCoins()
+                    }
+                    .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.creamCanvas, fg: StorybookTheme.cocoaInk))
+                    .disabled(s.bakCoinCents == 0)
+                }
+            }
+
+            HStack(spacing: 16) {
+                Text("🪙 \(s.bakCoinCents)¢ / 45¢")
+                    .font(.system(size: 26, weight: .black, design: .rounded))
+                    .foregroundColor(s.bakCoinCents == 45 ? StorybookTheme.leafGreen : StorybookTheme.cocoaInk)
+                Text(s.bakCoinCents == 45 ? store.t("Exact Change!", "金额刚好！") : store.t("Need \(45 - s.bakCoinCents)¢ more", "还差 \(45 - s.bakCoinCents)¢"))
+                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                    .foregroundColor(s.bakCoinCents == 45 ? StorybookTheme.leafGreen : StorybookTheme.softCocoa)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 14).fill(StorybookTheme.creamCanvas))
+
+            HStack(spacing: 10) {
+                bakCoinButton(cents: 5, label: KText("Nickel · +5¢", "5分硬币 · +5¢"), color: StorybookTheme.skyBlue, disabled: s.bakRegisterSolved)
+                bakCoinButton(cents: 10, label: KText("Dime · +10¢", "10分硬币 · +10¢"), color: StorybookTheme.grapePurple, disabled: s.bakRegisterSolved)
+                bakCoinButton(cents: 25, label: KText("Quarter · +25¢", "25分硬币 · +25¢"), color: StorybookTheme.sunnyOrange, disabled: s.bakRegisterSolved)
+            }
+        }
+    }
+
+    private func bakCoinButton(cents: Int, label: KText, color: Color, disabled: Bool) -> some View {
+        Button {
+            store.addBakCoin(cents)
+        } label: {
+            VStack(spacing: 3) {
+                Text("🪙").font(.system(size: 24))
+                Text(store.t(label))
+                    .font(.system(size: 13, weight: .black, design: .rounded))
+                    .foregroundColor(.white)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(RoundedRectangle(cornerRadius: 13).fill(color))
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+    }
+
+    private var bakExitDoorView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            HStack(spacing: 12) {
+                kidsCheckPill(label: KText("45¢ Coin Register", "45¢ 收银机门栓"), ok: s.bakRegisterSolved)
+                kidsCheckPill(label: KText("Golden Pretzel Key", "完整面包店金钥匙"), ok: s.backpack.contains(.bakeryKey))
+            }
+            Button(store.t("🔑 Unlock Bakery Door & Serve Fresh Croissants!", "🔑 打开薄荷绿面包店大门迎接客人！")) {
+                store.tryEscapeCornerBakery()
+            }
+            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.hex("E65A8C"), fg: .white))
+        }
+    }
+
+    // MARK: - ROOM 8 MODALS (CHILDREN'S SCIENCE MUSEUM)
+
+    private var musFossilCaseView: some View {
+        VStack(spacing: 12) {
+            Text(store.t("Count each illuminated shelf inside the Museum Fossil Display Case!", "数一数博物馆恐龙化石展柜三层各有几件珍贵展品！"))
+                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .foregroundColor(StorybookTheme.softCocoa)
+                .multilineTextAlignment(.center)
+
+            HStack(spacing: 12) {
+                plantCountCard(title: KText("Dino Eggs", "恐龙蛋"), icon: "🥚", count: 4, bg: StorybookTheme.sunnyOrange)
+                plantCountCard(title: KText("Purple Geodes", "紫色晶洞"), icon: "🔮", count: 5, bg: StorybookTheme.grapePurple)
+                plantCountCard(title: KText("Golden Amber", "金色琥珀"), icon: "🟠", count: 2, bg: StorybookTheme.honeyGold)
+            }
+        }
+    }
+
+    private var musNotebookView: some View {
+        let s = store.state
+        return VStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(s.musNotebookRevealed ? Color(red: 0.16, green: 0.12, blue: 0.34) : Color(red: 0.96, green: 0.94, blue: 0.87))
+                .frame(height: 102)
+                .overlay(
+                    Group {
+                        if s.musNotebookRevealed {
+                            VStack(spacing: 5) {
+                                Text("⚡ " + store.t("Circuit Switches: 🔴 ON · 🟡 OFF · 🔵 ON", "电路开关密码：🔴红开 · 🟡黄关 · 🔵蓝开"))
+                                    .font(.system(size: 14.5, weight: .black, design: .rounded))
+                                    .foregroundColor(Color(red: 0.72, green: 0.98, blue: 1.0))
+                                Text("🧲 " + store.t("Magnet Tip: Iron & Steel attract! Wood & Rubber do NOT.", "磁铁提示：只有铁和钢会被吸住，木头和橡皮不会！"))
+                                    .font(.system(size: 12.5, weight: .bold, design: .rounded))
+                                    .foregroundColor(Color.white.opacity(0.9))
+                            }
+                            .padding(.horizontal, 10)
+                        } else {
+                            Text("📓  ❓  📓").font(.system(size: 38))
+                        }
+                    }
+                )
+            if !s.musNotebookRevealed {
+                Text(store.t("The scientist wrote in invisible UV ink! Select your Purple UV Flashlight below.", "科学家用紫外线隐形墨水写的笔记！先选中下方「紫色紫外线手电」照一照吧。"))
+                    .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+                Button(store.t("🔦 Shine Purple UV Flashlight!", "🔦 打开紫外线手电照射笔记！")) {
+                    store.revealMuseumNotebook()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.grapePurple, fg: .white))
+            } else {
+                Text(store.t("Blueprint saved to Clue Stickers! Head to Wall 3 (Magnet Lab) & Wall 4 (Circuit Wall).", "图纸已存进贴纸本！快去3号墙做磁铁实验、4号墙接通电路吧！"))
+                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.leafGreen)
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    private var musSpecimenBoxView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            if !s.musBoxUnlocked {
+                Text(store.t("Enter Dino Eggs · Purple Geodes · Golden Ambers from Wall 1's Display Case!", "输入1号墙化石展柜 恐龙蛋 · 紫色晶洞 · 金色琥珀 的数量！"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+            }
+            threeDigitLock(digits: s.musBoxDigits, unlocked: s.musBoxUnlocked, color: StorybookTheme.hex("3B6EE8")) { idx, d in
+                store.stepMusBoxDigit(at: idx, delta: d)
+            }
+            if s.musBoxUnlocked {
+                VStack(spacing: 10) {
+                    if !s.musBoxLootTaken {
+                        HStack(spacing: 22) {
+                            KidsItemBadgeView(item: .dinoBow, size: 50)
+                            KidsItemBadgeView(item: .circuitBattery, size: 50)
+                        }
+                        Button(store.t("Collect Dino Key Head & 9V Battery!", "收下恐龙钥匙头与 9V 电池！")) {
+                            store.collectMusBoxLoot()
+                        }
+                        .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                    } else {
+                        Text(store.t("Navy Specimen Lockbox emptied!", "蓝金标本密码箱已拿空！"))
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.leafGreen.opacity(0.55), lineWidth: 2))
+            }
+        }
+    }
+
+    private var musMagnetLabView: some View {
+        let s = store.state
+        let items: [(id: Int, emoji: String, name: KText)] = [
+            (0, "📎", KText("Paperclip", "回形针")),
+            (1, "🟨", KText("Wood Cube", "木方块")),
+            (2, "🔩", KText("Steel Bolt", "钢螺栓")),
+            (3, "🧽", KText("Eraser", "橡皮擦")),
+            (4, "🗝️", KText("Iron Key", "铁钥匙"))
+        ]
+        return VStack(spacing: 12) {
+            if s.musMagnetSolved {
+                HStack(spacing: 14) {
+                    if !s.musShaftTaken {
+                        KidsItemBadgeView(item: .fossilShaft, size: 46)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(store.t("🎉 Exhibit Drawer Popped Open!", "🎉 展品暗屉弹开啦！"))
+                                .font(.system(size: 14, weight: .black, design: .rounded))
+                                .foregroundColor(StorybookTheme.leafGreen)
+                            Button(store.t("Collect Steel Key Shaft!", "拿取精钢钥匙杆！")) {
+                                store.collectFossilShaft()
+                            }
+                            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                        }
+                        Spacer(minLength: 0)
+                    } else {
+                        Text(store.t("✅ Magnetism experiment complete! Steel Key Shaft collected.", "✅ 磁铁实验完成！已收下精钢钥匙杆。"))
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.leafGreen, lineWidth: 2))
+            } else {
+                Text(store.t("🧲 Tap ONLY the 3 objects that will attract to the red Horseshoe Magnet!", "🧲 只点击会被红色马蹄磁铁吸住的 3 件物品！"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+            }
+
+            HStack(spacing: 8) {
+                ForEach(items, id: \.id) { obj in
+                    let picked = s.musMagnetPicked[obj.id]
+                    Button {
+                        store.tapMagnetObject(obj.id)
+                    } label: {
+                        VStack(spacing: 5) {
+                            Text(obj.emoji).font(.system(size: 28))
+                            Text(store.t(obj.name))
+                                .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                                .foregroundColor(StorybookTheme.cocoaInk)
+                                .lineLimit(1)
+                            if picked {
+                                Image(systemName: "checkmark.circle.fill").foregroundColor(StorybookTheme.leafGreen)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(RoundedRectangle(cornerRadius: 13).fill(picked ? StorybookTheme.leafGreen.opacity(0.2) : StorybookTheme.creamCanvas))
+                        .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(picked ? StorybookTheme.leafGreen : StorybookTheme.hex("3B6EE8"), lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(s.musMagnetSolved)
+                }
+            }
+        }
+    }
+
+    private var musCircuitWallView: some View {
+        let s = store.state
+        let labels: [(idx: Int, emoji: String, name: KText, color: Color)] = [
+            (0, "🔴", KText("Red Switch", "红色开关"), StorybookTheme.berryPink),
+            (1, "🟡", KText("Yellow Switch", "黄色开关"), StorybookTheme.honeyGold),
+            (2, "🔵", KText("Blue Switch", "蓝色开关"), StorybookTheme.hex("3B6EE8"))
+        ]
+        return VStack(spacing: 12) {
+            if s.musCircuitSolved {
+                Text(store.t("⚡ All 7 gallery light bulbs glowing! Museum Exit Door unlocked!", "⚡ 7 盏科普灯泡全亮！1号墙展厅大门已通电解锁！"))
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundColor(StorybookTheme.leafGreen)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(StorybookTheme.leafGreen.opacity(0.12)))
+            } else {
+                Button(s.musBatteryInserted ? store.t("🔋 9V Battery Ready ✓", "🔋 9V 电池已装 ✓") : store.t("Snap In 9V Museum Battery", "装入 9V 科学电池")) {
+                    store.insertCircuitBattery()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: s.musBatteryInserted ? StorybookTheme.leafGreen : StorybookTheme.hex("3B6EE8"), fg: .white))
+                .disabled(s.musBatteryInserted)
+            }
+
+            HStack(spacing: 12) {
+                ForEach(labels, id: \.idx) { sw in
+                    let isOn = s.musSwitches[sw.idx]
+                    Button {
+                        store.toggleMusSwitch(sw.idx)
+                    } label: {
+                        VStack(spacing: 6) {
+                            Text(isOn ? "💡" : "⚪️").font(.system(size: 24))
+                            Text("\(sw.emoji) " + store.t(sw.name))
+                                .font(.system(size: 12.5, weight: .heavy, design: .rounded))
+                                .foregroundColor(StorybookTheme.cocoaInk)
+                            Text(isOn ? store.t("ON", "开 ON") : store.t("OFF", "关 OFF"))
+                                .font(.system(size: 14, weight: .black, design: .rounded))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 4)
+                                .background(Capsule().fill(isOn ? StorybookTheme.leafGreen : StorybookTheme.woodBorder))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(isOn ? sw.color.opacity(0.18) : StorybookTheme.creamCanvas))
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(sw.color, lineWidth: 2.2))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(s.musCircuitSolved)
+                }
+            }
+        }
+    }
+
+    private var musExitDoorView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            HStack(spacing: 12) {
+                kidsCheckPill(label: KText("Electric Circuit", "电路通电解锁"), ok: s.musCircuitSolved)
+                kidsCheckPill(label: KText("Golden Dino Key", "完整恐龙博物馆钥匙"), ok: s.backpack.contains(.museumKey))
+            }
+            Button(store.t("🔑 Unlock Museum Exit for the Dino Parade!", "🔑 打开展厅大门去看恐龙巡游！")) {
+                store.tryEscapeScienceMuseum()
+            }
+            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.hex("3B6EE8"), fg: .white))
+        }
+    }
+
+    // MARK: - ROOM 9 MODALS (THE COZY PET SHOP)
+
+    private var petToyShelfView: some View {
+        VStack(spacing: 12) {
+            Text(store.t("Count each row of cheerful pet toys on the oak shelf!", "数一数橡木宠物玩具架三层各有几个小玩具！"))
+                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .foregroundColor(StorybookTheme.softCocoa)
+                .multilineTextAlignment(.center)
+
+            HStack(spacing: 12) {
+                plantCountCard(title: KText("Tennis Balls", "黄网球"), icon: "🎾", count: 6, bg: StorybookTheme.leafGreen)
+                plantCountCard(title: KText("Dog Bones", "红骨头"), icon: "🦴", count: 2, bg: StorybookTheme.berryPink)
+                plantCountCard(title: KText("Plush Fish", "蓝鱼玩偶"), icon: "🐟", count: 5, bg: StorybookTheme.skyBlue)
+            }
+        }
+    }
+
+    private var petPawMatView: some View {
+        let s = store.state
+        return VStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(red: 0.94, green: 0.87, blue: 0.72))
+                .frame(height: 98)
+                .overlay(
+                    Group {
+                        if s.petMatBrushed {
+                            VStack(spacing: 4) {
+                                Text("⚖️ " + store.t("Golden Pet Treats Bag = 12 g", "金色宠物零食袋 = 12 g"))
+                                    .font(.system(size: 16, weight: .black, design: .rounded))
+                                    .foregroundColor(StorybookTheme.cocoaInk)
+                                Text(store.t("Match 12 g on the Brass Balance Scale (Wall 4)!", "去4号墙用黄铜砝码配平 12 g 吧！"))
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .foregroundColor(StorybookTheme.hex("E57038"))
+                            }
+                        } else {
+                            Text("🐾  🏜️  🐾").font(.system(size: 40))
+                        }
+                    }
+                )
+            if !s.petMatBrushed {
+                Text(store.t("Sand & fluffy fur cover the woven paw mat! Select your Soft Pet Brush below.", "沙子和毛茸茸的绒毛盖住了草垫！先选中下方「柔软宠物梳」刷干净吧。"))
+                    .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+                Button(store.t("🪮 Brush Paw Mat Clean!", "🪮 用宠物软梳刷净草垫！")) {
+                    store.brushPawMat()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.hex("E57038"), fg: .white))
+            } else {
+                Text(store.t("Weight clue saved to Clue Stickers! Head to Wall 4's Brass Balance Scale.", "重量线索已贴进贴纸本！快去4号墙配平黄铜天平吧！"))
+                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.leafGreen)
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    private var petTreatBoxView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            if !s.petBoxUnlocked {
+                Text(store.t("Enter Tennis Balls · Red Bones · Blue Fish from Wall 1's Pet Toy Shelf!", "输入1号墙萌宠玩具架 黄网球 · 红骨头 · 蓝鱼玩偶 的数量！"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+            }
+            threeDigitLock(digits: s.petBoxDigits, unlocked: s.petBoxUnlocked, color: StorybookTheme.hex("E57038")) { idx, d in
+                store.stepPetBoxDigit(at: idx, delta: d)
+            }
+            if s.petBoxUnlocked {
+                VStack(spacing: 10) {
+                    if !s.petBoxLootTaken {
+                        HStack(spacing: 22) {
+                            KidsItemBadgeView(item: .pawBow, size: 50)
+                            KidsItemBadgeView(item: .scalePin, size: 50)
+                        }
+                        Button(store.t("Collect Golden Paw Head & Scale Pointer!", "收下爪印钥匙头与天平指针！")) {
+                            store.collectPetBoxLoot()
+                        }
+                        .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                    } else {
+                        Text(store.t("Coral Paw Lockbox emptied!", "珊瑚橘爪印箱已拿空！"))
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.leafGreen.opacity(0.55), lineWidth: 2))
+            }
+        }
+    }
+
+    private var petSnackBarView: some View {
+        let s = store.state
+        return VStack(spacing: 9) {
+            if s.petSnackSolved {
+                HStack(spacing: 14) {
+                    if !s.petShaftTaken {
+                        KidsItemBadgeView(item: .collarShaft, size: 44)
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text(store.t("🎉 Happy Pets! Snack Drawer Opened!", "🎉 小动物吃得超开心！暗屉打开啦！"))
+                                .font(.system(size: 13.5, weight: .black, design: .rounded))
+                                .foregroundColor(StorybookTheme.leafGreen)
+                            Button(store.t("Collect Silver Key Blade!", "拿取银色项圈钥匙齿！")) {
+                                store.collectCollarShaft()
+                            }
+                            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                        }
+                        Spacer(minLength: 0)
+                    } else {
+                        Text(store.t("✅ All 4 pets fed! Silver Key Blade collected.", "✅ 四只萌宠都吃饱啦！已收下银色项圈钥匙齿。"))
+                            .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 15).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(StorybookTheme.leafGreen, lineWidth: 2))
+            } else {
+                Text(store.t("Match each friendly pet with their healthy favorite treat!", "给每只可爱的小动物选出最爱的健康零食吧！"))
+                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+            }
+
+            petDietRow(0, KText("🐶 Puppy", "🐶 小狗"), 0)
+            petDietRow(1, KText("🐱 Kitty", "🐱 小猫"), 1)
+            petDietRow(2, KText("🐰 Bunny", "🐰 小兔"), 2)
+            petDietRow(3, KText("🦜 Parrot", "🦜 鹦鹉"), 3)
+        }
+    }
+
+    private func petDietRow(_ rowIdx: Int, _ pet: KText, _ correctIdx: Int) -> some View {
+        let picked = store.state.petDietChoices[rowIdx]
+        let foods: [KText] = [
+            KText("🦴 Bone", "🦴 骨头"),
+            KText("🐟 Fish", "🐟 小鱼"),
+            KText("🥕 Carrot", "🥕 萝卜"),
+            KText("🌻 Seeds", "🌻 瓜子")
+        ]
+        return HStack(spacing: 6) {
+            Text(store.t(pet))
+                .font(.system(size: 14, weight: .black, design: .rounded))
+                .foregroundColor(StorybookTheme.cocoaInk)
+                .frame(width: 92, alignment: .leading)
+            HStack(spacing: 6) {
+                ForEach(0..<4, id: \.self) { idx in
+                    let isSel = picked == idx
+                    Button {
+                        store.pickPetDiet(row: rowIdx, choice: idx)
+                    } label: {
+                        Text(store.t(foods[idx]))
+                            .font(.system(size: 12, weight: .heavy, design: .rounded))
+                            .foregroundColor(StorybookTheme.cocoaInk)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 32)
+                            .background(RoundedRectangle(cornerRadius: 9).fill(isSel ? StorybookTheme.honeyGold : Color.white))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 9)
+                                    .strokeBorder(isSel ? (idx == correctIdx ? StorybookTheme.leafGreen : StorybookTheme.berryPink) : StorybookTheme.woodBorder, lineWidth: 1.8)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.state.petSnackSolved)
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(RoundedRectangle(cornerRadius: 12).fill(StorybookTheme.creamCanvas))
+    }
+
+    private var petBalanceScaleView: some View {
+        let s = store.state
+        let vals = [2, 3, 5, 7]
+        let sum = store.currentPetGrams
+        let status: KText = sum == 12
+            ? KText("⚖️ Perfectly Balanced!", "⚖️ 完美平衡！")
+            : (sum < 12 ? KText("Left Pan Too Light (Need +\(12 - sum) g)", "左盘太轻（还差 +\(12 - sum) g）") : KText("Left Pan Too Heavy (-\(sum - 12) g)", "左盘太重（超出 \(sum - 12) g）"))
+
+        return VStack(spacing: 11) {
+            if s.petScaleSolved {
+                Text(store.t("⚖️ 12 g Balanced! The Yellow Park Dutch Door unlocked!", "⚖️ 12 g 完美平衡！1号墙黄色公园花园门已松开！"))
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundColor(StorybookTheme.leafGreen)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(StorybookTheme.leafGreen.opacity(0.12)))
+            } else {
+                Button(s.petPinInserted ? store.t("📍 Scale Pointer Inserted ✓", "📍 天平指针已插好 ✓") : store.t("Insert Brass Scale Pointer", "插上黄铜天平指针")) {
+                    store.insertScalePin()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: s.petPinInserted ? StorybookTheme.leafGreen : StorybookTheme.hex("E57038"), fg: .white))
+                .disabled(s.petPinInserted)
+            }
+
+            HStack(spacing: 14) {
+                VStack(spacing: 2) {
+                    Text(store.t("Left Pan", "左盘砝码"))
+                        .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                        .foregroundColor(StorybookTheme.softCocoa)
+                    Text("\(sum) g")
+                        .font(.system(size: 24, weight: .black, design: .rounded))
+                        .foregroundColor(sum == 12 ? StorybookTheme.leafGreen : (sum > 12 ? StorybookTheme.berryPink : StorybookTheme.cocoaInk))
+                }
+                Text("⚖️").font(.system(size: 28))
+                VStack(spacing: 2) {
+                    Text(store.t("Right Pan", "右盘零食袋"))
+                        .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                        .foregroundColor(StorybookTheme.softCocoa)
+                    Text("12 g")
+                        .font(.system(size: 24, weight: .black, design: .rounded))
+                        .foregroundColor(StorybookTheme.hex("E57038"))
+                }
+                Spacer(minLength: 4)
+                Text(store.t(status))
+                    .font(.system(size: 12.5, weight: .heavy, design: .rounded))
+                    .foregroundColor(sum == 12 ? StorybookTheme.leafGreen : StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.trailing)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(RoundedRectangle(cornerRadius: 14).fill(StorybookTheme.creamCanvas))
+
+            HStack(spacing: 10) {
+                ForEach(0..<4, id: \.self) { idx in
+                    let sel = s.petWeightsSelected[idx]
+                    Button {
+                        store.togglePetWeight(idx)
+                    } label: {
+                        VStack(spacing: 3) {
+                            Text("🏋️").font(.system(size: 22))
+                            Text("\(vals[idx]) g")
+                                .font(.system(size: 16, weight: .black, design: .rounded))
+                                .foregroundColor(sel ? .white : StorybookTheme.cocoaInk)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background(RoundedRectangle(cornerRadius: 13).fill(sel ? StorybookTheme.hex("E57038") : StorybookTheme.creamCanvas))
+                        .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(StorybookTheme.hex("E57038"), lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(s.petScaleSolved)
+                }
+            }
+        }
+    }
+
+    private var petExitDoorView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            HStack(spacing: 12) {
+                kidsCheckPill(label: KText("12 g Balance Scale", "12 g 天平配平"), ok: s.petScaleSolved)
+                kidsCheckPill(label: KText("Golden Paw-Tag Key", "完整金色爪印钥匙"), ok: s.backpack.contains(.petKey))
+            }
+            Button(store.t("🔑 Open Yellow Park Door for Puppy Playtime!", "🔑 推开黄色花园大门去阳光公园玩吧！")) {
+                store.tryEscapePetShop()
+            }
+            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.hex("E57038"), fg: .white))
         }
     }
 
