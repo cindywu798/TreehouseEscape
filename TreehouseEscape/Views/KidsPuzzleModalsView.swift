@@ -146,6 +146,27 @@ struct KidsPuzzleModalOverlay: View {
         case .dinoPlanetConsole: homPlanetPlaqueView
         case .dinoCodingGrid:    homRcRugView
         case .dinoRocketHatch:   homPatioDoorView
+
+        case .libClocks:         libClocksView
+        case .libTinyBook:       libTinyBookView
+        case .libLockbox:        libLockboxView
+        case .libBookSort:       libBookSortView
+        case .libCheckout:       libCheckoutView
+        case .libExitDoor:       libExitDoorView
+
+        case .grnPetalChart:     grnPetalChartView
+        case .grnSeedlings:      grnSeedlingsView
+        case .grnSeedBox:        grnSeedBoxView
+        case .grnLifeCycle:      grnLifeCycleView
+        case .grnWaterTank:      grnWaterTankView
+        case .grnExitDoor:       grnExitDoorView
+
+        case .artShapeChart:     artShapeChartView
+        case .artRibbonTube:     artRibbonTubeView
+        case .artPaintBox:       artPaintBoxView
+        case .artPiano:          artPianoView
+        case .artSymmetry:       artSymmetryView
+        case .artExitDoor:       artExitDoorView
         }
     }
 
@@ -1029,6 +1050,813 @@ struct KidsPuzzleModalOverlay: View {
                 store.tryEscapeDinoLab()
             }
             .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.skyBlue, fg: .white))
+        }
+    }
+
+    // MARK: - ROOM 4 MODALS (THE NEIGHBORHOOD LIBRARY)
+
+    private var libClocksView: some View {
+        VStack(spacing: 12) {
+            Text(store.t("Read the hour shown on each sunny Library Wall Clock (Left → Right)!", "读出阅览室墙上三面挂钟分别是几点钟（从左到右）！"))
+                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .foregroundColor(StorybookTheme.softCocoa)
+                .multilineTextAlignment(.center)
+
+            HStack(spacing: 12) {
+                analogClockCard(title: KText("Red Clock", "红色挂钟"), accent: StorybookTheme.berryPink, hour: 2)
+                analogClockCard(title: KText("Blue Clock", "蓝色挂钟"), accent: StorybookTheme.skyBlue, hour: 4)
+                analogClockCard(title: KText("Yellow Clock", "黄色挂钟"), accent: StorybookTheme.honeyGold, hour: 8)
+            }
+        }
+    }
+
+    private func analogClockCard(title: KText, accent: Color, hour: Int) -> some View {
+        let hourAngle = Double(hour % 12) * 30.0
+        return VStack(spacing: 8) {
+            Text(store.t(title))
+                .font(.system(size: 12.5, weight: .heavy, design: .rounded))
+                .foregroundColor(.white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(accent))
+
+            ZStack {
+                Circle()
+                    .fill(Color.white)
+                    .overlay(Circle().strokeBorder(accent, lineWidth: 5))
+                ForEach(1...12, id: \.self) { n in
+                    let rad = (Double(n) * 30.0 - 90.0) * .pi / 180.0
+                    Text("\(n)")
+                        .font(.system(size: 10, weight: .black, design: .rounded))
+                        .foregroundColor(StorybookTheme.cocoaInk)
+                        .offset(x: CGFloat(cos(rad)) * 34, y: CGFloat(sin(rad)) * 34)
+                }
+                // Minute hand straight up at 12
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(StorybookTheme.softCocoa)
+                    .frame(width: 3, height: 28)
+                    .offset(y: -14)
+                // Hour hand pointing cleanly to `hour`
+                RoundedRectangle(cornerRadius: 2.5)
+                    .fill(StorybookTheme.cocoaInk)
+                    .frame(width: 4.5, height: 20)
+                    .offset(y: -10)
+                    .rotationEffect(.degrees(hourAngle))
+                Circle()
+                    .fill(accent)
+                    .frame(width: 8, height: 8)
+            }
+            .frame(width: 96, height: 96)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+    }
+
+    private var libTinyBookView: some View {
+        let s = store.state
+        return VStack(spacing: 12) {
+            if !s.libBookInspected {
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(Color(red: 0.98, green: 0.95, blue: 0.87))
+                    .frame(height: 98)
+                    .overlay(
+                        VStack(spacing: 4) {
+                            Text("📖").font(.system(size: 32))
+                            Text("a · b · c · d  (tiny secret shelf note)")
+                                .font(.system(size: 8.5, weight: .bold))
+                                .foregroundColor(StorybookTheme.softCocoa.opacity(0.45))
+                        }
+                    )
+                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.woodBorder, lineWidth: 2))
+                Text(store.t("The print is super tiny! Tap Magnifying Glass below to zoom in and read it.", "绘本里的线索字实在太小啦！点选下方「黄铜放大镜」放大来看吧。"))
+                    .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+                Button(store.t("🔍 Zoom In with Magnifying Glass!", "🔍 用放大镜放大看清！")) {
+                    store.inspectTinyBook()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.grapePurple, fg: .white))
+            } else {
+                Text(store.t("Alphabetical Shelf Order (A → B → C → D):", "图书馆绘本字母归架顺序（A → B → C → D）："))
+                    .font(.system(size: 14.5, weight: .black, design: .rounded))
+                    .foregroundColor(StorybookTheme.cocoaInk)
+                HStack(spacing: 10) {
+                    tinyBookCard("A", "🦁", KText("Animals", "动物"), StorybookTheme.leafGreen)
+                    tinyBookCard("B", "⛵", KText("Boats", "小船"), StorybookTheme.skyBlue)
+                    tinyBookCard("C", "☁️", KText("Clouds", "云朵"), StorybookTheme.honeyGold)
+                    tinyBookCard("D", "🦖", KText("Dinosaurs", "恐龙"), StorybookTheme.berryPink)
+                }
+            }
+        }
+    }
+
+    private func tinyBookCard(_ letter: String, _ emoji: String, _ label: KText, _ bg: Color) -> some View {
+        VStack(spacing: 4) {
+            Text(letter)
+                .font(.system(size: 14, weight: .black, design: .rounded))
+                .foregroundColor(.white)
+                .frame(width: 26, height: 26)
+                .background(Circle().fill(bg))
+            Text(emoji).font(.system(size: 26))
+            Text(store.t(label))
+                .font(.system(size: 11.5, weight: .heavy, design: .rounded))
+                .foregroundColor(StorybookTheme.cocoaInk)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 14).fill(StorybookTheme.creamCanvas))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(bg, lineWidth: 2))
+    }
+
+    private var libLockboxView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            if !s.libBoxUnlocked {
+                Text(store.t("Enter the 3 wall clock hours (Red · Blue · Yellow) from Wall 1!", "输入1号墙红、蓝、黄三面挂钟显示的小时数！"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+            }
+            threeDigitLock(digits: s.libBoxDigits, unlocked: s.libBoxUnlocked, color: StorybookTheme.grapePurple) { idx, d in
+                store.stepLibBoxDigit(at: idx, delta: d)
+            }
+            if s.libBoxUnlocked {
+                VStack(spacing: 10) {
+                    if !s.libBoxLootTaken {
+                        HStack(spacing: 22) {
+                            KidsItemBadgeView(item: .libBookTop, size: 50)
+                            KidsItemBadgeView(item: .libStampInk, size: 50)
+                        }
+                        Button(store.t("Collect Bookmark Top & Stamp Ink!", "收下书签钥匙头与印章墨盒！")) {
+                            store.collectLibBoxLoot()
+                        }
+                        .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                    } else {
+                        Text(store.t("Book Lockbox emptied!", "紫色密码箱已拿空！"))
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.leafGreen.opacity(0.55), lineWidth: 2))
+            }
+        }
+    }
+
+    private var libBookSortView: some View {
+        let s = store.state
+        let books: [(id: Int, letter: String, emoji: String, title: KText, color: Color)] = [
+            (2, "C", "☁️", KText("Clouds", "云朵"), StorybookTheme.honeyGold),
+            (0, "A", "🦁", KText("Animals", "动物"), StorybookTheme.leafGreen),
+            (3, "D", "🦖", KText("Dinosaurs", "恐龙"), StorybookTheme.berryPink),
+            (1, "B", "⛵", KText("Boats", "小船"), StorybookTheme.skyBlue)
+        ]
+        return VStack(spacing: 12) {
+            if s.libBookSolved {
+                HStack(spacing: 14) {
+                    if !s.libTasselTaken {
+                        KidsItemBadgeView(item: .libBookTassel, size: 46)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(store.t("🎉 Secret Shelf Drawer Opened!", "🎉 书柜暗屉弹开啦！"))
+                                .font(.system(size: 14, weight: .black, design: .rounded))
+                                .foregroundColor(StorybookTheme.leafGreen)
+                            Button(store.t("Collect Golden Tassel!", "拿取金色书签穗！")) {
+                                store.collectLibTassel()
+                            }
+                            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                        }
+                        Spacer(minLength: 0)
+                    } else {
+                        Text(store.t("✅ Books sorted A–D! Golden Tassel collected.", "✅ 绘本已按 A–D 排好！已收下金色书签穗。"))
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.leafGreen, lineWidth: 2))
+            } else {
+                Text(store.t("Tap the 4 storybooks in Alphabetical Order (A → B → C → D)!", "按字母表顺序（A → B → C → D）依次点击 4 本彩色绘本！"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+            }
+
+            HStack(spacing: 10) {
+                ForEach(books, id: \.id) { bk in
+                    let done = s.libBookProgress.contains(bk.id) || s.libBookSolved
+                    Button {
+                        store.tapLibBook(bk.id)
+                    } label: {
+                        VStack(spacing: 5) {
+                            Text(bk.letter)
+                                .font(.system(size: 15, weight: .black, design: .rounded))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(Color.black.opacity(0.22)))
+                            Text(bk.emoji).font(.system(size: 32))
+                            Text(store.t(bk.title))
+                                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                .foregroundColor(.white)
+                            if done {
+                                Image(systemName: "checkmark.circle.fill").foregroundColor(.white)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(bk.color))
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(done ? StorybookTheme.cocoaInk : Color.white, lineWidth: done ? 3 : 2))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(s.libBookSolved)
+                }
+            }
+        }
+    }
+
+    private var libCheckoutView: some View {
+        let s = store.state
+        return VStack(spacing: 10) {
+            if s.libCheckoutSolved {
+                Text(store.t("🟣 Stamped! The Arched Oak Courtyard Door latch unlocked!", "🟣 还书盖章成功！1号墙橡木花园门智能锁已松开！"))
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundColor(StorybookTheme.leafGreen)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(StorybookTheme.leafGreen.opacity(0.12)))
+            } else {
+                HStack(spacing: 10) {
+                    Button(s.libInkInserted ? store.t("🟣 Stamp Ink Ready ✓", "🟣 印章墨盒已装 ✓") : store.t("Load Library Stamp Ink", "装入图书馆印章墨盒")) {
+                        store.insertLibInk()
+                    }
+                    .buttonStyle(KidsBouncyButtonStyle(bg: s.libInkInserted ? StorybookTheme.leafGreen : StorybookTheme.grapePurple, fg: .white))
+                    .disabled(s.libInkInserted)
+                }
+            }
+
+            libOppositeRow(0, KText("🔥 Hot ↔", "🔥 热 ↔"), [KText("❄️ Cold", "❄️ 冷"), KText("☀️ Warm", "☀️ 暖"), KText("⚡ Fast", "⚡ 快")], 0)
+            libOppositeRow(1, KText("🦒 Tall ↔", "🦒 高 ↔"), [KText("🐘 Big", "🐘 大"), KText("🐭 Short", "🐭 矮"), KText("🦁 Loud", "🦁 响")], 1)
+            libOppositeRow(2, KText("☀️ Day ↔", "☀️ 白天 ↔"), [KText("☁️ Cloud", "☁️ 云"), KText("🌈 Sky", "🌈 天空"), KText("🌙 Night", "🌙 黑夜")], 2)
+        }
+    }
+
+    private func libOppositeRow(_ rowIdx: Int, _ prompt: KText, _ options: [KText], _ correctIdx: Int) -> some View {
+        let picked = store.state.libOppositeChoices[rowIdx]
+        return HStack(spacing: 8) {
+            Text(store.t(prompt))
+                .font(.system(size: 15.5, weight: .black, design: .rounded))
+                .foregroundColor(StorybookTheme.cocoaInk)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            HStack(spacing: 7) {
+                ForEach(0..<options.count, id: \.self) { idx in
+                    let isSel = picked == idx
+                    Button {
+                        store.pickLibOpposite(row: rowIdx, choice: idx)
+                    } label: {
+                        Text(store.t(options[idx]))
+                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .foregroundColor(StorybookTheme.cocoaInk)
+                            .padding(.horizontal, 10)
+                            .frame(height: 36)
+                            .background(RoundedRectangle(cornerRadius: 10).fill(isSel ? StorybookTheme.honeyGold : Color.white))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10)
+                                    .strokeBorder(isSel ? (idx == correctIdx ? StorybookTheme.leafGreen : StorybookTheme.berryPink) : StorybookTheme.woodBorder, lineWidth: 2)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(store.state.libCheckoutSolved)
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 13).fill(StorybookTheme.creamCanvas))
+    }
+
+    private var libExitDoorView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            HStack(spacing: 12) {
+                kidsCheckPill(label: KText("Checkout Stamp", "还书印章解锁"), ok: s.libCheckoutSolved)
+                kidsCheckPill(label: KText("Golden Bookmark Key", "完整金色书签钥匙"), ok: s.backpack.contains(.libKey))
+            }
+            Button(store.t("🔑 Unlock Oak Door & Join Storytime!", "🔑 打开橡木花园门听故事会！")) {
+                store.tryEscapeLibrary()
+            }
+            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.grapePurple, fg: .white))
+        }
+    }
+
+    // MARK: - ROOM 5 MODALS (THE SUNNY GREENHOUSE)
+
+    private var grnPetalChartView: some View {
+        VStack(spacing: 12) {
+            Text(store.t("Count the leaves or petals on each sunlit Greenhouse windowsill pot!", "数一数温室窗台三盆小植物各有几片叶子或花瓣！"))
+                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .foregroundColor(StorybookTheme.softCocoa)
+                .multilineTextAlignment(.center)
+
+            HStack(spacing: 12) {
+                plantCountCard(title: KText("Clover", "幸运草"), icon: "🍀", count: 4, bg: StorybookTheme.leafGreen)
+                plantCountCard(title: KText("Daisy", "小雏菊"), icon: "🌼", count: 6, bg: StorybookTheme.honeyGold)
+                plantCountCard(title: KText("Sprout", "小嫩芽"), icon: "🌱", count: 3, bg: StorybookTheme.skyBlue)
+            }
+        }
+    }
+
+    private func plantCountCard(title: KText, icon: String, count: Int, bg: Color) -> some View {
+        VStack(spacing: 8) {
+            Text(store.t(title))
+                .font(.system(size: 13.5, weight: .heavy, design: .rounded))
+                .foregroundColor(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(bg))
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 30))], spacing: 6) {
+                ForEach(0..<count, id: \.self) { _ in Text(icon).font(.system(size: 24)) }
+            }
+            .frame(minHeight: 68)
+        }
+        .padding(11)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 15).fill(StorybookTheme.creamCanvas))
+        .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(bg, lineWidth: 2.2))
+    }
+
+    private var grnSeedlingsView: some View {
+        let s = store.state
+        return VStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(red: 0.90, green: 0.82, blue: 0.68))
+                .frame(height: 98)
+                .overlay(Text(s.grnSeedlingsWatered ? "🌱  🌿✨  🌱" : "🪴  🏜️  🪴").font(.system(size: 42)))
+            if !s.grnSeedlingsWatered {
+                Text(store.t("These tiny pots are super dry! Select your Green Watering Can below to help them sprout.", "这三个小花盆的泥土干巴巴的！选中下方「薄荷绿洒水壶」浇浇水吧。"))
+                    .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+                Button(store.t("🚿 Water Seedlings with Watering Can!", "🚿 用小洒水壶给幼苗浇水！")) {
+                    store.waterSeedlings()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+            } else {
+                Text(store.t("Lush sprouts! Combine Sunflower Ring + Leaf Key Stem in your Backpack!", "发芽啦！去小书包把「向日葵钥匙环」和「绿叶钥匙杆」拼合起来吧！"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.leafGreen)
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    private var grnSeedBoxView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            if !s.grnBoxUnlocked {
+                Text(store.t("Enter the Clover · Daisy · Sprout counts from the Wall 1 windowsill!", "输入1号墙窗台 幸运草 · 小雏菊 · 小嫩芽 的数量！"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+            }
+            threeDigitLock(digits: s.grnBoxDigits, unlocked: s.grnBoxUnlocked, color: StorybookTheme.hex("1FA389")) { idx, d in
+                store.stepGrnBoxDigit(at: idx, delta: d)
+            }
+            if s.grnBoxUnlocked {
+                VStack(spacing: 10) {
+                    if !s.grnBoxLootTaken {
+                        HStack(spacing: 22) {
+                            KidsItemBadgeView(item: .sunKeyRing, size: 50)
+                            KidsItemBadgeView(item: .solarCell, size: 50)
+                        }
+                        Button(store.t("Collect Sunflower Ring & Solar Cell!", "收下向日葵钥匙环与太阳能电池片！")) {
+                            store.collectGrnBoxLoot()
+                        }
+                        .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                    } else {
+                        Text(store.t("Seed Lockbox emptied!", "青绿色种子密码盒已拿空！"))
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.leafGreen.opacity(0.55), lineWidth: 2))
+            }
+        }
+    }
+
+    private var grnLifeCycleView: some View {
+        let s = store.state
+        let stages: [(id: Int, emoji: String, name: KText)] = [
+            (2, "🫛", KText("Chrysalis", "蝶蛹")),
+            (0, "🥚", KText("Egg", "蝴蝶卵")),
+            (3, "🦋", KText("Butterfly", "成虫蝴蝶")),
+            (1, "🐛", KText("Caterpillar", "毛毛虫"))
+        ]
+        return VStack(spacing: 12) {
+            if s.grnCycleSolved {
+                HStack(spacing: 14) {
+                    if !s.grnValveTaken {
+                        KidsItemBadgeView(item: .waterValve, size: 46)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(store.t("🎉 Nature Drawer Popped Open!", "🎉 蝴蝶科普板暗屉打开啦！"))
+                                .font(.system(size: 14, weight: .black, design: .rounded))
+                                .foregroundColor(StorybookTheme.leafGreen)
+                            Button(store.t("Take Brass Water Valve!", "拿取黄铜水管阀门！")) {
+                                store.collectWaterValve()
+                            }
+                            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                        }
+                        Spacer(minLength: 0)
+                    } else {
+                        Text(store.t("✅ Butterfly life cycle mastered! Water Valve collected.", "✅ 蝴蝶成长四阶段完成！已收下黄铜阀门。"))
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.leafGreen, lineWidth: 2))
+            } else {
+                Text(store.t("Tap the 4 Butterfly Life-Cycle stages in real nature order (Stage 1 → 4)!", "按真实自然成长顺序（第 1 → 4 阶段）依次点击蝴蝶蜕变过程！"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+            }
+
+            HStack(spacing: 10) {
+                ForEach(stages, id: \.id) { st in
+                    let done = s.grnCycleProgress.contains(st.id) || s.grnCycleSolved
+                    Button {
+                        store.tapButterflyStage(st.id)
+                    } label: {
+                        VStack(spacing: 5) {
+                            Text(st.emoji).font(.system(size: 32))
+                            Text(store.t(st.name))
+                                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                .foregroundColor(StorybookTheme.cocoaInk)
+                            if done {
+                                Image(systemName: "checkmark.circle.fill").foregroundColor(StorybookTheme.leafGreen)
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(done ? StorybookTheme.leafGreen.opacity(0.18) : StorybookTheme.creamCanvas))
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(done ? StorybookTheme.leafGreen : StorybookTheme.hex("1FA389"), lineWidth: 2.2))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(s.grnCycleSolved)
+                }
+            }
+        }
+    }
+
+    private var grnWaterTankView: some View {
+        let s = store.state
+        let vals = [2, 5, 8, 10]
+        let sum = store.currentGrnBucketSum
+
+        return VStack(spacing: 11) {
+            if s.grnTankSolved {
+                Text(store.t("💧 Exactly 15 L! The Sliding Glass Greenhouse Door is unlocked!", "💧 精确 15 L！1号墙玻璃温室大门的太阳能锁已松开！"))
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundColor(StorybookTheme.leafGreen)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(StorybookTheme.leafGreen.opacity(0.12)))
+            }
+
+            HStack(spacing: 10) {
+                Button(s.grnSolarInserted ? store.t("☀️ Solar Cell Ready ✓", "☀️ 太阳能已装 ✓") : store.t("Attach Solar Cell", "装上太阳能电池片")) {
+                    store.insertSolarCell()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: s.grnSolarInserted ? StorybookTheme.leafGreen : StorybookTheme.honeyGold, fg: s.grnSolarInserted ? .white : StorybookTheme.cocoaInk))
+                .disabled(s.grnSolarInserted)
+
+                Button(s.grnValveInserted ? store.t("⚙️ Water Valve Ready ✓", "⚙️ 阀门已装 ✓") : store.t("Attach Water Valve", "拧上黄铜阀门")) {
+                    store.insertWaterValve()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: s.grnValveInserted ? StorybookTheme.leafGreen : StorybookTheme.hex("1FA389"), fg: .white))
+                .disabled(s.grnValveInserted)
+            }
+
+            HStack(spacing: 12) {
+                Text(store.t("Fill Tank to EXACTLY 15 L:", "凑出刚好 15 L 雨水："))
+                    .font(.system(size: 14.5, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                Text("\(sum) / 15 L")
+                    .font(.system(size: 26, weight: .black, design: .rounded))
+                    .foregroundColor(sum == 15 ? StorybookTheme.leafGreen : (sum > 15 ? StorybookTheme.berryPink : StorybookTheme.cocoaInk))
+            }
+
+            HStack(spacing: 10) {
+                ForEach(0..<4, id: \.self) { i in
+                    let on = s.grnBucketsSelected[i]
+                    Button {
+                        store.toggleGrnBucket(i)
+                    } label: {
+                        VStack(spacing: 3) {
+                            Text("🪣").font(.system(size: 22))
+                            Text("+\(vals[i]) L")
+                                .font(.system(size: 15, weight: .black, design: .rounded))
+                                .foregroundColor(on ? .white : StorybookTheme.cocoaInk)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background(RoundedRectangle(cornerRadius: 13).fill(on ? StorybookTheme.hex("1FA389") : StorybookTheme.creamCanvas))
+                        .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(StorybookTheme.hex("1FA389"), lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(s.grnTankSolved)
+                }
+            }
+        }
+    }
+
+    private var grnExitDoorView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            HStack(spacing: 12) {
+                kidsCheckPill(label: KText("15 L Solar Tank", "15 L 太阳能蓄水"), ok: s.grnTankSolved)
+                kidsCheckPill(label: KText("Sunflower Garden Key", "完整向日葵钥匙"), ok: s.backpack.contains(.sunKey))
+            }
+            Button(store.t("🔑 Slide Open Greenhouse Door to the Orchard!", "🔑 拉开玻璃温室门去看蝴蝶！")) {
+                store.tryEscapeGreenhouse()
+            }
+            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.hex("1FA389"), fg: .white))
+        }
+    }
+
+    // MARK: - ROOM 6 MODALS (FAMILY ART & MUSIC STUDIO)
+
+    private var artShapeChartView: some View {
+        VStack(spacing: 12) {
+            Text(store.t("Count how many straight sides each painted geometric shape has!", "数一数画廊三幅几何画里每个图形各有几条边！"))
+                .font(.system(size: 14, weight: .bold, design: .rounded))
+                .foregroundColor(StorybookTheme.softCocoa)
+                .multilineTextAlignment(.center)
+
+            HStack(spacing: 12) {
+                shapeCanvasCard(title: KText("Triangle", "三角形"), symbol: "triangle.fill", color: StorybookTheme.berryPink)
+                shapeCanvasCard(title: KText("Pentagon", "五边形"), symbol: "pentagon.fill", color: StorybookTheme.hex("1FA389"))
+                shapeCanvasCard(title: KText("Hexagon", "六边形"), symbol: "hexagon.fill", color: StorybookTheme.honeyGold)
+            }
+        }
+    }
+
+    private func shapeCanvasCard(title: KText, symbol: String, color: Color) -> some View {
+        VStack(spacing: 10) {
+            Text(store.t(title))
+                .font(.system(size: 13.5, weight: .heavy, design: .rounded))
+                .foregroundColor(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(color))
+            Image(systemName: symbol)
+                .font(.system(size: 52))
+                .foregroundColor(color)
+                .frame(height: 66)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 15).fill(StorybookTheme.creamCanvas))
+        .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(color, lineWidth: 2.2))
+    }
+
+    private var artRibbonTubeView: some View {
+        let s = store.state
+        return VStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(red: 0.93, green: 0.85, blue: 0.72))
+                .frame(height: 98)
+                .overlay(Text(s.artRibbonSnipped ? "✨ 🗝️ ✨" : "🎁 🎀 🎁").font(.system(size: 42)))
+            if !s.artRibbonSnipped {
+                Text(store.t("A red satin ribbon holds the Art Tube shut! Select Craft Scissors below to snip it open.", "一根红丝带把画筒绑得紧紧的！点选下方「儿童手工剪刀」剪开它吧。"))
+                    .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+                Button(store.t("✂️ Snip Ribbon with Craft Scissors!", "✂️ 用手工剪刀剪开红丝带！")) {
+                    store.snipArtRibbon()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.sunnyOrange, fg: .white))
+            } else {
+                Text(store.t("Snipped open! Combine Palette Key Head + Brass Key Shaft in your Backpack!", "剪开啦！去小书包把「调色盘钥匙头」和「黄铜钥匙杆」拼合起来吧！"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.leafGreen)
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    private var artPaintBoxView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            if !s.artBoxUnlocked {
+                Text(store.t("Enter the side counts for Triangle · Pentagon · Hexagon from Wall 1!", "输入1号墙 三角形 · 五边形 · 六边形 的边数！"))
+                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+            }
+            threeDigitLock(digits: s.artBoxDigits, unlocked: s.artBoxUnlocked, color: StorybookTheme.skyBlue) { idx, d in
+                store.stepArtBoxDigit(at: idx, delta: d)
+            }
+            if s.artBoxUnlocked {
+                VStack(spacing: 10) {
+                    if !s.artBoxLootTaken {
+                        HStack(spacing: 22) {
+                            KidsItemBadgeView(item: .artKeyHead, size: 50)
+                            KidsItemBadgeView(item: .goldMosaic, size: 50)
+                        }
+                        Button(store.t("Collect Palette Head & Gold Mosaic Tile!", "收下调色盘钥匙头与金色马赛克砖！")) {
+                            store.collectArtBoxLoot()
+                        }
+                        .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                    } else {
+                        Text(store.t("Paint Lockbox emptied!", "天蓝色颜料箱已拿空！"))
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(14)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.leafGreen.opacity(0.55), lineWidth: 2))
+            }
+        }
+    }
+
+    private var artPianoView: some View {
+        let s = store.state
+        let keys: [(note: String, solfege: String, color: Color)] = [
+            ("C",  "Do", StorybookTheme.berryPink),
+            ("D",  "Re", StorybookTheme.sunnyOrange),
+            ("E",  "Mi", StorybookTheme.honeyGold),
+            ("G",  "Sol", StorybookTheme.leafGreen),
+            ("C5", "Do↑", StorybookTheme.skyBlue)
+        ]
+        return VStack(spacing: 12) {
+            if s.artPianoSolved {
+                HStack(spacing: 14) {
+                    if !s.artPlugTaken {
+                        KidsItemBadgeView(item: .studioPlug, size: 46)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(store.t("🎉 Piano Bench Popped Open!", "🎉 琴凳暗格弹开啦！"))
+                                .font(.system(size: 14, weight: .black, design: .rounded))
+                                .foregroundColor(StorybookTheme.leafGreen)
+                            Button(store.t("Take Studio Light Plug!", "拿取画室灯箱插头！")) {
+                                store.collectStudioPlug()
+                            }
+                            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
+                        }
+                        Spacer(minLength: 0)
+                    } else {
+                        Text(store.t("✅ Melody played! Studio Light Plug collected.", "✅ 旋律弹奏完成！已收下画室灯箱插头。"))
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .foregroundColor(StorybookTheme.leafGreen)
+                    }
+                }
+                .padding(12)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.leafGreen, lineWidth: 2))
+            }
+
+            HStack(spacing: 8) {
+                Text(store.t("Sheet Music:", "乐谱："))
+                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                Text("Do (C) → Mi (E) → Sol (G) → Do↑ (C5)")
+                    .font(.system(size: 14, weight: .black, design: .rounded))
+                    .foregroundColor(StorybookTheme.sunnyOrange)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(Capsule().fill(StorybookTheme.creamCanvas))
+
+            HStack(spacing: 8) {
+                ForEach(0..<keys.count, id: \.self) { i in
+                    let lit = s.artPianoProgress.contains(i) || s.artPianoSolved
+                    Button {
+                        store.tapArtPiano(i)
+                    } label: {
+                        VStack(spacing: 6) {
+                            Spacer()
+                            Text(keys[i].solfege)
+                                .font(.system(size: 14, weight: .black, design: .rounded))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(Capsule().fill(keys[i].color))
+                            Text(keys[i].note)
+                                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                .foregroundColor(StorybookTheme.cocoaInk)
+                        }
+                        .padding(.bottom, 10)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 102)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(lit ? keys[i].color.opacity(0.22) : Color.white))
+                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(lit ? StorybookTheme.cocoaInk : keys[i].color, lineWidth: lit ? 3 : 2))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+
+    private var artSymmetryView: some View {
+        let s = store.state
+        let leftIcons = ["⭐", "💎", "🌈"]
+        let options = ["☀️", "⭐", "💎", "🌈"]
+
+        return VStack(spacing: 11) {
+            if s.artMosaicSolved {
+                Text(store.t("✨ Perfect Mirror Symmetry! The Studio Balcony Door unlocked!", "✨ 完美镜面对称！1号墙薄荷绿画室门已亮灯解锁！"))
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundColor(StorybookTheme.leafGreen)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(StorybookTheme.leafGreen.opacity(0.12)))
+            }
+
+            HStack(spacing: 10) {
+                Button(s.artTileInserted ? store.t("🟨 Gold Tile Ready ✓", "🟨 马赛克砖已装 ✓") : store.t("Place Gold Mosaic Tile", "镶入金色马赛克砖")) {
+                    store.insertGoldMosaic()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: s.artTileInserted ? StorybookTheme.leafGreen : StorybookTheme.honeyGold, fg: s.artTileInserted ? .white : StorybookTheme.cocoaInk))
+                .disabled(s.artTileInserted)
+
+                Button(s.artPlugInserted ? store.t("🔌 Light Plug Ready ✓", "🔌 灯箱已通电 ✓") : store.t("Connect Light Plug", "插入画室灯箱插头")) {
+                    store.insertStudioPlug()
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: s.artPlugInserted ? StorybookTheme.leafGreen : StorybookTheme.skyBlue, fg: .white))
+                .disabled(s.artPlugInserted)
+            }
+
+            if !s.artMosaicSolved {
+                Text(store.t("Tap each Right tile to mirror the Left stained-glass side!", "点击右侧马赛克方格，让它和左侧彩绘形成完美镜面对称！"))
+                    .font(.system(size: 13.5, weight: .bold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+            }
+
+            VStack(spacing: 8) {
+                ForEach(0..<3, id: \.self) { row in
+                    let curOpt = s.artMirrorTiles[row]
+                    let match = curOpt == (row + 1)
+                    HStack(spacing: 16) {
+                        Text(leftIcons[row])
+                            .font(.system(size: 28))
+                            .frame(width: 72, height: 48)
+                            .background(RoundedRectangle(cornerRadius: 12).fill(StorybookTheme.honeyGold.opacity(0.26)))
+                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(StorybookTheme.honeyGold, lineWidth: 2))
+
+                        Rectangle()
+                            .fill(StorybookTheme.sunnyOrange)
+                            .frame(width: 4, height: 46)
+                            .clipShape(Capsule())
+
+                        Button {
+                            store.cycleArtMirrorTile(at: row)
+                        } label: {
+                            Text(options[curOpt])
+                                .font(.system(size: 28))
+                                .frame(width: 72, height: 48)
+                                .background(RoundedRectangle(cornerRadius: 12).fill(match ? StorybookTheme.leafGreen.opacity(0.22) : Color.white))
+                                .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(match ? StorybookTheme.leafGreen : StorybookTheme.woodBorder, lineWidth: 2.5))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(s.artMosaicSolved)
+                    }
+                }
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
+        }
+    }
+
+    private var artExitDoorView: some View {
+        let s = store.state
+        return VStack(spacing: 14) {
+            HStack(spacing: 12) {
+                kidsCheckPill(label: KText("Mirror Mosaic", "镜面对称彩绘"), ok: s.artMosaicSolved)
+                kidsCheckPill(label: KText("Master Artist Key", "完整艺术画室钥匙"), ok: s.backpack.contains(.artKey))
+            }
+            Button(store.t("🔑 Open Studio Balcony Door for the Art Show!", "🔑 打开画室阳台门参加艺术展！")) {
+                store.tryEscapeArtStudio()
+            }
+            .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.hex("F08C00"), fg: .white))
         }
     }
 

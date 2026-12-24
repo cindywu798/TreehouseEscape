@@ -64,7 +64,48 @@ struct KidsRoomState: Codable {
     var chipInserted: Bool = false
     var dinoRow: Int = 3
     var dinoCol: Int = 0
-    var codingSolved: Bool = false // powers Rocket Launch Hatch
+    var codingSolved: Bool = false // powers Patio Door
+
+    // MARK: Room 4 — The Neighborhood Library
+    var magTaken: Bool = false
+    var libBoxDigits: [Int] = [0, 0, 0] // target: 2, 4, 8 (wall clocks)
+    var libBoxUnlocked: Bool = false
+    var libBoxLootTaken: Bool = false // gives libBookTop + libStampInk
+    var libBookInspected: Bool = false // uses magGlass -> reveals A-B-C-D order
+    var libBookProgress: [Int] = [] // target: [0, 1, 2, 3] Animals, Boats, Clouds, Dinosaurs
+    var libBookSolved: Bool = false
+    var libTasselTaken: Bool = false // gives libBookTassel
+    var libInkInserted: Bool = false
+    var libOppositeChoices: [Int] = [-1, -1, -1] // target: [0, 1, 2] Cold, Short, Night
+    var libCheckoutSolved: Bool = false
+
+    // MARK: Room 5 — The Sunny Greenhouse
+    var waterCanTaken: Bool = false
+    var grnBoxDigits: [Int] = [0, 0, 0] // target: 4, 6, 3 (Clover, Daisy, Sprout)
+    var grnBoxUnlocked: Bool = false
+    var grnBoxLootTaken: Bool = false // gives sunKeyRing + solarCell
+    var grnSeedlingsWatered: Bool = false // uses waterCan -> gives sunKeyStem
+    var grnCycleProgress: [Int] = [] // target: [0, 1, 2, 3] Egg, Caterpillar, Chrysalis, Butterfly
+    var grnCycleSolved: Bool = false
+    var grnValveTaken: Bool = false // gives waterValve
+    var grnSolarInserted: Bool = false
+    var grnValveInserted: Bool = false
+    var grnBucketsSelected: [Bool] = [false, false, false, false] // [+2, +5, +8, +10] -> sum 15
+    var grnTankSolved: Bool = false
+
+    // MARK: Room 6 — Family Art & Music Studio
+    var scissorsTaken: Bool = false
+    var artBoxDigits: [Int] = [0, 0, 0] // target: 3, 5, 6 (Triangle, Pentagon, Hexagon)
+    var artBoxUnlocked: Bool = false
+    var artBoxLootTaken: Bool = false // gives artKeyHead + goldMosaic
+    var artRibbonSnipped: Bool = false // uses craftScissors -> gives artKeyShaft
+    var artPianoProgress: [Int] = [] // target: [0, 2, 3, 4] C(Do), E(Mi), G(Sol), C5(Do)
+    var artPianoSolved: Bool = false
+    var artPlugTaken: Bool = false // gives studioPlug
+    var artTileInserted: Bool = false
+    var artPlugInserted: Bool = false
+    var artMirrorTiles: [Int] = [0, 0, 0] // options 0:☀️, 1:⭐, 2:💎, 3:🌈 -> target [1, 2, 3]
+    var artMosaicSolved: Bool = false
 }
 
 @MainActor
@@ -282,6 +323,24 @@ final class TreehouseStore: ObservableObject {
                 id: "planets", emoji: "🪐",
                 title: KText("Living Room Solar Poster", "客厅太阳系海报"),
                 note: KText("Closest to Sun → Farthest: Mercury (1), Earth (3), Mars (4), Saturn (6).", "离太阳由近到远：水星(1) → 地球(3) → 火星(4) → 土星(6)。")
+            ))
+        case .libClocks:
+            addSticker(KidsClueSticker(
+                id: "clocks", emoji: "⏰",
+                title: KText("Library Wall Clocks", "阅览室故事挂钟"),
+                note: KText("Red = 2:00, Blue = 4:00, Yellow = 8:00 → Lockbox code 2 - 4 - 8!", "红钟 = 2点，蓝钟 = 4点，黄钟 = 8点 → 密码箱 2 - 4 - 8！")
+            ))
+        case .grnPetalChart:
+            addSticker(KidsClueSticker(
+                id: "petals", emoji: "🌼",
+                title: KText("Greenhouse Plant Count", "温室植物数数"),
+                note: KText("Clover = 4 leaves, Daisy = 6 petals, Sprout = 3 leaves → Seed Box 4 - 6 - 3!", "四叶草=4片叶，雏菊=6瓣花，嫩芽=3片叶 → 种子盒 4 - 6 - 3！")
+            ))
+        case .artShapeChart:
+            addSticker(KidsClueSticker(
+                id: "shapes", emoji: "🔷",
+                title: KText("Polygon Sides Gallery", "几何图形边数"),
+                note: KText("Triangle = 3 sides, Pentagon = 5 sides, Hexagon = 6 sides → Paint Box 3 - 5 - 6!", "三角形=3边，五边形=5边，六边形=6边 → 颜料箱 3 - 5 - 6！")
             ))
         default:
             break
@@ -804,6 +863,448 @@ final class TreehouseStore: ObservableObject {
         }
     }
 
+    // MARK: - ROOM 4: THE NEIGHBORHOOD LIBRARY
+
+    func pickupMagGlass() {
+        guard !state.magTaken else { return }
+        var s = state; s.magTaken = true; state = s
+        addItem(.magGlass)
+    }
+
+    func inspectTinyBook() {
+        guard !state.libBookInspected else { return }
+        if selectedItem == .magGlass {
+            useUpItem(.magGlass)
+            var s = state; s.libBookInspected = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            addSticker(KidsClueSticker(
+                id: "abcd", emoji: "📚",
+                title: KText("A–D Storybooks Order", "绘本 A–D 字母顺序"),
+                note: KText("Sort A → B → C → D: Animals (Green) → Boats (Blue) → Clouds (Yellow) → Dinosaurs (Red)!", "按 A→B→C→D 排好：动物(绿) → 小船(蓝) → 云朵(黄) → 恐龙(红)！")
+            ))
+            cheerToast(t("Magnified! Now you can read the A → B → C → D storybook order!", "放大看清啦！快按 A → B → C → D 去3号墙给绘本归架！"), happy: true)
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Print is way too tiny! Select your Magnifying Glass first.", "字太小看不清啦！先选中小书包里的「黄铜放大镜」哦。"), happy: false)
+        }
+    }
+
+    func stepLibBoxDigit(at idx: Int, delta: Int) {
+        guard !state.libBoxUnlocked else { return }
+        var s = state
+        s.libBoxDigits[idx] = (s.libBoxDigits[idx] + delta + 10) % 10
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        if s.libBoxDigits == [2, 4, 8] {
+            s.libBoxUnlocked = true
+            state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            cheerToast(t("Right on time! The Purple Book Lockbox popped open!", "读表真准！紫色图书密码箱弹开啦！"), happy: true)
+        } else {
+            state = s
+        }
+    }
+
+    func collectLibBoxLoot() {
+        guard state.libBoxUnlocked && !state.libBoxLootTaken else { return }
+        var s = state; s.libBoxLootTaken = true; state = s
+        addItem(.libBookTop)
+        addItem(.libStampInk)
+        cheerToast(t("Got Bookmark Top & Library Stamp Ink!", "获得「书签钥匙头」和「图书馆印章墨盒」！"), happy: true)
+    }
+
+    func tapLibBook(_ bookIdx: Int) {
+        guard !state.libBookSolved else { return }
+        var s = state
+        let expected = s.libBookProgress.count // 0: Animals(A), 1: Boats(B), 2: Clouds(C), 3: Dinosaurs(D)
+        if bookIdx == expected {
+            s.libBookProgress.append(bookIdx)
+            KidsHaptics.shared.pop()
+            MarimbaSoundEngine.shared.playCandyBell(index: bookIdx)
+            if s.libBookProgress.count == 4 {
+                s.libBookSolved = true
+                state = s
+                KidsHaptics.shared.cheer()
+                MarimbaSoundEngine.shared.playMagicCraft()
+                cheerToast(t("Super Librarian! The secret bookshelf drawer clicked open!", "小小图书管理员！书柜暗屉弹开啦！"), happy: true)
+            } else {
+                state = s
+            }
+        } else {
+            s.libBookProgress = []
+            state = s
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Oops! Try sorting alphabetically: A (Animals) → B → C → D!", "哎呀，再按 A(动物) → B(小船) → C(云朵) → D(恐龙) 试试！"), happy: false)
+        }
+    }
+
+    func collectLibTassel() {
+        guard state.libBookSolved && !state.libTasselTaken else { return }
+        var s = state; s.libTasselTaken = true; state = s
+        addItem(.libBookTassel)
+    }
+
+    func insertLibInk() {
+        guard !state.libInkInserted else { return }
+        if selectedItem == .libStampInk {
+            useUpItem(.libStampInk)
+            var s = state; s.libInkInserted = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playPickupSparkle()
+            cheerToast(t("Stamp Ink loaded! Match all 3 word opposites!", "印章墨盒装好啦！选出三组反义词吧！"), happy: true)
+            checkLibCheckoutSolved()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Select Library Stamp Ink from your Backpack first!", "请先选中「图书馆印章墨盒」！"), happy: false)
+        }
+    }
+
+    func pickLibOpposite(row: Int, choice: Int) {
+        guard !state.libCheckoutSolved else { return }
+        var s = state
+        s.libOppositeChoices[row] = choice
+        state = s
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        checkLibCheckoutSolved()
+    }
+
+    private func checkLibCheckoutSolved() {
+        var s = state
+        // Row 0: Hot <-> Cold (0), Row 1: Tall <-> Short (1), Row 2: Day <-> Night (2)
+        guard !s.libCheckoutSolved, s.libInkInserted, s.libOppositeChoices == [0, 1, 2] else { return }
+        s.libCheckoutSolved = true
+        state = s
+        KidsHaptics.shared.cheer()
+        MarimbaSoundEngine.shared.playMagicCraft()
+        cheerToast(t("Stamped & Checked Out! Courtyard Door latch unlocked!", "盖章成功！1号墙橡木花园门智能锁已松开！"), happy: true)
+    }
+
+    func tryEscapeLibrary() {
+        if !state.libCheckoutSolved {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Finish the Return Stamp Machine on Wall 4 first!", "先去4号墙完成反义词还书印章机吧！"), happy: false)
+            return
+        }
+        if selectedItem == .libKey {
+            useUpItem(.libKey)
+            completeCurrentRoom()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Courtyard latch is ready! Select your Golden Bookmark Key!", "花园门锁扣已开！快选中拼好的「完整金色书签钥匙」吧！"), happy: false)
+        }
+    }
+
+    // MARK: - ROOM 5: THE SUNNY GREENHOUSE
+
+    func pickupWaterCan() {
+        guard !state.waterCanTaken else { return }
+        var s = state; s.waterCanTaken = true; state = s
+        addItem(.waterCan)
+    }
+
+    func waterSeedlings() {
+        guard !state.grnSeedlingsWatered else { return }
+        if selectedItem == .waterCan {
+            useUpItem(.waterCan)
+            var s = state; s.grnSeedlingsWatered = true; state = s
+            addItem(.sunKeyStem)
+            addSticker(KidsClueSticker(
+                id: "butterfly", emoji: "🦋",
+                title: KText("Butterfly Life Cycle", "蝴蝶成长四阶段"),
+                note: KText("Real nature order: 1. Egg → 2. Caterpillar → 3. Chrysalis → 4. Butterfly!", "自然成长顺序：1.卵 → 2.毛毛虫 → 3.蝶蛹 → 4.蝴蝶！")
+            ))
+            cheerToast(t("Sprouts bloomed! You uncovered the Leaf Key Stem!", "浇水发芽啦！从花盆里长出了「绿叶钥匙杆」！"), happy: true)
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("The soil is dry! Select the Green Watering Can first.", "泥土干巴巴的！先选中「薄荷绿洒水壶」浇浇水吧。"), happy: false)
+        }
+    }
+
+    func stepGrnBoxDigit(at idx: Int, delta: Int) {
+        guard !state.grnBoxUnlocked else { return }
+        var s = state
+        s.grnBoxDigits[idx] = (s.grnBoxDigits[idx] + delta + 10) % 10
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        if s.grnBoxDigits == [4, 6, 3] {
+            s.grnBoxUnlocked = true
+            state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            cheerToast(t("Botany Star! The Teal Seed Lockbox clicked open!", "植物小能手！青绿色种子密码盒弹开啦！"), happy: true)
+        } else {
+            state = s
+        }
+    }
+
+    func collectGrnBoxLoot() {
+        guard state.grnBoxUnlocked && !state.grnBoxLootTaken else { return }
+        var s = state; s.grnBoxLootTaken = true; state = s
+        addItem(.sunKeyRing)
+        addItem(.solarCell)
+        cheerToast(t("Got Sunflower Ring & Solar Panel Cell!", "获得「向日葵钥匙环」和「太阳能电池片」！"), happy: true)
+    }
+
+    func tapButterflyStage(_ stageIdx: Int) {
+        guard !state.grnCycleSolved else { return }
+        var s = state
+        let expected = s.grnCycleProgress.count // 0: Egg, 1: Caterpillar, 2: Chrysalis, 3: Butterfly
+        if stageIdx == expected {
+            s.grnCycleProgress.append(stageIdx)
+            KidsHaptics.shared.pop()
+            MarimbaSoundEngine.shared.playCandyBell(index: stageIdx)
+            if s.grnCycleProgress.count == 4 {
+                s.grnCycleSolved = true
+                state = s
+                KidsHaptics.shared.cheer()
+                MarimbaSoundEngine.shared.playMagicCraft()
+                cheerToast(t("Nature Scientist! The Butterfly Board drawer popped open!", "小小自然科学家！蝴蝶科普板抽屉打开啦！"), happy: true)
+            } else {
+                state = s
+            }
+        } else {
+            s.grnCycleProgress = []
+            state = s
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Start at stage 1: Egg → Caterpillar → Chrysalis → Butterfly!", "再试试从第 1 阶段开始：卵 → 毛毛虫 → 蝶蛹 → 蝴蝶！"), happy: false)
+        }
+    }
+
+    func collectWaterValve() {
+        guard state.grnCycleSolved && !state.grnValveTaken else { return }
+        var s = state; s.grnValveTaken = true; state = s
+        addItem(.waterValve)
+    }
+
+    func insertSolarCell() {
+        guard !state.grnSolarInserted else { return }
+        if selectedItem == .solarCell {
+            useUpItem(.solarCell)
+            var s = state; s.grnSolarInserted = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playPickupSparkle()
+            checkGrnTankSolved()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Select Solar Panel Cell from your Backpack first!", "请先选中「太阳能电池片」！"), happy: false)
+        }
+    }
+
+    func insertWaterValve() {
+        guard !state.grnValveInserted else { return }
+        if selectedItem == .waterValve {
+            useUpItem(.waterValve)
+            var s = state; s.grnValveInserted = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playPickupSparkle()
+            checkGrnTankSolved()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Select Brass Water Valve from your Backpack first!", "请先选中「黄铜水管阀门」！"), happy: false)
+        }
+    }
+
+    var currentGrnBucketSum: Int {
+        let vals = [2, 5, 8, 10]
+        return state.grnBucketsSelected.enumerated().reduce(0) { acc, pair in
+            acc + (pair.element ? vals[pair.offset] : 0)
+        }
+    }
+
+    func toggleGrnBucket(_ idx: Int) {
+        guard !state.grnTankSolved else { return }
+        var s = state
+        s.grnBucketsSelected[idx].toggle()
+        state = s
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        checkGrnTankSolved()
+    }
+
+    private func checkGrnTankSolved() {
+        var s = state
+        guard !s.grnTankSolved, s.grnSolarInserted, s.grnValveInserted, currentGrnBucketSum == 15 else { return }
+        s.grnTankSolved = true
+        state = s
+        KidsHaptics.shared.cheer()
+        MarimbaSoundEngine.shared.playMagicCraft()
+        cheerToast(t("Exactly 15 L! The Sliding Glass Greenhouse Door unlocked!", "精确 15 L！1号墙玻璃温室大门的太阳能锁已松开！"), happy: true)
+    }
+
+    func tryEscapeGreenhouse() {
+        if !state.grnTankSolved {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Fill the 15 L Solar Rainwater Tank on Wall 4 first!", "先去4号墙给太阳能蓄水箱精确蓄水 15 L 吧！"), happy: false)
+            return
+        }
+        if selectedItem == .sunKey {
+            useUpItem(.sunKey)
+            completeCurrentRoom()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Solar door unlocked! Select your Sunflower Garden Key!", "温室门已供电！快选中拼好的「完整向日葵温室钥匙」吧！"), happy: false)
+        }
+    }
+
+    // MARK: - ROOM 6: FAMILY ART & MUSIC STUDIO
+
+    func pickupCraftScissors() {
+        guard !state.scissorsTaken else { return }
+        var s = state; s.scissorsTaken = true; state = s
+        addItem(.craftScissors)
+    }
+
+    func snipArtRibbon() {
+        guard !state.artRibbonSnipped else { return }
+        if selectedItem == .craftScissors {
+            useUpItem(.craftScissors)
+            var s = state; s.artRibbonSnipped = true; state = s
+            addItem(.artKeyShaft)
+            cheerToast(t("Snip! Inside the art tube is the Brass Key Shaft!", "咔嚓！剪开丝带，画筒里滚出了「黄铜钥匙杆」！"), happy: true)
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Tied tight with red ribbon! Select your Craft Scissors first.", "红丝带系得好紧！先选中「儿童手工剪刀」剪开吧。"), happy: false)
+        }
+    }
+
+    func stepArtBoxDigit(at idx: Int, delta: Int) {
+        guard !state.artBoxUnlocked else { return }
+        var s = state
+        s.artBoxDigits[idx] = (s.artBoxDigits[idx] + delta + 10) % 10
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playMarimbaTick()
+        if s.artBoxDigits == [3, 5, 6] {
+            s.artBoxUnlocked = true
+            state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playMagicCraft()
+            cheerToast(t("Geometry Whiz! The Sky-Blue Paint Lockbox popped open!", "几何小天才！天蓝色颜料密码箱弹开啦！"), happy: true)
+        } else {
+            state = s
+        }
+    }
+
+    func collectArtBoxLoot() {
+        guard state.artBoxUnlocked && !state.artBoxLootTaken else { return }
+        var s = state; s.artBoxLootTaken = true; state = s
+        addItem(.artKeyHead)
+        addItem(.goldMosaic)
+        cheerToast(t("Got Palette Key Head & Gold Mosaic Tile!", "获得「调色盘钥匙头」和「金色马赛克砖」！"), happy: true)
+    }
+
+    func tapArtPiano(_ keyIdx: Int) {
+        MarimbaSoundEngine.shared.playCandyBell(index: keyIdx)
+        guard !state.artPianoSolved else { return }
+        let target = [0, 2, 3, 4] // C(Do) -> E(Mi) -> G(Sol) -> C5(High Do)
+        var s = state
+        if keyIdx == target[s.artPianoProgress.count] {
+            s.artPianoProgress.append(keyIdx)
+            KidsHaptics.shared.pop()
+            if s.artPianoProgress == target {
+                s.artPianoSolved = true
+                state = s
+                KidsHaptics.shared.cheer()
+                MarimbaSoundEngine.shared.playMagicCraft()
+                cheerToast(t("Bravo Pianist! The wooden piano bench popped open!", "小小钢琴家！琴凳暗格弹开啦！"), happy: true)
+            } else {
+                state = s
+            }
+        } else {
+            s.artPianoProgress = []
+            state = s
+            KidsHaptics.shared.boing()
+            cheerToast(t("Follow the rising arpeggio: Do (C) → Mi (E) → Sol (G) → High Do (C5)!", "再按乐谱顺序弹一次：Do(C) → Mi(E) → Sol(G) → 高音Do(C5)！"), happy: false)
+        }
+    }
+
+    func collectStudioPlug() {
+        guard state.artPianoSolved && !state.artPlugTaken else { return }
+        var s = state; s.artPlugTaken = true; state = s
+        addItem(.studioPlug)
+    }
+
+    func insertGoldMosaic() {
+        guard !state.artTileInserted else { return }
+        if selectedItem == .goldMosaic {
+            useUpItem(.goldMosaic)
+            var s = state; s.artTileInserted = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playPickupSparkle()
+            checkArtMosaicSolved()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Select Gold Mosaic Tile from your Backpack first!", "请先选中「金色马赛克砖」！"), happy: false)
+        }
+    }
+
+    func insertStudioPlug() {
+        guard !state.artPlugInserted else { return }
+        if selectedItem == .studioPlug {
+            useUpItem(.studioPlug)
+            var s = state; s.artPlugInserted = true; state = s
+            KidsHaptics.shared.cheer()
+            MarimbaSoundEngine.shared.playPickupSparkle()
+            checkArtMosaicSolved()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Select Studio Light Plug from your Backpack first!", "请先选中「画室灯箱插头」！"), happy: false)
+        }
+    }
+
+    func cycleArtMirrorTile(at idx: Int) {
+        guard !state.artMosaicSolved else { return }
+        var s = state
+        s.artMirrorTiles[idx] = (s.artMirrorTiles[idx] + 1) % 4
+        state = s
+        KidsHaptics.shared.tick()
+        MarimbaSoundEngine.shared.playCandyBell(index: s.artMirrorTiles[idx])
+        checkArtMosaicSolved()
+    }
+
+    private func checkArtMosaicSolved() {
+        var s = state
+        guard !s.artMosaicSolved, s.artTileInserted, s.artPlugInserted, s.artMirrorTiles == [1, 2, 3] else { return }
+        s.artMosaicSolved = true
+        state = s
+        KidsHaptics.shared.cheer()
+        MarimbaSoundEngine.shared.playMagicCraft()
+        cheerToast(t("Perfect Mirror Symmetry! The Studio Balcony Door unlocked!", "完美镜面对称！1号墙薄荷绿画室门已亮灯解锁！"), happy: true)
+    }
+
+    func tryEscapeArtStudio() {
+        if !state.artMosaicSolved {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Complete the Mirror Symmetry Mosaic on Wall 4 first!", "先去4号墙补全彩绘镜面对称墙吧！"), happy: false)
+            return
+        }
+        if selectedItem == .artKey {
+            useUpItem(.artKey)
+            completeCurrentRoom()
+        } else {
+            KidsHaptics.shared.boing()
+            MarimbaSoundEngine.shared.playBoing()
+            cheerToast(t("Balcony door is ready! Select your Master Artist Key!", "阳台门锁扣已开！快选中拼好的「完整艺术画室钥匙」吧！"), happy: false)
+        }
+    }
+
     // MARK: - Complete Room
 
     private func completeCurrentRoom() {
@@ -984,12 +1485,159 @@ final class TreehouseStore: ObservableObject {
                 clue: KText("Select your Backyard Patio Key and open the patio door to join the family picnic!", "选中「完整后院门钥匙」打开后院玻璃门去野餐吧！"),
                 answer: KText("Wall 1 → Backyard Patio Door → select Backyard Patio Key → Unlock!", "1号墙→后院玻璃门→选中完整后院门钥匙→开门通关！")
             )
+
+        case .library:
+            if !s.magTaken {
+                return KidsHintStep(
+                    pipSay: KText("Check the oak Reading Table on Wall 2!", "去2号墙的橡木阅览桌上看看吧！"),
+                    clue: KText("A bright brass Magnifying Glass is waiting right in the middle of the table.", "桌子中间放着一把亮晶晶的「黄铜放大镜」！"),
+                    answer: KText("Wall 2 → tap Magnifying Glass.", "2号墙→点击拾取「黄铜放大镜」。")
+                )
+            }
+            if !s.libBookInspected {
+                return KidsHintStep(
+                    pipSay: KText("Inspect the open Tiny-Print Storybook on Wall 2!", "去2号墙看看桌上摊开的微缩小字绘本！"),
+                    clue: KText("Select your Magnifying Glass to zoom in on the alphabetical shelf order.", "选中「黄铜放大镜」放大看清绘本字母顺序！"),
+                    answer: KText("Wall 2 → Tiny-Print Book → select Magnifying Glass → Zoom In!", "2号墙→微缩小字绘本→选中放大镜→点击放大！")
+                )
+            }
+            if !s.libBoxUnlocked || !s.libBoxLootTaken {
+                return KidsHintStep(
+                    pipSay: KText("Read the 3 colorful wall clocks on Wall 1!", "看看1号墙上红、蓝、黄三面挂钟分别是几点！"),
+                    clue: KText("Red = 2:00, Blue = 4:00, Yellow = 8:00 → enter on Wall 2's Purple Book Lockbox.", "红=2点、蓝=4点、黄=8点 → 填入2号墙紫色密码箱！"),
+                    answer: KText("Wall 2 → Purple Lockbox → enter 2 - 4 - 8 → Collect Bookmark Top & Stamp Ink!", "2号墙→紫色密码箱→输入 2 - 4 - 8 → 收下书签钥匙头与印章墨盒！")
+                )
+            }
+            if !s.libBookSolved || !s.libTasselTaken {
+                return KidsHintStep(
+                    pipSay: KText("Sort the 4 colorful storybooks on Wall 3!", "去3号墙把 4 本彩色绘本按字母顺序归架吧！"),
+                    clue: KText("Tap A (Animals) → B (Boats) → C (Clouds) → D (Dinosaurs).", "依次点击 A(动物) → B(小船) → C(云朵) → D(恐龙)！"),
+                    answer: KText("Wall 3 → Bookshelf Sorter → A, B, C, D → Collect Golden Tassel!", "3号墙→书柜→点 A、B、C、D → 拿取「金色书签穗」！")
+                )
+            }
+            if !s.backpack.contains(.libKey) {
+                return KidsHintStep(
+                    pipSay: KText("Snap both parts of your Library Key together!", "在小书包里把书签钥匙的两半拼起来吧！"),
+                    clue: KText("Combine Bookmark Top + Golden Tassel.", "点「拼合」→ 书签钥匙头 → 金色书签穗。"),
+                    answer: KText("Tap Combine → Bookmark Top → Golden Tassel → Golden Bookmark Key!", "拼合得到「完整金色书签钥匙」！")
+                )
+            }
+            if !s.libCheckoutSolved {
+                return KidsHintStep(
+                    pipSay: KText("Stamp your books at Wall 4's Return Stamp Machine!", "去4号墙的反义词还书印章机盖章吧！"),
+                    clue: KText("Load Library Stamp Ink, then pick the opposite of Hot, Tall, and Day.", "装入印章墨盒，再选出 热、高、白天 的反义词！"),
+                    answer: KText("Load Stamp Ink → pick Cold, Short, Night!", "装入墨盒→选 冷、矮、黑夜！")
+                )
+            }
+            return KidsHintStep(
+                pipSay: KText("The Arched Oak Courtyard Door on Wall 1 is ready!", "1号墙的拱形橡木花园门准备好打开啦！"),
+                clue: KText("Select your Golden Bookmark Key and head out to garden storytime!", "选中「完整金色书签钥匙」出门听故事会吧！"),
+                answer: KText("Wall 1 → Courtyard Door → select Golden Bookmark Key → Unlock!", "1号墙→花园门→选中完整金色书签钥匙→点击开门！")
+            )
+
+        case .greenhouse:
+            if !s.waterCanTaken {
+                return KidsHintStep(
+                    pipSay: KText("Grab the mint-green Watering Can on Wall 2's potting bench!", "先去2号墙花艺台拿起「薄荷绿洒水壶」吧！"),
+                    clue: KText("It is sitting right in the middle of the wooden potting bench.", "就在木质花艺台正中间！"),
+                    answer: KText("Wall 2 → tap Watering Can.", "2号墙→点击拾取「薄荷绿洒水壶」。")
+                )
+            }
+            if !s.grnSeedlingsWatered {
+                return KidsHintStep(
+                    pipSay: KText("Water the thirsty dry seedlings on Wall 2!", "用洒水壶给2号墙干巴巴的幼苗浇浇水吧！"),
+                    clue: KText("Select Green Watering Can and water the 3 terracotta pots.", "选中「薄荷绿洒水壶」点击干土幼苗托盘！"),
+                    answer: KText("Wall 2 → Dry Seedlings → select Watering Can → Water Seedlings to get Leaf Key Stem!", "2号墙→干土幼苗→选洒水壶浇水，获得「绿叶钥匙杆」！")
+                )
+            }
+            if !s.grnBoxUnlocked || !s.grnBoxLootTaken {
+                return KidsHintStep(
+                    pipSay: KText("Count leaves & petals on the Wall 1 Windowsill Plants!", "数一数1号墙窗台三盆小植物的叶子与花瓣数！"),
+                    clue: KText("Clover = 4, Daisy = 6, Sprout = 3 → enter on Wall 2's Teal Seed Lockbox.", "四叶草=4、雏菊=6、嫩芽=3 → 填入2号墙青绿种子密码盒！"),
+                    answer: KText("Wall 2 → Teal Seed Lockbox → enter 4 - 6 - 3 → Collect Sunflower Ring & Solar Cell!", "2号墙→种子密码盒→输入 4 - 6 - 3 → 拿向日葵环与太阳能电池片！")
+                )
+            }
+            if !s.backpack.contains(.sunKey) {
+                return KidsHintStep(
+                    pipSay: KText("Assemble the Sunflower Garden Key in your Backpack!", "在小书包里拼好「完整向日葵温室钥匙」吧！"),
+                    clue: KText("Combine Sunflower Ring + Leaf Key Stem.", "点击「拼合」→ 向日葵钥匙环 → 绿叶钥匙杆。"),
+                    answer: KText("Tap Combine → Sunflower Ring → Leaf Key Stem → Sunflower Garden Key!", "拼合得到「完整向日葵温室钥匙」！")
+                )
+            }
+            if !s.grnCycleSolved || !s.grnValveTaken {
+                return KidsHintStep(
+                    pipSay: KText("Visit the Butterfly Life-Cycle Board on Wall 3!", "去3号墙看看蝴蝶成长四阶段科普板吧！"),
+                    clue: KText("Tap the 4 real nature stages in order: Egg → Caterpillar → Chrysalis → Butterfly.", "按真实自然顺序点击：卵 → 毛毛虫 → 蝶蛹 → 蝴蝶！"),
+                    answer: KText("Wall 3 → Butterfly Board → Egg, Caterpillar, Chrysalis, Butterfly → Take Water Valve!", "3号墙→依次点 卵、毛毛虫、蝶蛹、蝴蝶 → 拿「黄铜水管阀门」！")
+                )
+            }
+            if !s.grnTankSolved {
+                return KidsHintStep(
+                    pipSay: KText("Fill the 15 L Solar Rainwater Tank on Wall 4!", "去4号墙太阳能蓄水箱精确凑齐 15 L 雨水吧！"),
+                    clue: KText("Attach Solar Cell & Water Valve, then pick buckets totaling 15 L (5+10 or 2+5+8!).", "装上太阳能片和阀门，再点选相加等于 15 L 的水桶（5+10 或 2+5+8 都行！）。"),
+                    answer: KText("Attach Solar Cell & Valve → select +5 L and +10 L (= 15 L)!", "装好配件→点选 +5 L 和 +10 L（共 15 L）！")
+                )
+            }
+            return KidsHintStep(
+                pipSay: KText("The Sliding Glass Greenhouse Door on Wall 1 is unlocked!", "1号墙玻璃温室大门已通电解锁啦！"),
+                clue: KText("Select your Sunflower Garden Key and slide it open!", "选中「完整向日葵温室钥匙」拉开玻璃门吧！"),
+                answer: KText("Wall 1 → Greenhouse Door → select Sunflower Garden Key → Open!", "1号墙→温室门→选中向日葵温室钥匙→开门通关！")
+            )
+
+        case .artStudio:
+            if !s.scissorsTaken {
+                return KidsHintStep(
+                    pipSay: KText("Pick up the yellow Craft Scissors on Wall 2's craft table!", "先去2号墙手工桌拿起黄色「儿童手工剪刀」吧！"),
+                    clue: KText("They're resting right in the front center of the craft table.", "就在手工桌正前方木桌面上！"),
+                    answer: KText("Wall 2 → tap Craft Scissors.", "2号墙→点击拾取「儿童手工剪刀」。")
+                )
+            }
+            if !s.artRibbonSnipped {
+                return KidsHintStep(
+                    pipSay: KText("Snip open the red ribbon on Wall 2's Art Poster Tube!", "用手工剪刀剪开2号墙绑着红丝带的画筒吧！"),
+                    clue: KText("Select Craft Scissors and snip the bright red bow.", "选中「儿童手工剪刀」剪开红丝带画筒！"),
+                    answer: KText("Wall 2 → Ribbon Art Tube → select Craft Scissors → Snip to get Brass Key Shaft!", "2号墙→红丝带画筒→选剪刀剪开，获得「黄铜钥匙杆」！")
+                )
+            }
+            if !s.artBoxUnlocked || !s.artBoxLootTaken {
+                return KidsHintStep(
+                    pipSay: KText("Count the straight sides of the 3 painted shapes on Wall 1!", "数一数1号墙三幅几何画里每个图形各有几条边！"),
+                    clue: KText("Triangle = 3, Pentagon = 5, Hexagon = 6 → enter on Wall 2's Blue Paint Lockbox.", "三角形=3、五边形=5、六边形=6 → 输入2号墙天蓝颜料箱！"),
+                    answer: KText("Wall 2 → Blue Paint Lockbox → enter 3 - 5 - 6 → Collect Palette Head & Gold Mosaic Tile!", "2号墙→颜料箱→输入 3 - 5 - 6 → 收下调色盘钥匙头与金色马赛克砖！")
+                )
+            }
+            if !s.backpack.contains(.artKey) {
+                return KidsHintStep(
+                    pipSay: KText("Assemble the Master Artist Key in your Backpack!", "在小书包里拼好「完整艺术画室钥匙」吧！"),
+                    clue: KText("Combine Palette Key Head + Brass Key Shaft.", "点击「拼合」→ 调色盘钥匙头 → 黄铜钥匙杆。"),
+                    answer: KText("Tap Combine → Palette Key Head → Brass Key Shaft → Master Artist Key!", "拼合得到「完整艺术画室钥匙」！")
+                )
+            }
+            if !s.artPianoSolved || !s.artPlugTaken {
+                return KidsHintStep(
+                    pipSay: KText("Play the cheerful rising melody on Wall 3's Mini Piano!", "去3号墙迷你立式钢琴弹响乐谱上的琶音吧！"),
+                    clue: KText("Tap Do (C) → Mi (E) → Sol (G) → High Do (C5).", "依次按下 Do(C) → Mi(E) → Sol(G) → 高音Do(C5)！"),
+                    answer: KText("Wall 3 → Mini Piano → tap C, E, G, C5 → Take Studio Light Plug!", "3号墙→钢琴→依次弹 C、E、G、C5 → 拿「画室灯箱插头」！")
+                )
+            }
+            if !s.artMosaicSolved {
+                return KidsHintStep(
+                    pipSay: KText("Complete the Mirror Symmetry Mosaic on Wall 4!", "去4号墙补全彩绘镜面对称马赛克墙吧！"),
+                    clue: KText("Place Gold Mosaic Tile & Light Plug, then mirror each Left icon (⭐, 💎, 🌈) on the Right side!", "装上马赛克砖和灯箱插头，再点击右侧方格使其与左侧（⭐、💎、🌈）左右镜面对称！"),
+                    answer: KText("Insert Tile & Plug → set Right tiles top-to-bottom to ⭐, 💎, 🌈!", "装好配件→右侧从上到下调为 ⭐、💎、🌈！")
+                )
+            }
+            return KidsHintStep(
+                pipSay: KText("The Mint Studio Balcony Door on Wall 1 is ready for the Art Show!", "1号墙薄荷绿画室阳台门已经亮灯解锁啦！"),
+                clue: KText("Select your Master Artist Key and swing open the studio door!", "选中「完整艺术画室钥匙」打开画室门参加艺术展吧！"),
+                answer: KText("Wall 1 → Studio Balcony Door → select Master Artist Key → Open!", "1号墙→画室门→选中完整艺术画室钥匙→开门通关！")
+            )
         }
     }
 
     // MARK: - Persistence
 
-    private static let sessKey = "TreehouseEscape.sessions.v1"
+    private static let sessKey = "TreehouseEscape.sessions.v2"
     private static let recKey  = "TreehouseEscape.records.v1"
 
     private func saveAll() {
@@ -999,12 +1647,14 @@ final class TreehouseStore: ObservableObject {
     }
 
     private static func loadSessions() -> [KidsRoomID: KidsRoomState] {
+        var res: [KidsRoomID: KidsRoomState] = [:]
         if let d = UserDefaults.standard.data(forKey: sessKey),
            let dec = try? JSONDecoder().decode([KidsRoomID: KidsRoomState].self, from: d) {
-            return dec
+            res = dec
         }
-        var res: [KidsRoomID: KidsRoomState] = [:]
-        for rm in KidsRoomID.allCases { res[rm] = KidsRoomState() }
+        for rm in KidsRoomID.allCases where res[rm] == nil {
+            res[rm] = KidsRoomState()
+        }
         return res
     }
 

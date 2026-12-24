@@ -22,7 +22,7 @@ struct KidsTitleView: View {
                     HStack {
                         HStack(spacing: 6) {
                             Text("🏡")
-                            Text(store.t("AGES 6–12 · REAL-WORLD KIDS ESCAPE ROOM", "小学生真实房间 · 益智密室逃脱"))
+                            Text(store.t("AGES 6–12 · 6 REAL-WORLD KIDS ESCAPE ROOMS", "小学生真实房间 · 6 大益智密室逃脱"))
                                 .font(.system(size: 12, weight: .heavy, design: .rounded))
                                 .foregroundColor(StorybookTheme.leafGreen)
                         }
@@ -71,8 +71,8 @@ struct KidsTitleView: View {
 
                     Spacer()
 
-                    HStack(spacing: 16) {
-                        badgeChip("🛏️", KText("Bedroom · Classroom · Home", "真实卧室 · 小学教室 · 家庭客厅"))
+                    HStack(spacing: 14) {
+                        badgeChip("🏡", KText("6 Real Rooms · 24 Walls", "6 间真实房间 · 24 面实景"))
                         badgeChip("🖍️", KText("Apple Pencil Doodle Pad", "手写彩色算草板"))
                         badgeChip("✨", KText("No Ads · 100% Offline", "无广告 · 纯离线"))
                     }
@@ -91,19 +91,21 @@ struct KidsTitleView: View {
                 .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color.white, lineWidth: 5))
                 .shadow(color: Color.black.opacity(0.16), radius: 16, y: 8)
 
-            HStack(spacing: 10) {
-                Image("cls_w1")
-                    .resizable()
-                    .aspectRatio(16.0 / 9.0, contentMode: .fill)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.white, lineWidth: 3))
-                Image("hom_w4")
-                    .resizable()
-                    .aspectRatio(16.0 / 9.0, contentMode: .fill)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.white, lineWidth: 3))
+            HStack(spacing: 8) {
+                miniThumb("cls_w1")
+                miniThumb("lib_w1")
+                miniThumb("grn_w1")
+                miniThumb("art_w4")
             }
         }
+    }
+
+    private func miniThumb(_ name: String) -> some View {
+        Image(name)
+            .resizable()
+            .aspectRatio(16.0 / 9.0, contentMode: .fill)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color.white, lineWidth: 2.5))
     }
 
     private func heroCopy(align: HorizontalAlignment) -> some View {
@@ -117,8 +119,8 @@ struct KidsTitleView: View {
                 .foregroundColor(StorybookTheme.sunnyOrange)
 
             Text(store.t(
-                "Step inside a sunlit Bedroom, a real School Classroom, and a cozy Family Kitchen & Living Room! Inspect real furniture, solve elementary math & science clues, and steer an RC toy car to escape!",
-                "走进阳光小卧室、真实小学教室与温馨家庭客厅！点击真实书桌、床底、黑板、科学桌和客厅遥控车，用小学数学、科学和逻辑找到钥匙吧！"
+                "Explore 6 sunlit real-world rooms — Bedroom, Classroom, Kitchen & Living Room, Neighborhood Library, Glass Greenhouse, and Art & Music Studio! Solve elementary math, science, clock, reading, and symmetry clues to escape!",
+                "探索 6 间阳光真实生活场景：卧室、小学教室、温馨客厅、社区图书馆、植物温室与艺术音乐画室！用小学数学、科学、时钟、阅读和对称推理找齐钥匙通关吧！"
             ))
             .font(.system(size: 15, weight: .medium, design: .rounded))
             .foregroundColor(StorybookTheme.softCocoa)
@@ -133,7 +135,7 @@ struct KidsTitleView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Text("🗺️")
-                        Text(store.t("Choose a Room", "选择真实房间"))
+                        Text(store.t("All 6 Rooms", "选择 6 间房间"))
                     }
                     .padding(.horizontal, 6)
                 }
@@ -142,7 +144,7 @@ struct KidsTitleView: View {
                 Button {
                     store.enterRoom(.treehouse)
                 } label: {
-                    Text(store.t("Play Bedroom!", "进入阳光卧室！"))
+                    Text(store.t("Play Room 1!", "开始第 1 关！"))
                 }
                 .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.honeyGold, fg: StorybookTheme.cocoaInk))
             }
@@ -168,11 +170,13 @@ struct KidsMapView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let isWide = geo.size.width > 800
+            let colsCount = geo.size.width > 940 ? 3 : (geo.size.width > 600 ? 2 : 1)
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: colsCount)
+
             ZStack {
                 StorybookTheme.creamCanvas.ignoresSafeArea()
 
-                VStack(spacing: 16) {
+                VStack(spacing: 14) {
                     HStack {
                         Button {
                             store.route = .title
@@ -190,11 +194,11 @@ struct KidsMapView: View {
                         Spacer()
 
                         VStack(spacing: 2) {
-                            Text(store.t("SUNNYROOM DETECTIVE MAP", "阳光真实房间地图"))
+                            Text(store.t("SUNNYROOM DETECTIVE MAP · 6 ROOMS", "阳光真实房间地图 · 共 6 关"))
                                 .font(.system(size: 11, weight: .heavy, design: .rounded))
                                 .foregroundColor(StorybookTheme.sunnyOrange)
-                            Text(store.t("Pick a Real Room to Explore!", "选一间真实房间开始探险吧！"))
-                                .font(.system(size: 22, weight: .black, design: .rounded))
+                            Text(store.t("Pick Any Real Room to Explore!", "任选一间真实房间开始探险吧！"))
+                                .font(.system(size: 21, weight: .black, design: .rounded))
                                 .foregroundColor(StorybookTheme.cocoaInk)
                         }
 
@@ -213,22 +217,14 @@ struct KidsMapView: View {
                         }
                     }
                     .padding(.horizontal, 24)
-                    .padding(.top, 16)
+                    .padding(.top, 14)
 
                     ScrollView(showsIndicators: false) {
-                        if isWide {
-                            HStack(alignment: .top, spacing: 18) {
-                                ForEach(KidsRoomID.allCases) { room in roomCard(room) }
-                            }
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 10)
-                        } else {
-                            VStack(spacing: 16) {
-                                ForEach(KidsRoomID.allCases) { room in roomCard(room) }
-                            }
-                            .padding(.horizontal, 18)
-                            .padding(.vertical, 10)
+                        LazyVGrid(columns: columns, spacing: 16) {
+                            ForEach(KidsRoomID.allCases) { room in roomCard(room) }
                         }
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 10)
                     }
                 }
             }
@@ -241,64 +237,67 @@ struct KidsMapView: View {
         let accent = StorybookTheme.hex(room.accentHex)
         let inProgress = sess.elapsedSeconds > 0 && !sess.escaped
 
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 10) {
             ZStack(alignment: .topLeading) {
                 Image(room.previewImageName)
                     .resizable()
                     .aspectRatio(16.0 / 9.0, contentMode: .fill)
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(accent.opacity(0.6), lineWidth: 2))
+                    .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(accent.opacity(0.6), lineWidth: 2))
 
-                Text(store.t("ROOM \(room.badgeNumber)", "第 \(room.badgeNumber) 间"))
+                Text(store.t("ROOM \(room.badgeNumber)", "第 \(room.badgeNumber) 关"))
                     .font(.system(size: 11, weight: .black, design: .rounded))
                     .foregroundColor(.white)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background(Capsule().fill(accent))
-                    .padding(10)
+                    .padding(8)
             }
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(store.t(room.title))
-                    .font(.system(size: 19, weight: .black, design: .rounded))
+                    .font(.system(size: 17.5, weight: .black, design: .rounded))
                     .foregroundColor(StorybookTheme.cocoaInk)
+                    .lineLimit(1)
                 Text(store.t(room.skillTag))
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(size: 11.5, weight: .bold, design: .rounded))
                     .foregroundColor(accent)
+                    .lineLimit(1)
             }
 
             Text(store.t(room.storyIntro))
-                .font(.system(size: 13.5, weight: .medium, design: .rounded))
+                .font(.system(size: 12.5, weight: .medium, design: .rounded))
                 .foregroundColor(StorybookTheme.softCocoa)
-                .lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineSpacing(3)
+                .lineLimit(3)
 
             HStack {
                 if rec.completed {
                     HStack(spacing: 3) {
                         ForEach(1...3, id: \.self) { i in
                             Image(systemName: i <= rec.bestStars ? "star.fill" : "star")
+                                .font(.system(size: 12))
                                 .foregroundColor(StorybookTheme.honeyGold)
                         }
                     }
                     if let best = rec.bestSeconds {
                         Text(store.t("Best \(store.formattedTime(best))", "最佳 \(store.formattedTime(best))"))
-                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .font(.system(size: 11.5, weight: .bold, design: .rounded))
                             .foregroundColor(StorybookTheme.leafGreen)
                     }
                 } else if inProgress {
                     Label(store.t("Exploring · \(store.formattedTime(sess.elapsedSeconds))", "探险中 · \(store.formattedTime(sess.elapsedSeconds))"), systemImage: "hourglass")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 11.5, weight: .bold, design: .rounded))
                         .foregroundColor(StorybookTheme.sunnyOrange)
                 } else {
                     Label(store.t("Ready to Explore!", "等待小小侦探！"), systemImage: "sparkles")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 11.5, weight: .bold, design: .rounded))
                         .foregroundColor(StorybookTheme.softCocoa)
                 }
                 Spacer()
             }
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Button {
                     store.enterRoom(room)
                 } label: {
@@ -317,10 +316,10 @@ struct KidsMapView: View {
                 }
             }
         }
-        .padding(16)
+        .padding(14)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 22).fill(Color.white))
-        .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(accent.opacity(0.45), lineWidth: 2.5))
-        .shadow(color: Color.black.opacity(0.08), radius: 12, y: 6)
+        .background(RoundedRectangle(cornerRadius: 20).fill(Color.white))
+        .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(accent.opacity(0.45), lineWidth: 2.5))
+        .shadow(color: Color.black.opacity(0.08), radius: 10, y: 5)
     }
 }
