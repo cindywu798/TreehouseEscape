@@ -92,10 +92,10 @@ struct KidsTitleView: View {
                 .shadow(color: Color.black.opacity(0.16), radius: 16, y: 8)
 
             HStack(spacing: 8) {
-                miniThumb("bed_w1")
-                miniThumb("door_attic")
-                miniThumb("door_aqua")
-                miniThumb("door_train")
+                miniThumb("door_egypt")
+                miniThumb("door_planet")
+                miniThumb("door_magic")
+                miniThumb("door_treehouse")
             }
         }
     }
