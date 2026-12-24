@@ -216,43 +216,43 @@
     display: flex; align-items: center; justify-content: center; padding: 16px;
   }
   .modal-card {
-    width: 100%; max-width: 630px; max-height: 92vh; background: #fff;
-    border: 4px solid var(--honey); border-radius: 26px; display: flex; flex-direction: column;
+    width: 100%; max-width: 640px; max-height: 94vh; background: #fff;
+    border: 4px solid var(--honey); border-radius: 24px; display: flex; flex-direction: column;
     overflow: hidden; box-shadow: 0 20px 44px rgba(0,0,0,.28);
   }
   .modal-head {
-    padding: 13px 18px; background: var(--cream); border-bottom: 1.5px solid rgba(250,184,56,.45);
+    padding: 10px 16px; background: var(--cream); border-bottom: 1.5px solid rgba(250,184,56,.45);
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
-  .modal-body { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+  .modal-body { padding: 14px 18px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .modal-bag-bar {
-    padding: 10px 16px; background: var(--cream); border-top: 1.5px solid rgba(250,184,56,.45);
-    display: flex; flex-direction: column; gap: 7px;
+    padding: 8px 16px; background: var(--cream); border-top: 1.5px solid rgba(250,184,56,.45);
+    display: flex; flex-direction: column; gap: 6px;
   }
   .modal-bag-strip {
     display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; align-items: center;
   }
   .modal-bag-chip {
     display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
-    padding: 7px 11px; border-radius: 12px; background: #fff;
+    padding: 6px 10px; border-radius: 11px; background: #fff;
     border: 1.5px solid rgba(194,138,82,.42); font-size: 12px; font-weight: 800; color: var(--cocoa);
   }
   .modal-bag-chip.sel {
     background: rgba(250,184,56,.42); border: 2.5px solid var(--orange);
   }
 
-  .roller-row { display: flex; gap: 16px; justify-content: center; }
+  .roller-row { display: flex; gap: 14px; justify-content: center; }
   .roller-digit {
-    width: 64px; height: 68px; border-radius: 14px; background: var(--cream);
+    width: 62px; height: 60px; border-radius: 13px; background: var(--cream);
     border: 3px solid var(--orange); display: flex; align-items: center; justify-content: center;
-    font-size: 34px; font-weight: 900; color: var(--cocoa);
+    font-size: 30px; font-weight: 900; color: var(--cocoa);
   }
   .roller-digit.solved { border-color: var(--leaf); color: var(--leaf); }
 
-  .rc-grid { display: grid; grid-template-columns: repeat(4, 56px); gap: 6px; }
+  .rc-grid { display: grid; grid-template-columns: repeat(4, 50px); gap: 5px; }
   .rc-cell {
-    width: 56px; height: 56px; border-radius: 10px;
-    border: 1.5px solid rgba(61,158,242,.45); display: flex; align-items: center; justify-content: center; font-size: 28px;
+    width: 50px; height: 50px; border-radius: 9px;
+    border: 1.5px solid rgba(61,158,242,.45); display: flex; align-items: center; justify-content: center; font-size: 25px;
   }
 </style>
 </head>
@@ -579,11 +579,13 @@
     const s = cur();
     let title = '', body = '';
 
-    const roller = (digits, open, prefix, color) => `<div class="roller-row">${digits.map((d,i)=>`
-      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-        <button class="btn-pop" style="background:${color};padding:6px 18px;" data-act="${prefix}:${i}:1" ${open?'disabled':''}>▲</button>
-        <div class="roller-digit ${open?'solved':''}" style="border-color:${open?'var(--leaf)':color};">${d}</div>
-        <button class="btn-pop" style="background:${color};padding:6px 18px;" data-act="${prefix}:${i}:-1" ${open?'disabled':''}>▼</button>
+    const roller = (digits, open, prefix, color) => open
+      ? `<div style="display:inline-flex;align-items:center;gap:10px;background:var(--leaf);color:#fff;padding:8px 20px;border-radius:999px;font-weight:900;font-size:19px;">🔓 ${digits.join(' · ')} <span style="font-size:14px;opacity:.95;">${L('Unlocked!','已解锁！')}</span></div>`
+      : `<div class="roller-row">${digits.map((d,i)=>`
+      <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+        <button class="btn-pop" style="background:${color};padding:5px 17px;" data-act="${prefix}:${i}:1">▲</button>
+        <div class="roller-digit" style="border-color:${color};">${d}</div>
+        <button class="btn-pop" style="background:${color};padding:5px 17px;" data-act="${prefix}:${i}:-1">▼</button>
       </div>`).join('')}</div>`;
 
     // Room 1: My Sunny Bedroom
@@ -594,46 +596,46 @@
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;">
         ${houses.map(([nm,bg,c])=>`<div style="background:var(--cream);border:2.5px solid ${bg};border-radius:16px;padding:12px;text-align:center;">
           <span style="background:${bg};color:#fff;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;">${nm}</span>
-          <div style="font-size:28px;margin-top:10px;line-height:1.4;">${'🐦 '.repeat(c)}</div>
+          <div style="font-size:26px;margin-top:8px;line-height:1.4;">${'🐦 '.repeat(c)}</div>
         </div>`).join('')}
       </div>`;
     } else if (id === 'treeEasel') {
       title = L('Study Desk Color Poster','书桌混色艺术海报');
       const rows = [['🔴','🟡','#f77f33',L('ORANGE','橙色')],['🔵','🟡','#2ea86f',L('GREEN','绿色')],['🔴','🔵','#8f5ce0',L('PURPLE','紫色')]];
-      body = `<div style="width:100%;display:flex;flex-direction:column;gap:10px;">
-        ${rows.map(([a,b,col,nm])=>`<div style="background:var(--cream);border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:24px;font-weight:900;">
+      body = `<div style="width:100%;display:flex;flex-direction:column;gap:9px;">
+        ${rows.map(([a,b,col,nm])=>`<div style="background:var(--cream);border-radius:14px;padding:10px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:22px;font-weight:900;">
           <span>${a}</span><span>+</span><span>${b}</span><span>=</span>
-          <span style="background:${col};color:#fff;padding:6px 16px;border-radius:999px;font-size:15px;">${nm}</span>
+          <span style="background:${col};color:#fff;padding:5px 15px;border-radius:999px;font-size:14.5px;">${nm}</span>
         </div>`).join('')}
       </div>`;
     } else if (id === 'treeToyChest') {
       title = L('Wooden Toy Chest Lock','木质玩具宝箱密码锁');
-      body = `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Enter the Red · Blue · Yellow bird counts from your bedroom window!','输入卧室窗外 红 · 蓝 · 黄 鸟屋的小鸟数量！')}</p>
+      body = `${!s.chestOpen ? `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Enter the Red · Blue · Yellow bird counts from your bedroom window!','输入卧室窗外 红 · 蓝 · 黄 鸟屋的小鸟数量！')}</p>` : ''}
       ${roller(s.chest, s.chestOpen, 'chest', '#f77f33')}
-      ${s.chestOpen ? `<div style="background:var(--cream);border-radius:16px;padding:14px;width:100%;text-align:center;">
+      ${s.chestOpen ? `<div style="background:var(--cream);border:2px solid rgba(46,168,111,.55);border-radius:16px;padding:14px;width:100%;text-align:center;">
         ${!s.chestLoot ? `<div style="font-size:32px;margin-bottom:8px;">🗝️ &nbsp; 🔋</div><button class="btn-pop" data-act="takeChest">${L('Collect Key Handle & AA Battery!','收下钥匙柄与5号小电池！')}</button>` : `<strong style="color:var(--leaf);">${L('Toy chest treasures collected!','玩具箱里的宝物都拿走啦！')}</strong>`}
       </div>`:''}`;
     } else if (id === 'treePatternShelf') {
       title = L('Bookshelf Puzzle Cubby','书架找规律暗格');
       const rows = [
-        [0, '⭐  🟢  🔺  ⭐  🟢  ❓', ['⭐','🟢','🔺'], 2],
-        [1, '🍎  🍌  🍎  🍌  ❓', ['🍎','🍌','🍇'], 0],
-        [2, '2  ·  4  ·  6  ·  ❓', ['7','8','9'], 1]
+        [0, '⭐ 🟢 🔺 ⭐ 🟢 ❓', ['⭐','🟢','🔺'], 2],
+        [1, '🍎 🍌 🍎 🍌 ❓', ['🍎','🍌','🍇'], 0],
+        [2, '2 · 4 · 6 · ❓', ['7','8','9'], 1]
       ];
-      body = `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Complete all 3 block patterns to open the wooden bookshelf puzzle cubby!','补全 3 排找规律，打开实木书架里的秘密暗格！')}</p>
-      ${rows.map(([r,pr,opts,ok])=>`<div style="background:var(--cream);border-radius:16px;padding:12px;width:100%;text-align:center;">
-        <div style="font-size:21px;font-weight:900;margin-bottom:8px;">${pr}</div>
-        <div style="display:flex;gap:12px;justify-content:center;">
-          ${opts.map((o,i)=>`<button data-act="pat:${r}:${i}" ${s.patSolved?'disabled':''} style="width:64px;height:46px;border-radius:12px;background:${s.pat[r]===i?'var(--honey)':'#fff'};border:2.5px solid ${s.pat[r]===i?(i===ok?'var(--leaf)':'var(--berry)'):'var(--wood)'};font-size:20px;font-weight:900;">${o}</button>`).join('')}
+      body = `${s.patSolved ? `<div style="background:var(--cream);border:2px solid var(--leaf);border-radius:16px;padding:11px 14px;width:100%;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
+        ${!s.plugTaken ? `<span style="font-size:32px;">🔌</span><div style="text-align:left;"><div style="font-size:13px;font-weight:900;color:var(--leaf);margin-bottom:4px;">🎉 ${L('Secret Cubby Opened!','实木书架暗格弹开啦！')}</div><button class="btn-pop" data-act="takePlug">${L('Take Night-Light Plug!','拿取夜灯电源插头！')}</button></div>`
+          : `<strong style="color:var(--leaf);">✅ ${L('Bookshelf puzzle solved! Night-Light Plug collected.','书架找规律暗格已解开！已收下夜灯插头。')}</strong>`}
+      </div>` : `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Complete all 3 block patterns to open the bookshelf puzzle cubby!','补全 3 排找规律，打开实木书架里的秘密暗格！')}</p>`}
+      ${rows.map(([r,pr,opts,ok])=>`<div style="background:var(--cream);border-radius:14px;padding:9px 12px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div style="font-size:18px;font-weight:900;">${pr}</div>
+        <div style="display:flex;gap:8px;">
+          ${opts.map((o,i)=>`<button data-act="pat:${r}:${i}" ${s.patSolved?'disabled':''} style="width:52px;height:40px;border-radius:11px;background:${s.pat[r]===i?'var(--honey)':'#fff'};border:2.2px solid ${s.pat[r]===i?(i===ok?'var(--leaf)':'var(--berry)'):'var(--wood)'};font-size:18px;font-weight:900;">${o}</button>`).join('')}
         </div>
-      </div>`).join('')}
-      ${s.patSolved ? `<div style="background:var(--cream);border-radius:16px;padding:14px;width:100%;text-align:center;">
-        ${!s.plugTaken ? `<div style="font-size:34px;margin-bottom:6px;">🔌</div><button class="btn-pop" data-act="takePlug">${L('Take Night-Light Plug!','拿取夜灯电源插头！')}</button>` : `<strong style="color:var(--leaf);">${L('Bookshelf puzzle solved!','书架找规律暗格已解开！')}</strong>`}
-      </div>`:''}`;
+      </div>`).join('')}`;
     } else if (id === 'treeKnotHole') {
       title = L('Under the Wooden Bed','小木床床底缝隙');
-      body = `<div style="width:100%;height:132px;border-radius:18px;background:#38291f;border:6px solid var(--wood);display:flex;align-items:center;justify-content:center;font-size:52px;">${s.fished?'✨':'🔧✨'}</div>
-      ${!s.fished ? `<p style="margin:0;text-align:center;color:var(--soft);font-weight:600;">${L('The lower half of your bedroom key rolled far under the wooden bed! Tap Toy Magnet in the bar below, then pull it out.','卧室钥匙的下半截滚到了床底最深处！点一下下方小书包里的「马蹄小磁铁」把它吸出来吧。')}</p>
+      body = `<div style="width:100%;height:102px;border-radius:16px;background:#38291f;border:5px solid var(--wood);display:flex;align-items:center;justify-content:center;font-size:44px;">${s.fished?'✨':'🔧✨'}</div>
+      ${!s.fished ? `<p style="margin:0;text-align:center;color:var(--soft);font-weight:600;font-size:13.5px;">${L('The lower half of your bedroom key rolled far under the wooden bed! Tap Toy Magnet below, then pull it out.','卧室钥匙的下半截滚到了床底最深处！点一下下方小书包里的「马蹄小磁铁」把它吸出来吧。')}</p>
         <button class="btn-pop btn-sky" data-act="fishHole">🧲 ${L('Reach Under Bed with Toy Magnet!','用马蹄小磁铁吸出来！')}</button>`
       : `<strong style="color:var(--leaf);text-align:center;">${L('Got it! Combine Key Handle + Key Blade in your Backpack!','太棒了！去小书包把「钥匙柄」和「钥匙齿」拼合起来吧！')}</strong>`}`;
     } else if (id === 'treeRainbowBox') {
@@ -641,135 +643,138 @@
       const eq = ['🔴 + 🟡','🔵 + 🟡','🔴 + 🔵'];
       const cols = ['#ed5c8f','#f77f33','#2ea86f','#8f5ce0'];
       const nms = [[L('Pink','粉色')],[L('Orange','橙色')],[L('Green','绿色')],[L('Purple','紫色')]];
-      body = `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      body = `${s.rainbowSolved ? `<div style="width:100%;background:rgba(46,168,111,.13);border-radius:12px;padding:8px 12px;text-align:center;font-weight:900;color:var(--leaf);">🌈 ${L('Night-Light synced! Your blue Bedroom Door latch clicked open!','彩虹夜灯配对成功！1号墙卧室门智能锁扣已松开！')}</div>`:''}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
         <button class="btn-pop ${s.battIn?'':'btn-honey'}" data-act="insBatt" ${s.battIn?'disabled':''}>${s.battIn?L('🔋 AA Battery ✓','🔋 电池已装 ✓'):L('Insert AA Battery','装入5号小电池')}</button>
         <button class="btn-pop ${s.plugIn?'':'btn-sky'}" data-act="insPlug" ${s.plugIn?'disabled':''}>${s.plugIn?L('🔌 Plug Connected ✓','🔌 插头已插 ✓'):L('Connect Night-Light Plug','插入夜灯插头')}</button>
       </div>
-      <p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Tap each glowing bulb to match the Color Art Poster above your desk!','点击三盏圆球灯泡，调出书桌混色海报对应的颜色！')}</p>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;">
-        ${[0,1,2].map(i=>`<button data-act="lan:${i}" ${s.rainbowSolved?'disabled':''} style="background:var(--cream);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px;">
-          <strong style="font-size:17px;">${eq[i]}</strong>
-          <span style="width:62px;height:62px;border-radius:50%;background:${cols[s.lanterns[i]]};border:3px solid #fff;box-shadow:0 4px 12px ${cols[s.lanterns[i]]}66;"></span>
+      ${!s.rainbowSolved ? `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;font-size:13.5px;">${L('Tap each glowing bulb to match the Color Art Poster above your desk!','点击三盏圆球灯泡，调出书桌混色海报对应的颜色！')}</p>` : ''}
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;">
+        ${[0,1,2].map(i=>`<button data-act="lan:${i}" ${s.rainbowSolved?'disabled':''} style="background:var(--cream);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <strong style="font-size:16px;">${eq[i]}</strong>
+          <span style="width:52px;height:52px;border-radius:50%;background:${cols[s.lanterns[i]]};border:3px solid #fff;box-shadow:0 4px 10px ${cols[s.lanterns[i]]}66;"></span>
           <strong style="font-size:13px;">${nms[s.lanterns[i]][0]}</strong>
         </button>`).join('')}
-      </div>
-      ${s.rainbowSolved ? `<strong style="color:var(--leaf);">🌈 ${L('Night-Light synced! Your blue Bedroom Door latch clicked open!','彩虹夜灯配对成功！1号墙卧室门智能锁扣已松开！')}</strong>`:''}`;
+      </div>`;
     } else if (id === 'treeTrapdoor') {
       title = L('Blue Wooden Bedroom Door','天蓝色木质卧室门');
       body = `<div style="display:flex;gap:12px;width:100%;">
-        <div style="flex:1;background:var(--cream);border-radius:14px;padding:12px;text-align:center;"><div>${L('Smart Door Latch','门锁夜灯同步')}</div><strong style="color:${s.rainbowSolved?'var(--leaf)':'var(--orange)'};">${s.rainbowSolved?L('✓ Ready!','✓ 已点亮！'):L('⏳ Wall 4','⏳ 4号墙')}</strong></div>
-        <div style="flex:1;background:var(--cream);border-radius:14px;padding:12px;text-align:center;"><div>${L('Brass Bedroom Key','完整卧室钥匙')}</div><strong style="color:${s.bag.includes('acornKey')?'var(--leaf)':'var(--orange)'};">${s.bag.includes('acornKey')?L('✓ Ready!','✓ 已拼好！'):L('⏳ Combine','⏳ 待拼合')}</strong></div>
+        <div style="flex:1;background:var(--cream);border-radius:14px;padding:10px;text-align:center;"><div>${L('Smart Door Latch','门锁夜灯同步')}</div><strong style="color:${s.rainbowSolved?'var(--leaf)':'var(--orange)'};">${s.rainbowSolved?L('✓ Ready!','✓ 已点亮！'):L('⏳ Wall 4','⏳ 4号墙')}</strong></div>
+        <div style="flex:1;background:var(--cream);border-radius:14px;padding:10px;text-align:center;"><div>${L('Brass Bedroom Key','完整卧室钥匙')}</div><strong style="color:${s.bag.includes('acornKey')?'var(--leaf)':'var(--orange)'};">${s.bag.includes('acornKey')?L('✓ Ready!','✓ 已拼好！'):L('⏳ Combine','⏳ 待拼合')}</strong></div>
       </div>
-      <button class="btn-pop" data-act="escTree" style="padding:15px 26px;font-size:16px;">🔑 ${L('Unlock Bedroom Door & Go Downstairs!','用卧室钥匙开门吃早餐！')}</button>`;
+      <button class="btn-pop" data-act="escTree" style="padding:14px 24px;font-size:16px;">🔑 ${L('Unlock Bedroom Door & Go Downstairs!','用卧室钥匙开门吃早餐！')}</button>`;
     }
 
     // Room 2: The Sunny Classroom
     else if (id === 'bakeMenuBoard') {
       title = L('Green Chalkboard Math Riddle','绿黑板趣味加法题');
       body = `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Solve the green chalkboard math riddle to find the Teacher\'s Supply Box code!','算出绿黑板上的三道加法题，就能打开讲台粉色密码盒！')}</p>
-      <div style="width:100%;background:#294d3d;border:5px solid var(--wood);border-radius:18px;padding:20px;color:#fff;text-align:center;display:flex;flex-direction:column;gap:10px;">
-        <strong style="font-size:17px;">🍎 Apple = 4 &nbsp; · &nbsp; ✏️ Pencil = 3 &nbsp; · &nbsp; 📖 Book = 5</strong>
+      <div style="width:100%;background:#294d3d;border:5px solid var(--wood);border-radius:16px;padding:16px;color:#fff;text-align:center;display:flex;flex-direction:column;gap:8px;">
+        <strong style="font-size:16.5px;">🍎 Apple = 4 &nbsp; · &nbsp; ✏️ Pencil = 3 &nbsp; · &nbsp; 📖 Book = 5</strong>
         <hr style="width:100%;border-color:rgba(255,255,255,.25);"/>
-        <strong style="font-size:18px;color:var(--honey);">1st: &nbsp; 🍎 + ✏️ &nbsp; = &nbsp; ?</strong>
-        <strong style="font-size:18px;color:var(--honey);">2nd: &nbsp; 📖 + ✏️ &nbsp; = &nbsp; ?</strong>
-        <strong style="font-size:18px;color:var(--honey);">3rd: &nbsp; 🍎 + 📖 &nbsp; = &nbsp; ?</strong>
+        <strong style="font-size:17.5px;color:var(--honey);">1st: &nbsp; 🍎 + ✏️ &nbsp; = &nbsp; ?</strong>
+        <strong style="font-size:17.5px;color:var(--honey);">2nd: &nbsp; 📖 + ✏️ &nbsp; = &nbsp; ?</strong>
+        <strong style="font-size:17.5px;color:var(--honey);">3rd: &nbsp; 🍎 + 📖 &nbsp; = &nbsp; ?</strong>
       </div>`;
     } else if (id === 'bakeCashRegister') {
       title = L('Teacher Desk Supply Box','讲台粉色数字密码盒');
-      body = `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Enter the 3 chalkboard math sums to open the coral supply box!','输入绿黑板三道加法的答案打开粉色密码盒！')}</p>
+      body = `${!s.regOpen ? `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Enter the 3 chalkboard math sums to open the coral supply box!','输入绿黑板三道加法的答案打开粉色密码盒！')}</p>` : ''}
       ${roller(s.reg, s.regOpen, 'reg', '#ed5c8f')}
-      ${s.regOpen ? `<div style="background:var(--cream);border-radius:16px;padding:14px;width:100%;text-align:center;">
+      ${s.regOpen ? `<div style="background:var(--cream);border:2px solid rgba(46,168,111,.55);border-radius:16px;padding:14px;width:100%;text-align:center;">
         ${!s.regLoot ? `<div style="font-size:32px;margin-bottom:8px;">🧤 &nbsp; 🌗</div><button class="btn-pop" data-act="takeReg">${L('Collect Safety Gloves & Hall Pass (Left)!','收下科学隔热手套与左半星章！')}</button>` : `<strong style="color:var(--leaf);">${L('Supply box emptied!','讲台密码盒已拿空！')}</strong>`}
       </div>`:''}`;
     } else if (id === 'bakeCandyBells') {
       title = L('Classroom Rainbow Xylophone','音乐角彩虹木琴');
       const bars = [['#ed5c8f',L('Pink','粉')],['#3d9ef2',L('Blue','蓝')],['#fab838',L('Yellow','黄')],['#2ea86f',L('Green','绿')],['#8f5ce0',L('Purple','紫')]];
-      body = `<div style="background:var(--cream);padding:10px 18px;border-radius:999px;font-weight:800;font-size:18px;">${L('Music Stand Notes:','乐谱架顺序：')} 🩷 → 💛 → 💚 → 💙</div>
-      <div style="display:flex;gap:12px;align-items:flex-end;justify-content:center;flex-wrap:wrap;">
+      body = `${s.bellsSolved ? `<div style="background:var(--cream);border:2px solid var(--leaf);border-radius:16px;padding:11px 14px;width:100%;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
+        ${!s.frostingTaken ? `<span style="font-size:32px;">🧪</span><div style="text-align:left;"><div style="font-size:13px;font-weight:900;color:var(--leaf);margin-bottom:4px;">🎉 ${L('Glass Display Lifted!','音乐角玻璃罩打开啦！')}</div><button class="btn-pop" data-act="takeFrosting">${L('Take Blue Lab Solution!','拿取蓝色实验液！')}</button></div>`
+          : `<strong style="color:var(--leaf);">✅ ${L('Glass display unlocked! Blue Lab Solution collected.','音乐角玻璃罩已打开！已收下蓝色实验液。')}</strong>`}
+      </div>` : ''}
+      <div style="background:var(--cream);padding:8px 16px;border-radius:999px;font-weight:800;font-size:17px;">${L('Music Stand Notes:','乐谱架顺序：')} 🩷 → 💛 → 💚 → 💙</div>
+      <div style="display:flex;gap:10px;align-items:flex-end;justify-content:center;flex-wrap:wrap;">
         ${bars.map(([c,lb],i)=>{
           const lit = s.bellProg.includes(i) || s.bellsSolved;
-          return `<button data-act="bell:${i}" style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-            <span style="width:56px;height:${112-i*10}px;border-radius:14px;background:${c};display:flex;align-items:center;justify-content:center;font-size:24px;border:${lit?'3.5px solid #3d291c':'2.5px solid #fff'};box-shadow:0 4px 12px ${c}66;">🎵</span>
+          return `<button data-act="bell:${i}" style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+            <span style="width:52px;height:${92-i*8}px;border-radius:12px;background:${c};display:flex;align-items:center;justify-content:center;font-size:21px;border:${lit?'3.5px solid #3d291c':'2px solid #fff'};box-shadow:0 4px 10px ${c}66;">🎵</span>
             <strong style="font-size:12px;">${lb}</strong>
           </button>`;
         }).join('')}
-      </div>
-      ${s.bellsSolved ? `<div style="background:var(--cream);border-radius:16px;padding:14px;width:100%;text-align:center;">
-        ${!s.frostingTaken ? `<div style="font-size:32px;margin-bottom:6px;">🧪</div><button class="btn-pop" data-act="takeFrosting">${L('Take Blue Lab Solution!','拿取蓝色实验液！')}</button>` : `<strong style="color:var(--leaf);">${L('Glass display dome unlocked!','音乐角玻璃罩已打开！')}</strong>`}
-      </div>`:''}`;
+      </div>`;
     } else if (id === 'bakeCookieOven') {
       title = L('Warm Science Cabinet','科学恒温玻璃箱');
-      body = `<div style="font-size:54px;">${s.ovenOpen?'✨⭐✨':'🔥 🌓 🔥'}</div>
-      ${!s.ovenOpen ? `<p style="margin:0;text-align:center;color:var(--soft);font-weight:600;">${L('The right half of the Golden Hall Pass is warming inside! Select Safety Gloves below so you stay safe.','金色通行星章的右半块正在科学恒温箱里！记得先点下方「科学隔热手套」保护小手哦。')}</p>
+      body = `<div style="font-size:46px;">${s.ovenOpen?'✨⭐✨':'🔥 🌓 🔥'}</div>
+      ${!s.ovenOpen ? `<p style="margin:0;text-align:center;color:var(--soft);font-weight:600;font-size:13.5px;">${L('The right half of the Golden Hall Pass is warming inside! Select Safety Gloves below so you stay safe.','金色通行星章的右半块正在科学恒温箱里！记得先点下方「科学隔热手套」保护小手哦。')}</p>
         <button class="btn-pop btn-orange" data-act="openOven">🧤 ${L('Open Safely with Safety Gloves!','戴手套安全取出星章！')}</button>`
       : `<strong style="color:var(--leaf);">${L('Combine both Hall Pass halves in your Backpack!','快去小书包把两半通行星章拼合成完整金星章吧！')}</strong>`}`;
     } else if (id === 'bakeMixer') {
       title = L('11 mL Science Beaker Station','11 mL 科学量杯配比台');
       const vals = [2,4,5,7], sum = scoopSum();
-      body = `<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      body = `${s.mixerSolved ? `<div style="width:100%;background:rgba(46,168,111,.13);border-radius:12px;padding:8px 12px;text-align:center;font-weight:900;color:var(--leaf);">🔔 ${L('11 mL Exact! The Classroom Hallway Door bell latch unlocked!','精确 11 mL！1号墙教室大门的电铃锁扣已松开！')}</div>`:''}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
         <button class="btn-pop ${s.whiskIn?'':'btn-honey'}" data-act="attWhisk" ${s.whiskIn?'disabled':''}>${s.whiskIn?L('🥄 Stir Spoon Ready ✓','🥄 木勺已放 ✓'):L('Place Stir Spoon','放入木质搅拌勺')}</button>
         <button class="btn-pop ${s.frostingIn?'':'btn-sky'}" data-act="attFrost" ${s.frostingIn?'disabled':''}>${s.frostingIn?L('🧪 Blue Solution ✓','🧪 实验液已倒 ✓'):L('Pour Blue Lab Solution','倒入蓝色实验液')}</button>
       </div>
-      <p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Select graduated droppers that measure EXACTLY 11 mL!','选择滴管刻度，让烧杯里的液体刚好等于 11 mL！')}</p>
-      <div style="font-size:34px;font-weight:900;color:${sum===11?'var(--leaf)':(sum>11?'var(--berry)':'var(--cocoa)')};">${sum} / 11 mL</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;">
-        ${vals.map((v,i)=>`<button data-act="scoop:${i}" ${s.mixerSolved?'disabled':''} style="padding:12px;border-radius:14px;background:${s.scoops[i]?'var(--sky)':'var(--cream)'};color:${s.scoops[i]?'#fff':'var(--cocoa)'};border:2px solid var(--sky);font-size:17px;font-weight:900;">🧪<br>+${v} mL</button>`).join('')}
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-weight:700;color:var(--soft);">${L('Measure EXACTLY 11 mL:','凑出刚好 11 mL：')}</span>
+        <strong style="font-size:26px;color:${sum===11?'var(--leaf)':(sum>11?'var(--berry)':'var(--cocoa)')};">${sum} / 11 mL</strong>
       </div>
-      ${s.mixerSolved ? `<strong style="color:var(--leaf);">🔔 ${L('11 mL Exact! The Classroom Hallway Door bell latch unlocked!','精确 11 mL！1号墙教室大门的电铃锁扣已松开！')}</strong>`:''}`;
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;">
+        ${vals.map((v,i)=>`<button data-act="scoop:${i}" ${s.mixerSolved?'disabled':''} style="padding:10px;border-radius:13px;background:${s.scoops[i]?'var(--sky)':'var(--cream)'};color:${s.scoops[i]?'#fff':'var(--cocoa)'};border:2px solid var(--sky);font-size:15.5px;font-weight:900;">🧪<br>+${v} mL</button>`).join('')}
+      </div>`;
     } else if (id === 'bakeExitDoor') {
       title = L('Classroom Hallway Door','木质教室走廊大门');
       body = `<div style="display:flex;gap:12px;width:100%;">
-        <div style="flex:1;background:var(--cream);border-radius:14px;padding:12px;text-align:center;"><div>${L('11 mL Science Bell','科学量杯解锁')}</div><strong style="color:${s.mixerSolved?'var(--leaf)':'var(--orange)'};">${s.mixerSolved?L('✓ Ready!','✓ 完成！'):L('⏳ Wall 4','⏳ 4号墙')}</strong></div>
-        <div style="flex:1;background:var(--cream);border-radius:14px;padding:12px;text-align:center;"><div>${L('Golden Hall Pass','金色通行星章')}</div><strong style="color:${s.bag.includes('starBadge')?'var(--leaf)':'var(--orange)'};">${s.bag.includes('starBadge')?L('✓ Ready!','✓ 已拼好！'):L('⏳ Combine','⏳ 待拼合')}</strong></div>
+        <div style="flex:1;background:var(--cream);border-radius:14px;padding:10px;text-align:center;"><div>${L('11 mL Science Bell','科学量杯解锁')}</div><strong style="color:${s.mixerSolved?'var(--leaf)':'var(--orange)'};">${s.mixerSolved?L('✓ Ready!','✓ 完成！'):L('⏳ Wall 4','⏳ 4号墙')}</strong></div>
+        <div style="flex:1;background:var(--cream);border-radius:14px;padding:10px;text-align:center;"><div>${L('Golden Hall Pass','金色通行星章')}</div><strong style="color:${s.bag.includes('starBadge')?'var(--leaf)':'var(--orange)'};">${s.bag.includes('starBadge')?L('✓ Ready!','✓ 已拼好！'):L('⏳ Combine','⏳ 待拼合')}</strong></div>
       </div>
-      <button class="btn-pop btn-berry" data-act="escBake" style="padding:15px 26px;font-size:16px;">⭐ ${L('Tap Golden Hall Pass & Head to Recess!','刷金色通行星章打开教室大门！')}</button>`;
+      <button class="btn-pop btn-berry" data-act="escBake" style="padding:14px 24px;font-size:16px;">⭐ ${L('Tap Golden Hall Pass & Head to Recess!','刷金色通行星章打开教室大门！')}</button>`;
     }
 
     // Room 3: Family Kitchen & Living Room
     else if (id === 'dinoPlanetBanner') {
       title = L('Living Room Solar System Poster','客厅太阳系科普海报');
       const ps = [['1','☿',L('Mercury (Closest!)','水星（离太阳最近！）')],['3','🌍',L('Earth (Our Home!)','地球（我们的家园！）')],['4','🔴',L('Mars (Red Planet)','火星（红色星球）')],['6','🪐',L('Saturn (Famous Rings!)','土星（漂亮光环！）')]];
-      body = `<div style="width:100%;background:#1e295c;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;color:#fff;">
-        ${ps.map(([n,e,nm])=>`<div style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);padding:8px 12px;border-radius:12px;">
-          <span style="width:32px;height:32px;border-radius:50%;background:var(--honey);color:var(--cocoa);display:flex;align-items:center;justify-content:center;font-weight:900;">#${n}</span>
-          <span style="font-size:26px;">${e}</span><strong style="font-size:15px;">${nm}</strong>
+      body = `<div style="width:100%;background:#1e295c;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#fff;">
+        ${ps.map(([n,e,nm])=>`<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);padding:6px 10px;border-radius:11px;">
+          <span style="width:28px;height:28px;border-radius:50%;background:var(--honey);color:var(--cocoa);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;">#${n}</span>
+          <span style="font-size:24px;">${e}</span><strong style="font-size:14.5px;">${nm}</strong>
         </div>`).join('')}
       </div>`;
     } else if (id === 'dinoSandbox') {
       title = L('Flour-Dusted Cutting Board','厨房撒粉木案板');
       body = !s.sandBrushed
-        ? `<div style="width:100%;height:130px;background:#f0dbb8;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:44px;">🍞 ☁️ ❓ ☁️</div>
-           <p style="margin:0;text-align:center;color:var(--soft);font-weight:600;">${L('White flour covers 3 cookie-cutter marks! Select Pastry Brush below to sweep it clean.','白色面粉盖住了案板上的三块饼干压印！选中「厨房小毛刷」扫干净吧。')}</p>
+        ? `<div style="width:100%;height:100px;background:#f0dbb8;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:38px;">🍞 ☁️ ❓ ☁️</div>
+           <p style="margin:0;text-align:center;color:var(--soft);font-weight:600;font-size:13.5px;">${L('White flour covers 3 cookie-cutter marks! Select Pastry Brush below to sweep it clean.','白色面粉盖住了案板上的三块饼干压印！选中「厨房小毛刷」扫干净吧。')}</p>
            <button class="btn-pop btn-orange" data-act="brushSand">🖌️ ${L('Sweep Flour with Pastry Brush!','用厨房小毛刷扫开面粉！')}</button>`
         : `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Count the shiny sugar dots stamped inside each cookie shape (Left → Right)!','从左到右数一数三块饼干压印里的糖点数量！')}</p>
            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;">
-             ${[[L('Triangle','三角饼干'),3],[L('Star','星星饼干'),5],[L('Square','方形饼干'),4]].map(([nm,dots])=>`<div style="background:#f5e6c8;border:2px solid var(--wood);border-radius:16px;padding:12px;text-align:center;">
+             ${[[L('Triangle','三角饼干'),3],[L('Star','星星饼干'),5],[L('Square','方形饼干'),4]].map(([nm,dots])=>`<div style="background:#f5e6c8;border:2px solid var(--wood);border-radius:14px;padding:11px;text-align:center;">
                <strong>${nm}</strong>
-               <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;min-height:46px;align-items:center;">${'<span style="width:15px;height:15px;border-radius:50%;background:var(--orange);display:inline-block;"></span>'.repeat(dots)}</div>
+               <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;min-height:42px;align-items:center;">${'<span style="width:14px;height:14px;border-radius:50%;background:var(--orange);display:inline-block;"></span>'.repeat(dots)}</div>
              </div>`).join('')}
            </div>`;
     } else if (id === 'dinoLocker') {
       title = L('Blue Kitchen Key Safe','蓝色厨房墙面钥匙盒');
-      body = `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Enter the 3 cookie dot counts from the Kitchen Cutting Board!','输入厨房案板上三块饼干压印从左到右的点数！')}</p>
+      body = `${!s.lockerOpen ? `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Enter the 3 cookie dot counts from the Kitchen Cutting Board!','输入厨房案板上三块饼干压印从左到右的点数！')}</p>` : ''}
       ${roller(s.locker, s.lockerOpen, 'locker', '#3d9ef2')}
-      ${s.lockerOpen ? `<div style="background:var(--cream);border-radius:16px;padding:14px;width:100%;text-align:center;">
+      ${s.lockerOpen ? `<div style="background:var(--cream);border:2px solid rgba(46,168,111,.55);border-radius:16px;padding:14px;width:100%;text-align:center;">
         ${!s.lockerLoot ? `<div style="font-size:32px;margin-bottom:8px;">⭕ &nbsp; 🔋</div><button class="btn-pop" data-act="takeLocker">${L('Collect Patio Key Ring & RC Car Battery!','收下庭院钥匙环与遥控车电池组！')}</button>` : `<strong style="color:var(--leaf);">${L('Kitchen Key Safe emptied!','蓝色厨房钥匙盒已拿空！')}</strong>`}
       </div>`:''}`;
     } else if (id === 'dinoPlanetConsole') {
       title = L('Living Room 3D Planet Plaque','客厅立体行星木板');
       const cards = [[2,'🔴',L('Mars','火星')],[0,'☿',L('Mercury','水星')],[3,'🪐',L('Saturn','土星')],[1,'🌍',L('Earth','地球')]];
-      body = `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Press the 4 sculpted planets from CLOSEST to FARTHEST from the Sun!','对照客厅星图，按离太阳由近到远的顺序按下这 4 颗行星！')}</p>
+      body = `${s.planetsSolved ? `<div style="background:var(--cream);border:2px solid var(--leaf);border-radius:16px;padding:11px 14px;width:100%;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
+        ${!s.crystalTaken ? `<span style="font-size:32px;">💎</span><div style="text-align:left;"><div style="font-size:13px;font-weight:900;color:var(--leaf);margin-bottom:4px;">🎉 ${L('Cabinet Drawer Popped Open!','展示柜暗屉弹开啦！')}</div><button class="btn-pop" data-act="takeCrystal">${L('Collect Key Star Charm!','拿取钥匙星形挂饰！')}</button></div>`
+          : `<strong style="color:var(--leaf);">✅ ${L('Cabinet drawer emptied! Key Star Charm collected.','展示柜暗屉已拿空！已收下星形挂饰。')}</strong>`}
+      </div>` : `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Press the 4 sculpted planets from CLOSEST to FARTHEST from the Sun!','对照客厅星图，按离太阳由近到远的顺序按下这 4 颗行星！')}</p>`}
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;">
         ${cards.map(([pid,em,nm])=>{
           const ok = s.planetProg.includes(pid) || s.planetsSolved;
-          return `<button data-act="planet:${pid}" ${s.planetsSolved?'disabled':''} style="background:${ok?'#295752':'#243066'};border:2.5px solid ${ok?'var(--leaf)':'var(--sky)'};border-radius:16px;padding:14px 6px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;">
-            <span style="font-size:36px;">${em}</span><strong>${nm}</strong>${ok?'<span>✅</span>':''}
+          return `<button data-act="planet:${pid}" ${s.planetsSolved?'disabled':''} style="background:${ok?'#295752':'#243066'};border:2.2px solid ${ok?'var(--leaf)':'var(--sky)'};border-radius:14px;padding:10px 6px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:5px;">
+            <span style="font-size:32px;">${em}</span><strong>${nm}</strong>${ok?'<span>✅</span>':''}
           </button>`;
         }).join('')}
-      </div>
-      ${s.planetsSolved ? `<div style="background:var(--cream);border-radius:16px;padding:14px;width:100%;text-align:center;">
-        ${!s.crystalTaken ? `<div style="font-size:32px;margin-bottom:6px;">💎</div><button class="btn-pop" data-act="takeCrystal">${L('Collect Key Star Charm!','拿取钥匙星形挂饰！')}</button>` : `<strong style="color:var(--leaf);">${L('Cabinet drawer emptied!','展示柜暗屉已拿空！')}</strong>`}
-      </div>`:''}`;
+      </div>`;
     } else if (id === 'dinoCodingGrid') {
       title = L('Living Room Play Rug & RC Car','客厅方格地毯与红遥控车');
       let cells = '';
@@ -778,28 +783,28 @@
         const bg = isCar ? 'rgba(237,92,143,.28)' : (isS ? 'rgba(250,184,56,.42)' : (((r+c)%2===0)?'var(--cream)':'rgba(61,158,242,.2)'));
         cells += `<div class="rc-cell" style="background:${bg};">${isCar?'🚗':(isS?'⭐':(isBlk?'🧱':''))}</div>`;
       }
-      body = `${!s.chipIn ? `<button class="btn-pop btn-grape" data-act="insChip">🔋 ${L('Insert RC Car Battery!','装入遥控车电池组！')}</button>`
-        : `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;">${L('Steer your red RC Toy Car around the ABC wooden blocks to press the Gold Star switch!','点击方向键，遥控红色小车绕开 ABC 积木，压下右上角的金色星星开关！')}</p>`}
-      <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap;justify-content:center;">
+      body = `${s.codingSolved ? `<div style="width:100%;background:rgba(46,168,111,.13);border-radius:12px;padding:8px 12px;text-align:center;font-weight:900;color:var(--leaf);">🌟 ${L('Star Switch Pressed! The Backyard Patio smart lock is ready!','压下星星开关啦！1号墙法式玻璃后院门已解锁供电！')}</div>`
+        : (!s.chipIn ? `<button class="btn-pop btn-grape" data-act="insChip">🔋 ${L('Insert RC Car Battery!','装入遥控车电池组！')}</button>`
+          : `<p style="margin:0;font-weight:700;color:var(--soft);text-align:center;font-size:13.5px;">${L('Steer your red RC Toy Car around the ABC wooden blocks to press the Gold Star switch!','点击方向键，遥控红色小车绕开 ABC 积木，压下右上角的金色星星开关！')}</p>`)}
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:center;">
         <div class="rc-grid">${cells}</div>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
-          <button class="btn-pop btn-grape" style="width:52px;height:50px;padding:0;" data-act="dino:-1:0" ${(!s.chipIn||s.codingSolved)?'disabled':''}>⬆️</button>
-          <div style="display:flex;gap:8px;">
-            <button class="btn-pop btn-grape" style="width:52px;height:50px;padding:0;" data-act="dino:0:-1" ${(!s.chipIn||s.codingSolved)?'disabled':''}>⬅️</button>
-            <button class="btn-pop btn-grape" style="width:52px;height:50px;padding:0;" data-act="dino:1:0" ${(!s.chipIn||s.codingSolved)?'disabled':''}>⬇️</button>
-            <button class="btn-pop btn-grape" style="width:52px;height:50px;padding:0;" data-act="dino:0:1" ${(!s.chipIn||s.codingSolved)?'disabled':''}>➡️</button>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:7px;">
+          <button class="btn-pop btn-grape" style="width:46px;height:46px;padding:0;" data-act="dino:-1:0" ${(!s.chipIn||s.codingSolved)?'disabled':''}>⬆️</button>
+          <div style="display:flex;gap:7px;">
+            <button class="btn-pop btn-grape" style="width:46px;height:46px;padding:0;" data-act="dino:0:-1" ${(!s.chipIn||s.codingSolved)?'disabled':''}>⬅️</button>
+            <button class="btn-pop btn-grape" style="width:46px;height:46px;padding:0;" data-act="dino:1:0" ${(!s.chipIn||s.codingSolved)?'disabled':''}>⬇️</button>
+            <button class="btn-pop btn-grape" style="width:46px;height:46px;padding:0;" data-act="dino:0:1" ${(!s.chipIn||s.codingSolved)?'disabled':''}>➡️</button>
           </div>
           ${(s.chipIn && !s.codingSolved) ? `<button class="btn-white" data-act="resetDino" style="font-size:12px;">↺ ${L('Reset Car','回到起点')}</button>`:''}
         </div>
-      </div>
-      ${s.codingSolved ? `<strong style="color:var(--leaf);">🌟 ${L('Star Switch Pressed! The Backyard Patio smart lock is ready!','压下星星开关啦！1号墙法式玻璃后院门已解锁供电！')}</strong>`:''}`;
+      </div>`;
     } else if (id === 'dinoRocketHatch') {
       title = L('French Backyard Patio Door','法式玻璃后院大门');
       body = `<div style="display:flex;gap:12px;width:100%;">
-        <div style="flex:1;background:var(--cream);border-radius:14px;padding:12px;text-align:center;"><div>${L('Rug Star Switch','客厅星星开关')}</div><strong style="color:${s.codingSolved?'var(--leaf)':'var(--orange)'};">${s.codingSolved?L('✓ Ready!','✓ 已就绪！'):L('⏳ Wall 4','⏳ 4号墙')}</strong></div>
-        <div style="flex:1;background:var(--cream);border-radius:14px;padding:12px;text-align:center;"><div>${L('Backyard Patio Key','完整后院门钥匙')}</div><strong style="color:${s.bag.includes('rocketKey')?'var(--leaf)':'var(--orange)'};">${s.bag.includes('rocketKey')?L('✓ Ready!','✓ 已拼好！'):L('⏳ Combine','⏳ 待拼合')}</strong></div>
+        <div style="flex:1;background:var(--cream);border-radius:14px;padding:10px;text-align:center;"><div>${L('Rug Star Switch','客厅星星开关')}</div><strong style="color:${s.codingSolved?'var(--leaf)':'var(--orange)'};">${s.codingSolved?L('✓ Ready!','✓ 已就绪！'):L('⏳ Wall 4','⏳ 4号墙')}</strong></div>
+        <div style="flex:1;background:var(--cream);border-radius:14px;padding:10px;text-align:center;"><div>${L('Backyard Patio Key','完整后院门钥匙')}</div><strong style="color:${s.bag.includes('rocketKey')?'var(--leaf)':'var(--orange)'};">${s.bag.includes('rocketKey')?L('✓ Ready!','✓ 已拼好！'):L('⏳ Combine','⏳ 待拼合')}</strong></div>
       </div>
-      <button class="btn-pop btn-sky" data-act="escDino" style="padding:15px 26px;font-size:16px;">🔑 ${L('Unlock French Patio Door & Join the Picnic!','开门去阳光后院野餐！')}</button>`;
+      <button class="btn-pop btn-sky" data-act="escDino" style="padding:14px 24px;font-size:16px;">🔑 ${L('Unlock French Patio Door & Join the Picnic!','开门去阳光后院野餐！')}</button>`;
     }
 
     const eq = state.selItem ? `<span style="background:rgba(250,184,56,.35);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;">${ITEMS[state.selItem].emoji} ${t(ITEMS[state.selItem].name)}</span>` : '';
