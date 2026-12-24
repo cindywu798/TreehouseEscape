@@ -6,29 +6,18 @@ struct KidsPuzzleModalOverlay: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.45)
+            Color.black.opacity(0.48)
                 .ignoresSafeArea()
                 .onTapGesture { store.closeModal() }
 
             VStack(spacing: 0) {
+                // Header
                 HStack(spacing: 10) {
                     Text(store.t(modal.title))
                         .font(.system(size: 20, weight: .heavy, design: .rounded))
                         .foregroundColor(StorybookTheme.cocoaInk)
                         .lineLimit(1)
                     Spacer()
-
-                    if let sel = store.selectedItem {
-                        HStack(spacing: 5) {
-                            Text(sel.emoji)
-                            Text(store.t(sel.name))
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
-                                .foregroundColor(StorybookTheme.cocoaInk)
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Capsule().fill(StorybookTheme.honeyGold.opacity(0.35)))
-                    }
 
                     Button {
                         store.closeModal()
@@ -39,7 +28,7 @@ struct KidsPuzzleModalOverlay: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 14)
+                .padding(.vertical, 13)
                 .background(StorybookTheme.creamCanvas)
 
                 Divider()
@@ -50,46 +39,87 @@ struct KidsPuzzleModalOverlay: View {
                         .frame(maxWidth: .infinity)
                 }
                 .background(Color.white)
+
+                // Quick-Equip Inline Backpack Bar so kids never have to close a modal to pick an item!
+                if !store.state.backpack.isEmpty {
+                    Divider()
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("🎒 " + store.t("Tap an item in your Backpack to hold it:", "点选小书包里的物品直接使用："))
+                                .font(.system(size: 11.5, weight: .bold, design: .rounded))
+                                .foregroundColor(StorybookTheme.softCocoa)
+                            Spacer()
+                            if let sel = store.selectedItem {
+                                Text(store.t("Holding: \(sel.name.en)", "正拿着：\(sel.name.zh)"))
+                                    .font(.system(size: 11.5, weight: .black, design: .rounded))
+                                    .foregroundColor(StorybookTheme.sunnyOrange)
+                            }
+                        }
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(store.state.backpack) { item in
+                                    let isSel = store.selectedItem == item
+                                    Button {
+                                        store.tapBackpackItem(item)
+                                    } label: {
+                                        HStack(spacing: 5) {
+                                            Text(item.emoji).font(.system(size: 18))
+                                            Text(store.t(item.name))
+                                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                                                .foregroundColor(StorybookTheme.cocoaInk)
+                                        }
+                                        .padding(.horizontal, 11)
+                                        .padding(.vertical, 7)
+                                        .background(RoundedRectangle(cornerRadius: 12).fill(isSel ? StorybookTheme.honeyGold.opacity(0.42) : Color.white))
+                                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(isSel ? StorybookTheme.sunnyOrange : StorybookTheme.woodBorder.opacity(0.4), lineWidth: isSel ? 2.5 : 1.2))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(StorybookTheme.creamCanvas)
+                }
             }
-            .frame(maxWidth: 640, maxHeight: 590)
+            .frame(maxWidth: 640, maxHeight: 620)
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 26, style: .continuous)
                     .strokeBorder(StorybookTheme.honeyGold, lineWidth: 4)
             )
             .shadow(color: .black.opacity(0.28), radius: 22, y: 10)
-            .padding(18)
+            .padding(16)
         }
     }
 
     @ViewBuilder
     private var modalBody: some View {
         switch modal {
-        case .treeBirdWindow:    treeBirdWindowView
-        case .treeEasel:         treeEaselView
-        case .treeToyChest:      treeToyChestView
-        case .treePatternShelf:  treePatternShelfView
-        case .treeKnotHole:      treeKnotHoleView
-        case .treeRainbowBox:    treeRainbowBoxView
-        case .treeTrapdoor:      treeTrapdoorView
+        case .treeBirdWindow:    bedWindowView
+        case .treeEasel:         bedPosterView
+        case .treeToyChest:      bedToyChestView
+        case .treePatternShelf:  bedBookshelfView
+        case .treeKnotHole:      bedUnderBedView
+        case .treeRainbowBox:    bedNightLightView
+        case .treeTrapdoor:      bedDoorView
 
-        case .bakeMenuBoard:     bakeMenuBoardView
-        case .bakeCashRegister:  bakeCashRegisterView
-        case .bakeCandyBells:    bakeCandyBellsView
-        case .bakeCookieOven:    bakeCookieOvenView
-        case .bakeMixer:         bakeMixerView
-        case .bakeExitDoor:      bakeExitDoorView
+        case .bakeMenuBoard:     clsChalkboardView
+        case .bakeCashRegister:  clsSupplyBoxView
+        case .bakeCandyBells:    clsXylophoneView
+        case .bakeCookieOven:    clsWarmCabinetView
+        case .bakeMixer:         clsBeakerView
+        case .bakeExitDoor:      clsHallwayDoorView
 
-        case .dinoPlanetBanner:  dinoPlanetBannerView
-        case .dinoSandbox:       dinoSandboxView
-        case .dinoLocker:        dinoLockerView
-        case .dinoPlanetConsole: dinoPlanetConsoleView
-        case .dinoCodingGrid:    dinoCodingGridView
-        case .dinoRocketHatch:   dinoRocketHatchView
+        case .dinoPlanetBanner:  homSolarPosterView
+        case .dinoSandbox:       homCuttingBoardView
+        case .dinoLocker:        homKeySafeView
+        case .dinoPlanetConsole: homPlanetPlaqueView
+        case .dinoCodingGrid:    homRcRugView
+        case .dinoRocketHatch:   homPatioDoorView
         }
     }
-
-    // MARK: - Reusable 3-Digit Kid Roller Lock
 
     private func threeDigitLock(digits: [Int], unlocked: Bool, color: Color, onStep: @escaping (Int, Int) -> Void) -> some View {
         HStack(spacing: 18) {
@@ -127,13 +157,14 @@ struct KidsPuzzleModalOverlay: View {
         }
     }
 
-    // MARK: - ROOM 1 MODALS (SUNNY TREEHOUSE)
+    // MARK: - ROOM 1 MODALS (MY SUNNY BEDROOM)
 
-    private var treeBirdWindowView: some View {
+    private var bedWindowView: some View {
         VStack(spacing: 18) {
-            Text(store.t("Count how many friendly birds sit on each colored birdhouse!", "数一数每种颜色的小鸟屋上停了几只可爱小鸟！"))
+            Text(store.t("Look outside your sunny bedroom window and count the birds at each birdhouse!", "望向阳光卧室窗外的树梢，数一数红、蓝、黄鸟屋各有几只小鸟！"))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(StorybookTheme.softCocoa)
+                .multilineTextAlignment(.center)
 
             HStack(spacing: 14) {
                 birdHouseCard(title: KText("Red House", "红鸟屋"), bg: StorybookTheme.berryPink, count: 3)
@@ -153,9 +184,7 @@ struct KidsPuzzleModalOverlay: View {
                 .background(Capsule().fill(bg))
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 34))], spacing: 6) {
-                ForEach(0..<count, id: \.self) { _ in
-                    Text("🐦").font(.system(size: 28))
-                }
+                ForEach(0..<count, id: \.self) { _ in Text("🐦").font(.system(size: 28)) }
             }
             .frame(minHeight: 82)
         }
@@ -165,40 +194,40 @@ struct KidsPuzzleModalOverlay: View {
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(bg, lineWidth: 2.5))
     }
 
-    private var treeEaselView: some View {
-        VStack(spacing: 16) {
-            Text(store.t("Pip's Color Mixing Magic!", "皮普的色彩混合魔法！"))
-                .font(.system(size: 18, weight: .heavy, design: .rounded))
+    private var bedPosterView: some View {
+        VStack(spacing: 14) {
+            Text(store.t("Your Study Desk Color-Mixing Art Poster!", "书桌上方贴着的混色艺术海报！"))
+                .font(.system(size: 17, weight: .heavy, design: .rounded))
                 .foregroundColor(StorybookTheme.cocoaInk)
 
-            colorRecipeRow(a: "🔴", b: "🟡", resultColor: StorybookTheme.sunnyOrange, name: KText("ORANGE", "橙色"))
-            colorRecipeRow(a: "🔵", b: "🟡", resultColor: StorybookTheme.leafGreen,   name: KText("GREEN", "绿色"))
-            colorRecipeRow(a: "🔴", b: "🔵", resultColor: StorybookTheme.grapePurple, name: KText("PURPLE", "紫色"))
+            colorRow("🔴", "🟡", StorybookTheme.sunnyOrange, KText("ORANGE", "橙色"))
+            colorRow("🔵", "🟡", StorybookTheme.leafGreen,   KText("GREEN", "绿色"))
+            colorRow("🔴", "🔵", StorybookTheme.grapePurple, KText("PURPLE", "紫色"))
         }
     }
 
-    private func colorRecipeRow(a: String, b: String, resultColor: Color, name: KText) -> some View {
+    private func colorRow(_ a: String, _ b: String, _ col: Color, _ nm: KText) -> some View {
         HStack(spacing: 14) {
-            Text(a).font(.system(size: 32))
+            Text(a).font(.system(size: 30))
             Text("+").font(.system(size: 22, weight: .black))
-            Text(b).font(.system(size: 32))
+            Text(b).font(.system(size: 30))
             Text("=").font(.system(size: 22, weight: .black))
-            Text(store.t(name))
-                .font(.system(size: 16, weight: .black, design: .rounded))
+            Text(store.t(nm))
+                .font(.system(size: 15, weight: .black, design: .rounded))
                 .foregroundColor(.white)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .background(Capsule().fill(resultColor))
+                .background(Capsule().fill(col))
         }
         .padding(12)
         .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
     }
 
-    private var treeToyChestView: some View {
+    private var bedToyChestView: some View {
         let s = store.state
         return VStack(spacing: 18) {
-            Text(store.t("Enter the Red · Blue · Yellow bird counts from the Window!", "输入小鸟窗户里 红 · 蓝 · 黄 鸟屋的小鸟数量！"))
+            Text(store.t("Enter the Red · Blue · Yellow bird counts from your bedroom window!", "输入卧室窗外 红 · 蓝 · 黄 鸟屋的小鸟数量！"))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(StorybookTheme.softCocoa)
 
@@ -213,12 +242,12 @@ struct KidsPuzzleModalOverlay: View {
                             KidsItemBadgeView(item: .acornTop, size: 54)
                             KidsItemBadgeView(item: .toyBattery, size: 54)
                         }
-                        Button(store.t("Put Both in Backpack!", "全部收进小书包！")) {
+                        Button(store.t("Collect Key Handle & AA Battery!", "收下钥匙柄与5号小电池！")) {
                             store.collectChestLoot()
                         }
                         .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
                     } else {
-                        Text(store.t("All treasures collected!", "宝箱里的宝物都拿走啦！"))
+                        Text(store.t("Toy chest treasures collected!", "玩具箱里的宝物都拿走啦！"))
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundColor(StorybookTheme.leafGreen)
                     }
@@ -230,27 +259,28 @@ struct KidsPuzzleModalOverlay: View {
         }
     }
 
-    private var treePatternShelfView: some View {
+    private var bedBookshelfView: some View {
         let s = store.state
         return VStack(spacing: 16) {
-            Text(store.t("Complete all 3 fun patterns to open the secret toy cubby!", "补全下面 3 排找规律，打开隐藏玩具暗格！"))
+            Text(store.t("Complete all 3 block patterns to open the wooden bookshelf puzzle cubby!", "补全 3 排找规律，打开实木书架里的秘密暗格！"))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(StorybookTheme.softCocoa)
+                .multilineTextAlignment(.center)
 
-            patternRow(rowIdx: 0, prompt: "⭐  🟢  🔺  ⭐  🟢  ❓", options: ["⭐", "🟢", "🔺"], correctIdx: 2)
-            patternRow(rowIdx: 1, prompt: "🍎  🍌  🍎  🍌  ❓", options: ["🍎", "🍌", "🍇"], correctIdx: 0)
-            patternRow(rowIdx: 2, prompt: "2   ·   4   ·   6   ·   ❓", options: ["7", "8", "9"], correctIdx: 1)
+            patternRow(0, "⭐  🟢  🔺  ⭐  🟢  ❓", ["⭐", "🟢", "🔺"], 2)
+            patternRow(1, "🍎  🍌  🍎  🍌  ❓", ["🍎", "🍌", "🍇"], 0)
+            patternRow(2, "2   ·   4   ·   6   ·   ❓", ["7", "8", "9"], 1)
 
             if s.patternSolved {
                 VStack(spacing: 10) {
                     if !s.plugTaken {
-                        KidsItemBadgeView(item: .rainbowPlug, size: 56)
-                        Button(store.t("Take Rainbow Plug!", "拿取彩虹插头！")) {
+                        KidsItemBadgeView(item: .rainbowPlug, size: 54)
+                        Button(store.t("Take Night-Light Plug!", "拿取夜灯电源插头！")) {
                             store.collectRainbowPlug()
                         }
                         .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
                     } else {
-                        Text(store.t("Pattern Master!", "找规律小大师！"))
+                        Text(store.t("Bookshelf puzzle solved!", "书架找规律暗格已解开！"))
                             .font(.system(size: 15, weight: .bold, design: .rounded))
                             .foregroundColor(StorybookTheme.leafGreen)
                     }
@@ -262,11 +292,11 @@ struct KidsPuzzleModalOverlay: View {
         }
     }
 
-    private func patternRow(rowIdx: Int, prompt: String, options: [String], correctIdx: Int) -> some View {
+    private func patternRow(_ rowIdx: Int, _ prompt: String, _ options: [String], _ correctIdx: Int) -> some View {
         let picked = store.state.patternChoices[rowIdx]
         return VStack(spacing: 8) {
             Text(prompt)
-                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                .font(.system(size: 21, weight: .heavy, design: .rounded))
                 .foregroundColor(StorybookTheme.cocoaInk)
             HStack(spacing: 12) {
                 ForEach(0..<options.count, id: \.self) { idx in
@@ -276,7 +306,7 @@ struct KidsPuzzleModalOverlay: View {
                     } label: {
                         Text(options[idx])
                             .font(.system(size: 22, weight: .black, design: .rounded))
-                            .frame(width: 66, height: 48)
+                            .frame(width: 66, height: 46)
                             .background(RoundedRectangle(cornerRadius: 12).fill(isSel ? StorybookTheme.honeyGold : Color.white))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 12)
@@ -293,28 +323,28 @@ struct KidsPuzzleModalOverlay: View {
         .background(RoundedRectangle(cornerRadius: 16).fill(StorybookTheme.creamCanvas))
     }
 
-    private var treeKnotHoleView: some View {
+    private var bedUnderBedView: some View {
         let s = store.state
         return VStack(spacing: 18) {
             ZStack {
-                Circle()
-                    .fill(Color(red: 0.28, green: 0.17, blue: 0.10))
-                    .frame(width: 170, height: 170)
-                    .overlay(Circle().strokeBorder(StorybookTheme.woodBorder, lineWidth: 8))
-                Text(s.knotHoleFished ? "✨" : "🌰✨")
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(Color(red: 0.22, green: 0.16, blue: 0.12))
+                    .frame(height: 148)
+                    .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(StorybookTheme.woodBorder, lineWidth: 6))
+                Text(s.knotHoleFished ? "✨" : "🔧✨")
                     .font(.system(size: 56))
             }
             if !s.knotHoleFished {
-                Text(store.t("There's an Acorn Nut deep inside! Use your Magnet Wand to fish it out.", "深深的树洞里卡着半颗橡果！用「磁铁小魔棒」把它吸出来吧。"))
+                Text(store.t("The lower half of your bedroom key rolled far under the wooden bed! Tap Toy Magnet below, then pull it out.", "卧室钥匙的下半截滚到了床底最深处！点一下下方小书包里的「马蹄小磁铁」把它吸出来吧。"))
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
                     .foregroundColor(StorybookTheme.softCocoa)
                     .multilineTextAlignment(.center)
-                Button(store.t("Fish Out with Magnet Wand", "用磁铁小魔棒吸出来！")) {
+                Button(store.t("🧲 Reach Under Bed with Toy Magnet!", "🧲 用马蹄小磁铁吸出来！")) {
                     store.fishKnotHole()
                 }
                 .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.skyBlue, fg: .white))
             } else {
-                Text(store.t("Great catch! Combine Acorn Cap + Acorn Nut in your Backpack!", "太棒了！去小书包里把「橡果帽」和「橡果仁」拼合起来吧！"))
+                Text(store.t("Got it! Combine Key Handle + Key Blade in your Backpack!", "太棒了！去小书包里把「钥匙柄」和「钥匙齿」拼合起来吧！"))
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundColor(StorybookTheme.leafGreen)
                     .multilineTextAlignment(.center)
@@ -322,31 +352,28 @@ struct KidsPuzzleModalOverlay: View {
         }
     }
 
-    private var treeRainbowBoxView: some View {
+    private var bedNightLightView: some View {
         let s = store.state
         let equations = ["🔴 + 🟡", "🔵 + 🟡", "🔴 + 🔵"]
-        let colorNames: [KText] = [
-            KText("Pink", "粉色"), KText("Orange", "橙色"),
-            KText("Green", "绿色"), KText("Purple", "紫色")
-        ]
+        let colorNames: [KText] = [KText("Pink", "粉色"), KText("Orange", "橙色"), KText("Green", "绿色"), KText("Purple", "紫色")]
         let palette: [Color] = [StorybookTheme.berryPink, StorybookTheme.sunnyOrange, StorybookTheme.leafGreen, StorybookTheme.grapePurple]
 
         return VStack(spacing: 16) {
             HStack(spacing: 12) {
-                Button(s.batteryInserted ? store.t("🔋 Battery Ready ✓", "🔋 电池已装 ✓") : store.t("Insert Sunny Battery", "装入阳光小电池")) {
+                Button(s.batteryInserted ? store.t("🔋 AA Battery ✓", "🔋 电池已装 ✓") : store.t("Insert AA Battery", "装入5号小电池")) {
                     store.insertTreeBattery()
                 }
                 .buttonStyle(KidsBouncyButtonStyle(bg: s.batteryInserted ? StorybookTheme.leafGreen : StorybookTheme.honeyGold, fg: s.batteryInserted ? .white : StorybookTheme.cocoaInk))
                 .disabled(s.batteryInserted)
 
-                Button(s.plugInserted ? store.t("🌈 Plug Ready ✓", "🌈 插头已插 ✓") : store.t("Insert Rainbow Plug", "插入彩虹插头")) {
+                Button(s.plugInserted ? store.t("🔌 Plug Connected ✓", "🔌 插头已插 ✓") : store.t("Connect Night-Light Plug", "插入夜灯插头")) {
                     store.insertRainbowPlug()
                 }
                 .buttonStyle(KidsBouncyButtonStyle(bg: s.plugInserted ? StorybookTheme.leafGreen : StorybookTheme.skyBlue, fg: .white))
                 .disabled(s.plugInserted)
             }
 
-            Text(store.t("Tap each lantern to match the Color Mixing Easel!", "点击三盏魔法灯，调出画架上对应的混合颜色！"))
+            Text(store.t("Tap each glowing bulb to match the Color Art Poster above your desk!", "点击三盏圆球灯泡，调出书桌混色海报对应的颜色！"))
                 .font(.system(size: 14, weight: .bold, design: .rounded))
                 .foregroundColor(StorybookTheme.softCocoa)
 
@@ -360,7 +387,7 @@ struct KidsPuzzleModalOverlay: View {
                             Text(equations[i]).font(.system(size: 18, weight: .bold))
                             Circle()
                                 .fill(palette[cv])
-                                .frame(width: 68, height: 68)
+                                .frame(width: 64, height: 64)
                                 .overlay(Circle().strokeBorder(Color.white, lineWidth: 3))
                                 .shadow(color: palette[cv].opacity(0.45), radius: 6)
                             Text(store.t(colorNames[cv]))
@@ -377,56 +404,56 @@ struct KidsPuzzleModalOverlay: View {
             }
 
             if s.rainbowSolved {
-                Text(store.t("🌈 Fairy lights glowing! The Treehouse Trapdoor latch is open!", "🌈 彩虹灯全亮啦！1号墙的活板门锁扣已经松开！"))
+                Text(store.t("🌈 Night-Light synced! Your blue Bedroom Door latch clicked open!", "🌈 彩虹夜灯配对成功！1号墙卧室门智能锁扣已松开！"))
                     .font(.system(size: 15, weight: .heavy, design: .rounded))
                     .foregroundColor(StorybookTheme.leafGreen)
             }
         }
     }
 
-    private var treeTrapdoorView: some View {
+    private var bedDoorView: some View {
         let s = store.state
         return VStack(spacing: 18) {
             HStack(spacing: 12) {
-                kidsCheckPill(label: KText("Rainbow Lights", "彩虹彩灯"), ok: s.rainbowSolved)
-                kidsCheckPill(label: KText("Golden Acorn Key", "金橡果钥匙"), ok: s.backpack.contains(.acornKey))
+                kidsCheckPill(label: KText("Smart Door Latch", "门锁夜灯同步"), ok: s.rainbowSolved)
+                kidsCheckPill(label: KText("Brass Bedroom Key", "完整卧室钥匙"), ok: s.backpack.contains(.acornKey))
             }
-            Button(store.t("🔑 Unlock Trapdoor & Drop Ladder!", "🔑 用金橡果钥匙放下绳梯！")) {
+            Button(store.t("🔑 Unlock Bedroom Door & Go Downstairs!", "🔑 用卧室钥匙开门吃早餐！")) {
                 store.tryEscapeTreehouse()
             }
             .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
         }
     }
 
-    // MARK: - ROOM 2 MODALS (CANDY BAKERY)
+    // MARK: - ROOM 2 MODALS (THE SUNNY CLASSROOM)
 
-    private var bakeMenuBoardView: some View {
+    private var clsChalkboardView: some View {
         VStack(spacing: 14) {
-            Text(store.t("Add up the yummy treats to find the 3-digit Cash Register code!", "把甜品价格加起来，就能算出收银机的 3 位密码哦！"))
+            Text(store.t("Solve the green chalkboard math riddle to find the Teacher's Supply Box code!", "算出绿黑板上的三道加法题，就能打开讲台粉色密码盒！"))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(StorybookTheme.softCocoa)
                 .multilineTextAlignment(.center)
 
             VStack(spacing: 10) {
-                Text("🧁 Cupcake = 4    🍩 Donut = 3    🍪 Cookie = 5")
-                    .font(.system(size: 17, weight: .black, design: .rounded))
+                Text("🍎 Apple = 4    ✏️ Pencil = 3    📖 Book = 5")
+                    .font(.system(size: 16.5, weight: .black, design: .rounded))
                     .foregroundColor(.white)
                 Divider().overlay(Color.white.opacity(0.3))
-                Text("1st:  🧁 + 🍩  =  ?").font(.system(size: 18, weight: .bold, design: .rounded)).foregroundColor(StorybookTheme.honeyGold)
-                Text("2nd:  🍪 + 🍩  =  ?").font(.system(size: 18, weight: .bold, design: .rounded)).foregroundColor(StorybookTheme.honeyGold)
-                Text("3rd:  🧁 + 🍪  =  ?").font(.system(size: 18, weight: .bold, design: .rounded)).foregroundColor(StorybookTheme.honeyGold)
+                Text("1st:  🍎 + ✏️  =  ?").font(.system(size: 18, weight: .bold, design: .rounded)).foregroundColor(StorybookTheme.honeyGold)
+                Text("2nd:  📖 + ✏️  =  ?").font(.system(size: 18, weight: .bold, design: .rounded)).foregroundColor(StorybookTheme.honeyGold)
+                Text("3rd:  🍎 + 📖  =  ?").font(.system(size: 18, weight: .bold, design: .rounded)).foregroundColor(StorybookTheme.honeyGold)
             }
             .padding(20)
             .frame(maxWidth: .infinity)
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color(red: 0.16, green: 0.28, blue: 0.24)))
+            .background(RoundedRectangle(cornerRadius: 18).fill(Color(red: 0.16, green: 0.30, blue: 0.24)))
             .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(StorybookTheme.woodBorder, lineWidth: 5))
         }
     }
 
-    private var bakeCashRegisterView: some View {
+    private var clsSupplyBoxView: some View {
         let s = store.state
         return VStack(spacing: 18) {
-            Text(store.t("Dial the 3 sums from the Bakery Menu!", "拨入甜品价目板上三道加法的得数！"))
+            Text(store.t("Enter the 3 chalkboard math sums to open the coral supply box!", "输入绿黑板三道加法的答案打开粉色密码盒！"))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(StorybookTheme.softCocoa)
 
@@ -441,12 +468,12 @@ struct KidsPuzzleModalOverlay: View {
                             KidsItemBadgeView(item: .ovenMitt, size: 54)
                             KidsItemBadgeView(item: .starLeft, size: 54)
                         }
-                        Button(store.t("Collect Oven Mitt & Star Cookie (Left)!", "收下隔热手套与左半星星饼干！")) {
+                        Button(store.t("Collect Safety Gloves & Hall Pass (Left)!", "收下科学隔热手套与左半星章！")) {
                             store.collectRegisterLoot()
                         }
                         .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
                     } else {
-                        Text(store.t("Cash drawer emptied!", "收银机抽屉已拿空！"))
+                        Text(store.t("Supply box emptied!", "讲台密码盒已拿空！"))
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundColor(StorybookTheme.leafGreen)
                     }
@@ -458,18 +485,18 @@ struct KidsPuzzleModalOverlay: View {
         }
     }
 
-    private var bakeCandyBellsView: some View {
+    private var clsXylophoneView: some View {
         let s = store.state
-        let bells: [(color: Color, label: KText)] = [
+        let bars: [(color: Color, label: KText)] = [
             (StorybookTheme.berryPink,   KText("Pink", "粉")),
             (StorybookTheme.skyBlue,     KText("Blue", "蓝")),
             (StorybookTheme.honeyGold,   KText("Yellow", "黄")),
-            (StorybookTheme.leafGreen,   KText("Mint", "绿")),
+            (StorybookTheme.leafGreen,   KText("Green", "绿")),
             (StorybookTheme.grapePurple, KText("Purple", "紫"))
         ]
         return VStack(spacing: 18) {
             HStack(spacing: 8) {
-                Text(store.t("Song Card:", "甜品乐谱："))
+                Text(store.t("Music Stand Notes:", "乐谱架顺序："))
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                 Text("🩷  →  💛  →  💚  →  💙")
                     .font(.system(size: 22))
@@ -485,13 +512,12 @@ struct KidsPuzzleModalOverlay: View {
                         store.tapCandyBell(i)
                     } label: {
                         VStack(spacing: 6) {
-                            Circle()
-                                .fill(bells[i].color)
-                                .frame(width: 62, height: 62)
-                                .overlay(Text("🔔").font(.system(size: 28)))
-                                .overlay(Circle().strokeBorder(lit ? Color.white : Color.clear, lineWidth: 4))
-                                .shadow(color: bells[i].color.opacity(0.45), radius: lit ? 10 : 3)
-                            Text(store.t(bells[i].label))
+                            RoundedRectangle(cornerRadius: 14)
+                                .fill(bars[i].color)
+                                .frame(width: 58, height: CGFloat(116 - i * 10))
+                                .overlay(Text("🎵").font(.system(size: 24)))
+                                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(lit ? StorybookTheme.cocoaInk : Color.white, lineWidth: lit ? 3.5 : 2))
+                            Text(store.t(bars[i].label))
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .foregroundColor(StorybookTheme.cocoaInk)
                         }
@@ -504,12 +530,12 @@ struct KidsPuzzleModalOverlay: View {
                 VStack(spacing: 10) {
                     if !s.frostingTaken {
                         KidsItemBadgeView(item: .frostingBag, size: 54)
-                        Button(store.t("Take Frosting Bag!", "拿取彩色糖霜袋！")) {
+                        Button(store.t("Take Blue Lab Solution!", "拿取蓝色实验液！")) {
                             store.collectFrostingBag()
                         }
                         .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
                     } else {
-                        Text(store.t("Sweet song played!", "美妙曲子演奏完成！"))
+                        Text(store.t("Glass display dome unlocked!", "音乐角玻璃罩已打开！"))
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundColor(StorybookTheme.leafGreen)
                     }
@@ -521,54 +547,54 @@ struct KidsPuzzleModalOverlay: View {
         }
     }
 
-    private var bakeCookieOvenView: some View {
+    private var clsWarmCabinetView: some View {
         let s = store.state
         return VStack(spacing: 18) {
-            Text(s.ovenOpened ? "✨🍪✨" : "🔥 🌓 🔥")
-                .font(.system(size: 56))
+            Text(s.ovenOpened ? "✨⭐✨" : "🔥 🌓 🔥")
+                .font(.system(size: 54))
             if !s.ovenOpened {
-                Text(store.t("A freshly baked Star Cookie half is inside! Equip your Oven Mitt to safely pull out the tray.", "烤盘里有刚烤好的半块星星饼干！记得先戴上「隔热小手套」再拿哦！"))
+                Text(store.t("The right half of the Golden Hall Pass is warming inside! Wear your Safety Gloves first so you don't burn your hands.", "金色通行星章的右半块正在科学恒温箱里！记得先点下方「科学隔热手套」保护小手哦。"))
                     .font(.system(size: 14, weight: .semibold, design: .rounded))
                     .foregroundColor(StorybookTheme.softCocoa)
                     .multilineTextAlignment(.center)
-                Button(store.t("🧤 Pull Out Tray Safely!", "🧤 戴手套安全取出烤盘！")) {
+                Button(store.t("🧤 Open Safely with Safety Gloves!", "🧤 戴手套安全取出星章！")) {
                     store.openCookieOven()
                 }
                 .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.sunnyOrange, fg: .white))
             } else {
-                Text(store.t("Combine both Star Cookie halves in your Backpack!", "快去小书包把两半星星饼干拼成完整金饼干吧！"))
+                Text(store.t("Combine both Hall Pass halves in your Backpack!", "快去小书包把两半通行星章拼合成完整金星章吧！"))
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundColor(StorybookTheme.leafGreen)
             }
         }
     }
 
-    private var bakeMixerView: some View {
+    private var clsBeakerView: some View {
         let s = store.state
         let vals = [2, 4, 5, 7]
         let sum = store.currentScoopSum
 
         return VStack(spacing: 16) {
             HStack(spacing: 12) {
-                Button(s.whiskAttached ? store.t("🥄 Whisk Ready ✓", "🥄 搅拌棒已装 ✓") : store.t("Attach Whisk", "装上打蛋搅拌棒")) {
+                Button(s.whiskAttached ? store.t("🥄 Stir Spoon Ready ✓", "🥄 木勺已放 ✓") : store.t("Place Stir Spoon", "放入木质搅拌勺")) {
                     store.attachWhisk()
                 }
                 .buttonStyle(KidsBouncyButtonStyle(bg: s.whiskAttached ? StorybookTheme.leafGreen : StorybookTheme.honeyGold, fg: s.whiskAttached ? .white : StorybookTheme.cocoaInk))
                 .disabled(s.whiskAttached)
 
-                Button(s.frostingAttached ? store.t("🧁 Frosting Ready ✓", "🧁 糖霜袋已装 ✓") : store.t("Attach Frosting Bag", "装上彩色糖霜袋")) {
+                Button(s.frostingAttached ? store.t("🧪 Blue Solution ✓", "🧪 实验液已倒 ✓") : store.t("Pour Blue Lab Solution", "倒入蓝色实验液")) {
                     store.attachFrosting()
                 }
-                .buttonStyle(KidsBouncyButtonStyle(bg: s.frostingAttached ? StorybookTheme.leafGreen : StorybookTheme.berryPink, fg: .white))
+                .buttonStyle(KidsBouncyButtonStyle(bg: s.frostingAttached ? StorybookTheme.leafGreen : StorybookTheme.skyBlue, fg: .white))
                 .disabled(s.frostingAttached)
             }
 
-            Text(store.t("Pick sprinkle scoops that add up to EXACTLY 11!", "点选糖珠勺子，让总数刚好等于 11 勺！"))
+            Text(store.t("Select graduated droppers that measure EXACTLY 11 mL!", "选择滴管刻度，让烧杯里的液体刚好等于 11 mL！"))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(StorybookTheme.softCocoa)
 
-            Text("\(sum) / 11")
-                .font(.system(size: 34, weight: .black, design: .rounded))
+            Text("\(sum) / 11 mL")
+                .font(.system(size: 32, weight: .black, design: .rounded))
                 .foregroundColor(sum == 11 ? StorybookTheme.leafGreen : (sum > 11 ? StorybookTheme.berryPink : StorybookTheme.cocoaInk))
 
             HStack(spacing: 12) {
@@ -578,15 +604,15 @@ struct KidsPuzzleModalOverlay: View {
                         store.toggleScoop(i)
                     } label: {
                         VStack(spacing: 4) {
-                            Text("🍨").font(.system(size: 26))
-                            Text("+\(vals[i])")
-                                .font(.system(size: 20, weight: .black, design: .rounded))
+                            Text("🧪").font(.system(size: 24))
+                            Text("+\(vals[i]) mL")
+                                .font(.system(size: 16, weight: .black, design: .rounded))
                                 .foregroundColor(on ? .white : StorybookTheme.cocoaInk)
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(on ? StorybookTheme.berryPink : StorybookTheme.creamCanvas))
-                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(StorybookTheme.berryPink, lineWidth: 2))
+                        .background(RoundedRectangle(cornerRadius: 14).fill(on ? StorybookTheme.skyBlue : StorybookTheme.creamCanvas))
+                        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(StorybookTheme.skyBlue, lineWidth: 2))
                     }
                     .buttonStyle(.plain)
                     .disabled(s.mixerSolved)
@@ -594,47 +620,48 @@ struct KidsPuzzleModalOverlay: View {
             }
 
             if s.mixerSolved {
-                Text(store.t("🎉 11 Scoops Perfect! Gingerbread Door frosting melted!", "🎉 正好 11 勺！1号墙姜饼大门的糖霜锁融化啦！"))
+                Text(store.t("🔔 11 mL Exact! The Classroom Hallway Door bell latch unlocked!", "🔔 精确 11 mL！1号墙教室大门的电铃锁扣已松开！"))
                     .font(.system(size: 15, weight: .heavy, design: .rounded))
                     .foregroundColor(StorybookTheme.leafGreen)
             }
         }
     }
 
-    private var bakeExitDoorView: some View {
+    private var clsHallwayDoorView: some View {
         let s = store.state
         return VStack(spacing: 18) {
             HStack(spacing: 12) {
-                kidsCheckPill(label: KText("11-Scoop Mixer", "11勺搅拌机"), ok: s.mixerSolved)
-                kidsCheckPill(label: KText("Golden Star Cookie", "星星金饼干"), ok: s.backpack.contains(.starBadge))
+                kidsCheckPill(label: KText("11 mL Science Bell", "科学量杯解锁"), ok: s.mixerSolved)
+                kidsCheckPill(label: KText("Golden Hall Pass", "金色通行星章"), ok: s.backpack.contains(.starBadge))
             }
-            Button(store.t("⭐ Place Star Cookie & Open Door!", "⭐ 嵌入星星金饼干打开大门！")) {
+            Button(store.t("⭐ Tap Golden Hall Pass & Head to Recess!", "⭐ 刷金色通行星章打开教室大门！")) {
                 store.tryEscapeBakery()
             }
             .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.berryPink, fg: .white))
         }
     }
 
-    // MARK: - ROOM 3 MODALS (DINO SPACE LAB)
+    // MARK: - ROOM 3 MODALS (FAMILY KITCHEN & LIVING ROOM)
 
-    private var dinoPlanetBannerView: some View {
+    private var homSolarPosterView: some View {
         VStack(spacing: 14) {
-            Text(store.t("Planets in Order from Closest to the Sun!", "太阳系行星由近到远顺序科普！"))
-                .font(.system(size: 16, weight: .heavy, design: .rounded))
+            Text(store.t("Living Room Solar System Poster — Closest to Farthest from the Sun!", "客厅太阳系科普海报——离太阳由近到远的顺序！"))
+                .font(.system(size: 15.5, weight: .heavy, design: .rounded))
                 .foregroundColor(StorybookTheme.cocoaInk)
+                .multilineTextAlignment(.center)
 
             VStack(spacing: 10) {
-                planetPosterRow(num: "1", emoji: "☿", name: KText("Mercury (Closest!)", "水星（离太阳最近！）"))
-                planetPosterRow(num: "3", emoji: "🌍", name: KText("Earth (Our Home!)", "地球（我们的家园！）"))
-                planetPosterRow(num: "4", emoji: "🔴", name: KText("Mars (The Red Planet)", "火星（红色星球）"))
-                planetPosterRow(num: "6", emoji: "🪐", name: KText("Saturn (Famous Rings!)", "土星（漂亮光环！）"))
+                planetRow("1", "☿", KText("Mercury (Closest!)", "水星（离太阳最近！）"))
+                planetRow("3", "🌍", KText("Earth (Our Home!)", "地球（我们的家园！）"))
+                planetRow("4", "🔴", KText("Mars (Red Planet)", "火星（红色星球）"))
+                planetRow("6", "🪐", KText("Saturn (Famous Rings!)", "土星（漂亮光环！）"))
             }
             .padding(16)
             .background(RoundedRectangle(cornerRadius: 18).fill(Color(red: 0.12, green: 0.16, blue: 0.36)))
         }
     }
 
-    private func planetPosterRow(num: String, emoji: String, name: KText) -> some View {
+    private func planetRow(_ num: String, _ emoji: String, _ name: KText) -> some View {
         HStack(spacing: 12) {
             Text("#\(num)")
                 .font(.system(size: 14, weight: .black, design: .rounded))
@@ -652,57 +679,58 @@ struct KidsPuzzleModalOverlay: View {
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.08)))
     }
 
-    private var dinoSandboxView: some View {
+    private var homCuttingBoardView: some View {
         let s = store.state
         return VStack(spacing: 18) {
             if !s.sandBrushed {
                 RoundedRectangle(cornerRadius: 18)
-                    .fill(Color(red: 0.96, green: 0.85, blue: 0.62))
-                    .frame(height: 140)
-                    .overlay(Text("🏖️  ❓  🏖️").font(.system(size: 46)))
-                Button(store.t("🖌️ Brush Away Sand!", "🖌️ 用化石小毛刷扫开细沙！")) {
+                    .fill(Color(red: 0.94, green: 0.86, blue: 0.72))
+                    .frame(height: 138)
+                    .overlay(Text("🍞  ☁️  ❓  ☁️").font(.system(size: 42)))
+                Text(store.t("White flour covers 3 cookie-cutter marks! Select the Pastry Brush below to sweep it clean.", "白色面粉盖住了案板上的三块饼干压印！选中「厨房小毛刷」把面粉扫干净吧。"))
+                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                    .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
+                Button(store.t("🖌️ Sweep Flour with Pastry Brush!", "🖌️ 用厨房小毛刷扫开面粉！")) {
                     store.brushDinoSandbox()
                 }
                 .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.sunnyOrange, fg: .white))
             } else {
-                Text(store.t("Count the dino toes from Left to Right!", "从左到右数一数每只恐龙脚印有几个脚趾！"))
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                Text(store.t("Count the shiny sugar dots stamped inside each cookie shape (Left → Right)!", "从左到右数一数三块饼干压印里的糖点数量！"))
+                    .font(.system(size: 14.5, weight: .bold, design: .rounded))
                     .foregroundColor(StorybookTheme.softCocoa)
+                    .multilineTextAlignment(.center)
                 HStack(spacing: 14) {
-                    dinoPrintCard(name: KText("T-Rex", "霸王龙"), toes: 3)
-                    dinoPrintCard(name: KText("Bronto", "雷龙"), toes: 5)
-                    dinoPrintCard(name: KText("Stego", "剑龙"), toes: 4)
+                    cookieDotCard(title: KText("Triangle", "三角饼干"), dots: 3)
+                    cookieDotCard(title: KText("Star", "星星饼干"), dots: 5)
+                    cookieDotCard(title: KText("Square", "方形饼干"), dots: 4)
                 }
             }
         }
     }
 
-    private func dinoPrintCard(name: KText, toes: Int) -> some View {
+    private func cookieDotCard(title: KText, dots: Int) -> some View {
         VStack(spacing: 8) {
-            Text(store.t(name))
+            Text(store.t(title))
                 .font(.system(size: 14, weight: .heavy, design: .rounded))
                 .foregroundColor(StorybookTheme.cocoaInk)
-            HStack(spacing: 4) {
-                ForEach(0..<toes, id: \.self) { _ in
-                    Capsule()
-                        .fill(StorybookTheme.sunnyOrange)
-                        .frame(width: 11, height: 22)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 22))], spacing: 6) {
+                ForEach(0..<dots, id: \.self) { _ in
+                    Circle().fill(StorybookTheme.sunnyOrange).frame(width: 14, height: 14)
                 }
             }
-            Circle()
-                .fill(StorybookTheme.woodBorder)
-                .frame(width: 44, height: 34)
+            .frame(minHeight: 54)
         }
         .padding(14)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color(red: 0.97, green: 0.90, blue: 0.72)))
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color(red: 0.96, green: 0.90, blue: 0.78)))
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(StorybookTheme.woodBorder, lineWidth: 2))
     }
 
-    private var dinoLockerView: some View {
+    private var homKeySafeView: some View {
         let s = store.state
         return VStack(spacing: 18) {
-            Text(store.t("Enter the 3 Dino Toe counts from the Fossil Sandbox!", "输入化石沙盘从左到右的恐龙脚趾数量！"))
+            Text(store.t("Enter the 3 cookie dot counts from the Kitchen Cutting Board!", "输入厨房案板上三块饼干压印从左到右的点数！"))
                 .font(.system(size: 15, weight: .bold, design: .rounded))
                 .foregroundColor(StorybookTheme.softCocoa)
 
@@ -717,12 +745,12 @@ struct KidsPuzzleModalOverlay: View {
                             KidsItemBadgeView(item: .rocketRing, size: 54)
                             KidsItemBadgeView(item: .powerChip, size: 54)
                         }
-                        Button(store.t("Collect Rocket Ring & Power Chip!", "收下火箭钥匙环与恐龙能量芯片！")) {
+                        Button(store.t("Collect Patio Key Ring & RC Car Battery!", "收下庭院钥匙环与遥控车电池组！")) {
                             store.collectLockerLoot()
                         }
                         .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
                     } else {
-                        Text(store.t("Locker emptied!", "密码柜已拿空！"))
+                        Text(store.t("Kitchen Key Safe emptied!", "蓝色厨房钥匙盒已拿空！"))
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundColor(StorybookTheme.leafGreen)
                     }
@@ -734,9 +762,8 @@ struct KidsPuzzleModalOverlay: View {
         }
     }
 
-    private var dinoPlanetConsoleView: some View {
+    private var homPlanetPlaqueView: some View {
         let s = store.state
-        // Shuffled display order so kids think about real Solar System order!
         let cards: [(id: Int, emoji: String, name: KText)] = [
             (2, "🔴", KText("Mars", "火星")),
             (0, "☿",  KText("Mercury", "水星")),
@@ -744,7 +771,7 @@ struct KidsPuzzleModalOverlay: View {
             (1, "🌍", KText("Earth", "地球"))
         ]
         return VStack(spacing: 16) {
-            Text(store.t("Tap the 4 planets in order from CLOSEST to FARTHEST from the Sun!", "按离太阳由近到远的顺序，依次点击这 4 颗行星！"))
+            Text(store.t("Press the 4 sculpted planets from CLOSEST to FARTHEST from the Sun!", "对照客厅星图，按离太阳由近到远的顺序按下这 4 颗行星！"))
                 .font(.system(size: 14.5, weight: .bold, design: .rounded))
                 .foregroundColor(StorybookTheme.softCocoa)
                 .multilineTextAlignment(.center)
@@ -779,12 +806,12 @@ struct KidsPuzzleModalOverlay: View {
                 VStack(spacing: 10) {
                     if !s.crystalTaken {
                         KidsItemBadgeView(item: .rocketCrystal, size: 54)
-                        Button(store.t("Collect Star Crystal!", "拿取星光能量晶石！")) {
+                        Button(store.t("Collect Key Star Charm!", "拿取钥匙星形挂饰！")) {
                             store.collectStarCrystal()
                         }
                         .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
                     } else {
-                        Text(store.t("Solar System Pro!", "太阳系小专家！"))
+                        Text(store.t("Cabinet drawer emptied!", "展示柜暗屉已拿空！"))
                             .font(.system(size: 14, weight: .bold, design: .rounded))
                             .foregroundColor(StorybookTheme.leafGreen)
                     }
@@ -796,43 +823,43 @@ struct KidsPuzzleModalOverlay: View {
         }
     }
 
-    private var dinoCodingGridView: some View {
+    private var homRcRugView: some View {
         let s = store.state
         return VStack(spacing: 16) {
             if !s.chipInserted {
-                Text(store.t("Insert the Dino Power Chip to wake up Robo-Dino!", "插入「恐龙能量芯片」唤醒机械小恐龙！"))
+                Text(store.t("Pop the RC Car Battery into your red toy car to start driving!", "装入「遥控车电池组」启动地毯上的红色遥控小车！"))
                     .font(.system(size: 15, weight: .bold, design: .rounded))
                     .foregroundColor(StorybookTheme.softCocoa)
-                Button(store.t("⚡ Insert Dino Power Chip!", "⚡ 插入恐龙能量芯片！")) {
+                Button(store.t("🔋 Insert RC Car Battery!", "🔋 装入遥控车电池组！")) {
                     store.insertPowerChip()
                 }
                 .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.grapePurple, fg: .white))
             } else {
-                Text(store.t("Tap the arrow buttons to steer Robo-Dino around Moon Rocks to the Gold Star!", "点击方向箭头，指挥机械恐龙绕开月球石头走到右上角金色星星！"))
+                Text(store.t("Steer your red RC Toy Car around the ABC wooden blocks to press the Gold Star switch!", "点击方向键，遥控红色小车绕开 ABC 积木，压下右上角的金色星星开关！"))
                     .font(.system(size: 13.5, weight: .bold, design: .rounded))
                     .foregroundColor(StorybookTheme.softCocoa)
                     .multilineTextAlignment(.center)
             }
 
             HStack(spacing: 24) {
-                // 4x4 Interactive Grid
                 VStack(spacing: 6) {
                     ForEach(0..<4, id: \.self) { r in
                         HStack(spacing: 6) {
                             ForEach(0..<4, id: \.self) { c in
-                                let isDino = (r == s.dinoRow && c == s.dinoCol)
+                                let isCar = (r == s.dinoRow && c == s.dinoCol)
                                 let isStar = (r == 0 && c == 3)
-                                let isRock = TreehouseStore.dinoRocks.contains(r * 4 + c)
+                                let isBlock = TreehouseStore.dinoRocks.contains(r * 4 + c)
+                                let tileBg: Color = ((r + c) % 2 == 0) ? StorybookTheme.creamCanvas : StorybookTheme.skyBlue.opacity(0.22)
                                 ZStack {
                                     RoundedRectangle(cornerRadius: 10)
-                                        .fill(isDino ? StorybookTheme.skyBlue.opacity(0.35) : (isStar ? StorybookTheme.honeyGold.opacity(0.35) : StorybookTheme.creamCanvas))
+                                        .fill(isCar ? StorybookTheme.berryPink.opacity(0.25) : (isStar ? StorybookTheme.honeyGold.opacity(0.45) : tileBg))
                                         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(StorybookTheme.skyBlue.opacity(0.45), lineWidth: 1.5))
-                                    if isDino {
-                                        Text("🦕").font(.system(size: 30))
+                                    if isCar {
+                                        Text("🚗").font(.system(size: 30))
                                     } else if isStar {
                                         Text("⭐").font(.system(size: 28))
-                                    } else if isRock {
-                                        Text("🪨").font(.system(size: 26))
+                                    } else if isBlock {
+                                        Text("🧱").font(.system(size: 26))
                                     }
                                 }
                                 .frame(width: 56, height: 56)
@@ -841,7 +868,6 @@ struct KidsPuzzleModalOverlay: View {
                     }
                 }
 
-                // Big Kid D-Pad Arrow Controls
                 VStack(spacing: 8) {
                     arrowBtn("arrow.up", dr: -1, dc: 0)
                     HStack(spacing: 8) {
@@ -850,7 +876,7 @@ struct KidsPuzzleModalOverlay: View {
                         arrowBtn("arrow.right", dr: 0, dc: 1)
                     }
                     if !s.codingSolved && s.chipInserted {
-                        Button(store.t("Reset", "回到起点")) {
+                        Button(store.t("Reset Car", "回到起点")) {
                             store.resetRoboDino()
                         }
                         .font(.system(size: 12, weight: .bold, design: .rounded))
@@ -861,7 +887,7 @@ struct KidsPuzzleModalOverlay: View {
             }
 
             if s.codingSolved {
-                Text(store.t("🌟 Awesome Coding! Rocket Launch Hatch is powered up!", "🌟 编程太棒啦！1号墙火箭发射舱门已通电！"))
+                Text(store.t("🌟 Star Switch Pressed! The Backyard Patio smart lock is ready!", "🌟 压下星星开关啦！1号墙法式玻璃后院门已解锁供电！"))
                     .font(.system(size: 15, weight: .heavy, design: .rounded))
                     .foregroundColor(StorybookTheme.leafGreen)
             }
@@ -882,14 +908,14 @@ struct KidsPuzzleModalOverlay: View {
         .opacity((!store.state.chipInserted || store.state.codingSolved) ? 0.4 : 1.0)
     }
 
-    private var dinoRocketHatchView: some View {
+    private var homPatioDoorView: some View {
         let s = store.state
         return VStack(spacing: 18) {
             HStack(spacing: 12) {
-                kidsCheckPill(label: KText("Robo-Dino Power", "机械恐龙供能"), ok: s.codingSolved)
-                kidsCheckPill(label: KText("Rocket Launch Key", "火箭发射总钥匙"), ok: s.backpack.contains(.rocketKey))
+                kidsCheckPill(label: KText("Rug Star Switch", "客厅星星开关"), ok: s.codingSolved)
+                kidsCheckPill(label: KText("Backyard Patio Key", "完整后院门钥匙"), ok: s.backpack.contains(.rocketKey))
             }
-            Button(store.t("🚀 Insert Rocket Key & BLAST OFF!", "🚀 插入火箭总钥匙 · 倒计时发射！")) {
+            Button(store.t("🔑 Unlock French Patio Door & Join the Picnic!", "🔑 开门去阳光后院野餐！")) {
                 store.tryEscapeDinoLab()
             }
             .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.skyBlue, fg: .white))

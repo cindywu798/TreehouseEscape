@@ -2,9 +2,9 @@ import Foundation
 import SwiftUI
 
 enum KidsRoomID: String, CaseIterable, Codable, Identifiable {
-    case treehouse
-    case bakery
-    case dinoLab
+    case treehouse  // Room 1: My Sunny Bedroom
+    case bakery     // Room 2: The Sunny School Classroom
+    case dinoLab    // Room 3: Family Kitchen & Living Room
 
     var id: String { rawValue }
 
@@ -18,17 +18,25 @@ enum KidsRoomID: String, CaseIterable, Codable, Identifiable {
 
     var title: KText {
         switch self {
-        case .treehouse: return KText("The Sunny Treehouse", "阳光秘密树屋")
-        case .bakery:    return KText("The Candy Bakery", "糖果甜品工坊")
-        case .dinoLab:   return KText("The Dino Space Lab", "恐龙太空基地")
+        case .treehouse: return KText("My Sunny Bedroom", "我的阳光小卧室")
+        case .bakery:    return KText("The Sunny Classroom", "阳光小学教室")
+        case .dinoLab:   return KText("Family Kitchen & Living Room", "温馨客厅与厨房")
         }
     }
 
     var skillTag: KText {
         switch self {
-        case .treehouse: return KText("Counting · Color Mixing · Patterns", "数数 · 混色魔法 · 找规律")
-        case .bakery:    return KText("Fun Addition · Music · Recipes", "趣味加法 · 音乐铃 · 甜品配方")
-        case .dinoLab:   return KText("Fossils · Planets · Dino Coding", "恐龙化石 · 太阳系 · 路径编程")
+        case .treehouse: return KText("Counting · Color Mixing · Patterns", "数数 · 色彩混合 · 找规律")
+        case .bakery:    return KText("Chalkboard Math · Xylophone · Science", "黑板加法 · 木琴音乐 · 科学量杯")
+        case .dinoLab:   return KText("Kitchen Clues · Planets · RC Car Coding", "厨房寻踪 · 太阳系 · 遥控车编程")
+        }
+    }
+
+    var previewImageName: String {
+        switch self {
+        case .treehouse: return "bed_w1"
+        case .bakery:    return "cls_w1"
+        case .dinoLab:   return "hom_w1"
         }
     }
 
@@ -36,18 +44,18 @@ enum KidsRoomID: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .treehouse:
             return KText(
-                "Pip the Squirrel accidentally locked the Treehouse Rope Ladder! Look around all 4 sunny walls, solve fun brain-teasers, and craft the Golden Acorn Key.",
-                "小松鼠皮普不小心把树屋的绳梯锁住啦！看看四面阳光墙，解开好玩的益智小谜题，拼出「金橡果钥匙」放回绳梯吧！"
+                "Saturday morning pancakes are ready downstairs, but your bedroom door latch jammed! Search your desk, toy chest, bookshelf, and under your bed to assemble the Brass Room Key.",
+                "周六早上的松饼香飘上楼啦，可卧室门锁卡住了！快在书桌、玩具箱、书架和床底下寻找线索，拼好黄铜卧室钥匙出门吃早餐吧！"
             )
         case .bakery:
             return KText(
-                "Chef Pip's gingerbread door is stuck with rainbow frosting! Add up menu treats, chime the candy bells, mix 11 sprinkle scoops, and craft the Star Cookie.",
-                "皮普大厨的姜饼门被彩虹糖霜粘住啦！算算甜品价目表、敲响糖果音乐铃、配出 11 勺糖珠，拼出「星星饼干徽章」吧！"
+                "The recess bell is about to ring, and the classroom door is stuck! Solve the green chalkboard math riddle, chime the rainbow xylophone, measure 11 mL in science class, and craft the Golden Hall Pass.",
+                "下课铃快响啦，可教室门卡住了！解开绿黑板加法题、敲响音乐角彩虹木琴、在科学桌量出 11 mL 溶液，拼好「金色通行徽章」去操场玩吧！"
             )
         case .dinoLab:
             return KText(
-                "Captain Pip's friendly Robo-Dino Rocket is ready for lift-off! Brush dino fossils, order the Solar System planets, and guide Robo-Dino to the Power Star.",
-                "皮普船长的机械小恐龙火箭准备起飞啦！扫出恐龙脚印化石、排好太阳系行星顺序，再指挥机械恐龙吃到能量星星吧！"
+                "Your family is waiting outside for a sunny backyard picnic, and the patio door is locked! Sweep flour off the kitchen cutting board, order the living room planets, and drive your red RC car across the play rug.",
+                "家人们正在阳光后院等你野餐，可玻璃庭院门锁住了！扫开厨房案板上的面粉、排好客厅行星木板，再开动红皮遥控小车按下地毯开关吧！"
             )
         }
     }
@@ -56,18 +64,18 @@ enum KidsRoomID: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .treehouse:
             return KText(
-                "Hooray! The rope ladder drops down with a shower of oak leaves! Next stop: The Candy Bakery!",
-                "太棒啦！绳梯伴着橡树叶哗啦放下来了！下一站：香甜的糖果甜品工坊！"
+                "Click! Your blue bedroom door swings open to the smell of warm Saturday pancakes! Next stop: The Sunny Classroom!",
+                "咔哒！天蓝色卧室门打开啦，满屋都是周六松饼的香味！下一站：阳光小学教室！"
             )
         case .bakery:
             return KText(
-                "Yum! The gingerbread door pops open with sweet vanilla sparkles! Next stop: The Dino Space Lab!",
-                "耶！姜饼大门伴着甜甜香草星光弹开啦！下一站：超酷的恐龙太空基地！"
+                "Ding-dong! The classroom hallway door opens right on time for sunny recess! Next stop: Family Kitchen & Living Room!",
+                "叮铃铃！教室大门准时打开，阳光操场就在眼前！下一站：温馨客厅与厨房！"
             )
         case .dinoLab:
             return KText(
-                "3… 2… 1… BLAST OFF! You and Captain Pip completed every single puzzle adventure! Super Explorer!",
-                "3… 2… 1… 发射！你和皮普船长通关了全部三座奇趣密室！超级小小探险家！"
+                "Hooray! The French patio doors swing wide into the sunny backyard garden! You solved every real-world room like a Super Detective!",
+                "耶！白色法式玻璃门敞开，阳光花园就在眼前！你像超级小侦探一样通关了全部真实房间！"
             )
         }
     }
@@ -82,9 +90,9 @@ enum KidsRoomID: String, CaseIterable, Codable, Identifiable {
 
     var emoji: String {
         switch self {
-        case .treehouse: return "🌳"
-        case .bakery:    return "🧁"
-        case .dinoLab:   return "🦕"
+        case .treehouse: return "🛏️"
+        case .bakery:    return "🏫"
+        case .dinoLab:   return "🏡"
         }
     }
 
@@ -107,29 +115,48 @@ enum KidsWall: Int, CaseIterable, Codable, Identifiable {
 
     var shortLabel: KText {
         switch self {
-        case .front: return KText("1", "前")
-        case .right: return KText("2", "右")
-        case .back:  return KText("3", "后")
-        case .left:  return KText("4", "左")
+        case .front: return KText("1", "1")
+        case .right: return KText("2", "2")
+        case .back:  return KText("3", "3")
+        case .left:  return KText("4", "4")
+        }
+    }
+
+    func imageName(for room: KidsRoomID) -> String {
+        switch (room, self) {
+        case (.treehouse, .front): return "bed_w1"
+        case (.treehouse, .right): return "bed_w2"
+        case (.treehouse, .back):  return "bed_w3"
+        case (.treehouse, .left):  return "bed_w4"
+
+        case (.bakery, .front):    return "cls_w1"
+        case (.bakery, .right):    return "cls_w2"
+        case (.bakery, .back):     return "cls_w3"
+        case (.bakery, .left):     return "cls_w4"
+
+        case (.dinoLab, .front):   return "hom_w1"
+        case (.dinoLab, .right):   return "hom_w2"
+        case (.dinoLab, .back):    return "hom_w3"
+        case (.dinoLab, .left):    return "hom_w4"
         }
     }
 
     func title(for room: KidsRoomID) -> KText {
         switch (room, self) {
-        case (.treehouse, .front): return KText("Window & Trapdoor", "鸟屋窗与活板门")
-        case (.treehouse, .right): return KText("Art Easel & Toy Chest", "画架与玩具宝箱")
-        case (.treehouse, .back):  return KText("Pattern Toy Shelf", "规律玩具架")
-        case (.treehouse, .left):  return KText("Knot-Hole & Rainbow Box", "树洞与彩虹灯盒")
+        case (.treehouse, .front): return KText("Window & Bedroom Door", "阳光窗与卧室门")
+        case (.treehouse, .right): return KText("Study Desk & Toy Chest", "书桌与玩具宝箱")
+        case (.treehouse, .back):  return KText("Bed & Oak Bookshelf", "小木床与书架")
+        case (.treehouse, .left):  return KText("Wardrobe & Night-Light Box", "衣柜与彩虹夜灯盒")
 
-        case (.bakery, .front):    return KText("Menu & Gingerbread Door", "价目板与姜饼门")
-        case (.bakery, .right):    return KText("Cash Register & Pantry", "收银机与食材架")
-        case (.bakery, .back):     return KText("Candy Bells & Cupcakes", "糖果铃与蛋糕罩")
-        case (.bakery, .left):     return KText("Cookie Oven & Mixer", "小烤箱与搅拌机")
+        case (.bakery, .front):    return KText("Chalkboard & Hallway Door", "绿黑板与教室门")
+        case (.bakery, .right):    return KText("Teacher Desk & Cubbies", "讲台桌与收纳格")
+        case (.bakery, .back):     return KText("Music Xylophone Corner", "音乐角与彩虹木琴")
+        case (.bakery, .left):     return KText("Science Bench & Beakers", "科学实验台")
 
-        case (.dinoLab, .front):   return KText("Planets & Rocket Hatch", "行星图与火箭门")
-        case (.dinoLab, .right):   return KText("Fossil Sandbox & Locker", "化石沙盘与密码柜")
-        case (.dinoLab, .back):    return KText("Solar System Console", "太阳系排序台")
-        case (.dinoLab, .left):    return KText("Robo-Dino Coding Grid", "恐龙编程格子板")
+        case (.dinoLab, .front):   return KText("Solar Poster & Patio Door", "星图与后院玻璃门")
+        case (.dinoLab, .right):   return KText("Kitchen Counter & Key Safe", "厨房台面与钥匙盒")
+        case (.dinoLab, .back):    return KText("Living Room Planet Cabinet", "客厅行星展示柜")
+        case (.dinoLab, .left):    return KText("Play Rug & Red RC Car", "客厅地毯与遥控车")
         }
     }
 
@@ -138,7 +165,7 @@ enum KidsWall: Int, CaseIterable, Codable, Identifiable {
 }
 
 enum KidsItemID: String, CaseIterable, Codable, Identifiable {
-    // Room 1: Treehouse
+    // Room 1: Sunny Bedroom
     case magnetWand
     case toyBattery
     case rainbowPlug
@@ -146,7 +173,7 @@ enum KidsItemID: String, CaseIterable, Codable, Identifiable {
     case acornBottom
     case acornKey
 
-    // Room 2: Bakery
+    // Room 2: Sunny Classroom
     case whisk
     case ovenMitt
     case frostingBag
@@ -154,7 +181,7 @@ enum KidsItemID: String, CaseIterable, Codable, Identifiable {
     case starRight
     case starBadge
 
-    // Room 3: Dino Lab
+    // Room 3: Family Kitchen & Living Room
     case fossilBrush
     case powerChip
     case rocketRing
@@ -167,71 +194,71 @@ enum KidsItemID: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .magnetWand:    return "🧲"
         case .toyBattery:    return "🔋"
-        case .rainbowPlug:   return "🌈"
-        case .acornTop:      return "🎩"
-        case .acornBottom:   return "🌰"
+        case .rainbowPlug:   return "🔌"
+        case .acornTop:      return "🗝️"
+        case .acornBottom:   return "🔧"
         case .acornKey:      return "🔑"
 
         case .whisk:         return "🥄"
         case .ovenMitt:      return "🧤"
-        case .frostingBag:   return "🧁"
+        case .frostingBag:   return "🧪"
         case .starLeft:      return "🌗"
         case .starRight:     return "🌓"
         case .starBadge:     return "⭐"
 
         case .fossilBrush:   return "🖌️"
-        case .powerChip:     return "⚡"
+        case .powerChip:     return "🔋"
         case .rocketRing:    return "⭕"
         case .rocketCrystal: return "💎"
-        case .rocketKey:     return "🚀"
+        case .rocketKey:     return "🔑"
         }
     }
 
     var name: KText {
         switch self {
-        case .magnetWand:    return KText("Magnet Wand", "磁铁小魔棒")
-        case .toyBattery:    return KText("Sunny Battery", "阳光小电池")
-        case .rainbowPlug:   return KText("Rainbow Plug", "彩虹插头")
-        case .acornTop:      return KText("Acorn Cap (Top)", "橡果帽（上半）")
-        case .acornBottom:   return KText("Acorn Nut (Bottom)", "橡果仁（下半）")
-        case .acornKey:      return KText("Golden Acorn Key", "金橡果钥匙")
+        case .magnetWand:    return KText("Toy Magnet", "马蹄小磁铁")
+        case .toyBattery:    return KText("AA Battery", "5号小电池")
+        case .rainbowPlug:   return KText("Night-Light Plug", "夜灯电源插头")
+        case .acornTop:      return KText("Key Handle (Top)", "钥匙柄（上半）")
+        case .acornBottom:   return KText("Key Blade (Bottom)", "钥匙齿（下半）")
+        case .acornKey:      return KText("Brass Bedroom Key", "完整卧室钥匙")
 
-        case .whisk:         return KText("Bakery Whisk", "打蛋搅拌棒")
-        case .ovenMitt:      return KText("Oven Mitt", "隔热小手套")
-        case .frostingBag:   return KText("Frosting Bag", "彩色糖霜袋")
-        case .starLeft:      return KText("Star Cookie (Left)", "星星饼干（左半）")
-        case .starRight:     return KText("Star Cookie (Right)", "星星饼干（右半）")
-        case .starBadge:     return KText("Golden Star Cookie", "完整星星金饼干")
+        case .whisk:         return KText("Wooden Stir Spoon", "木质搅拌勺")
+        case .ovenMitt:      return KText("Safety Gloves", "科学隔热手套")
+        case .frostingBag:   return KText("Blue Lab Solution", "蓝色实验液")
+        case .starLeft:      return KText("Hall Pass (Left)", "星章（左半）")
+        case .starRight:     return KText("Hall Pass (Right)", "星章（右半）")
+        case .starBadge:     return KText("Golden Hall Pass", "完整金色通行星章")
 
-        case .fossilBrush:   return KText("Fossil Brush", "化石小毛刷")
-        case .powerChip:     return KText("Dino Power Chip", "恐龙能量芯片")
-        case .rocketRing:    return KText("Rocket Key Ring", "火箭钥匙环")
-        case .rocketCrystal: return KText("Star Crystal", "星光能量晶石")
-        case .rocketKey:     return KText("Rocket Launch Key", "火箭发射总钥匙")
+        case .fossilBrush:   return KText("Pastry Brush", "厨房小毛刷")
+        case .powerChip:     return KText("RC Car Battery", "遥控车电池组")
+        case .rocketRing:    return KText("Patio Key Ring", "庭院钥匙环")
+        case .rocketCrystal: return KText("Key Star Charm", "钥匙星形挂饰")
+        case .rocketKey:     return KText("Backyard Patio Key", "完整后院门钥匙")
         }
     }
 
     var tip: KText {
         switch self {
-        case .magnetWand:    return KText("A strong toy magnet! Great for pulling shiny things out of deep tree holes.", "吸力超强的小磁铁棒，能把深树洞里亮闪闪的东西吸出来！")
-        case .toyBattery:    return KText("Powers up the Rainbow Lantern Box!", "可以给彩虹灯盒提供电力！")
-        case .rainbowPlug:   return KText("Connects the Rainbow Lantern Box to the fairy lights!", "插在彩虹灯盒上就能点亮树屋彩灯！")
-        case .acornTop:      return KText("Top cap of the Acorn Key! Combine it with the Acorn Nut in your Backpack.", "橡果钥匙的上半截！在背包里和「橡果仁」合成吧。")
-        case .acornBottom:   return KText("Bottom half of the Acorn Key! Combine it with the Acorn Cap in your Backpack.", "橡果钥匙的下半截！在背包里和「橡果帽」合成吧。")
-        case .acornKey:      return KText("Hooray! Opens the unlatched Treehouse Trapdoor!", "太棒了！用来打开树屋活板门放下绳梯！")
+        case .magnetWand:    return KText("A strong red horseshoe magnet from your study desk! Reach shiny things under the bed.", "书桌上的红色小磁铁！能把滚进床底的金属东西吸出来。")
+        case .toyBattery:    return KText("Powers up the 3-bulb Rainbow Night-Light Box on Wall 4!", "可以给4号墙的彩虹夜灯盒供电！")
+        case .rainbowPlug:   return KText("Plugs into the Rainbow Night-Light Box to unlock the bedroom door latch!", "插到彩虹夜灯盒上就能连通卧室门锁！")
+        case .acornTop:      return KText("Top half of your bedroom key! Combine with Key Blade in your Backpack.", "卧室钥匙上半段！在小书包里和「钥匙齿」拼合吧。")
+        case .acornBottom:   return KText("Bottom half of your bedroom key! Combine with Key Handle in your Backpack.", "卧室钥匙下半段！在小书包里和「钥匙柄」拼合吧。")
+        case .acornKey:      return KText("Your complete Brass Bedroom Key! Opens the blue bedroom door on Wall 1.", "完整的黄铜卧室钥匙！打开1号墙的天蓝色卧室门吧。")
 
-        case .whisk:         return KText("Attach to the Smart Cupcake Mixer on Wall 4.", "装在4号墙的智能甜品搅拌机上吧。")
-        case .ovenMitt:      return KText("Protects your hands when reaching into the warm Cookie Oven!", "戴上隔热手套，就能安全拿出热乎乎的烤盘啦！")
-        case .frostingBag:   return KText("Add colorful sprinkles to the Smart Cupcake Mixer!", "装在甜品搅拌机上用来挤彩糖！")
-        case .starLeft:      return KText("Left half of the Star Cookie! Combine with the Right half.", "星星饼干的左半边！在背包里和右半边拼起来。")
-        case .starRight:     return KText("Right half of the Star Cookie! Combine with the Left half.", "星星饼干的右半边！在背包里和左半边拼起来。")
-        case .starBadge:     return KText("Complete Golden Star Cookie! Fits right into the Gingerbread Door!", "完整的星星金饼干！放进姜饼门中央凹槽就能开门啦！")
+        case .whisk:         return KText("Found in the classroom cubbies—use at the Science Mixing Station on Wall 4!", "从教室收纳格找到的木勺，用来搅拌4号墙的科学烧杯！")
+        case .ovenMitt:      return KText("Heat-safe classroom science gloves for opening the warm warming cabinet!", "科学课隔热手套，戴上就能安全打开暖呼呼的恒温箱！")
+        case .frostingBag:   return KText("Pour into the measuring beaker on the Science Table!", "倒进4号墙科学桌的玻璃量杯里做配比实验！")
+        case .starLeft:      return KText("Left half of the Golden Hall Pass! Combine with the Right half.", "金色通行星章左半块！和小书包里的右半块拼合吧。")
+        case .starRight:     return KText("Right half of the Golden Hall Pass! Combine with the Left half.", "金色通行星章右半块！和小书包里的左半块拼合吧。")
+        case .starBadge:     return KText("Complete Golden Hall Pass! Unlocks the wooden classroom hallway door!", "完整的金色通行星章！打开1号墙的木质教室大门去课间玩吧！")
 
-        case .fossilBrush:   return KText("Gently brush away sand in the Dino Fossil Sandbox!", "轻轻刷开恐龙化石沙盘里的细沙！")
-        case .powerChip:     return KText("Insert into Robo-Dino to turn on the Coding Grid!", "插进机械恐龙背部，启动编程格子板！")
-        case .rocketRing:    return KText("Outer ring of the Rocket Launch Key! Combine with Star Crystal.", "火箭钥匙外环！在背包里和「星光能量晶石」合成。")
-        case .rocketCrystal: return KText("Glowing star gem! Combine with Rocket Key Ring.", "闪亮的星光晶石！和「火箭钥匙环」合成总钥匙。")
-        case .rocketKey:     return KText("Complete Rocket Launch Key! Opens the powered Rocket Launch Hatch!", "完整的火箭发射总钥匙！打开通电后的火箭发射门吧！")
+        case .fossilBrush:   return KText("A clean wooden kitchen brush—great for sweeping white flour off the cutting board!", "干净的木柄厨房小刷，刚好扫开案板上的面粉找线索！")
+        case .powerChip:     return KText("Pop into the red RC Toy Car on the living room play rug!", "装进客厅地毯上的红色遥控小车里，启动它去按星形开关！")
+        case .rocketRing:    return KText("Metal key ring from the blue kitchen safe! Combine with the Key Star Charm.", "蓝色厨房钥匙盒里的钥匙环！和星形挂饰拼合吧。")
+        case .rocketCrystal: return KText("Sparkly star charm from the living room planet cabinet! Combine with Patio Key Ring.", "客厅行星柜抽屉里的星形挂饰！和庭院钥匙环拼合吧。")
+        case .rocketKey:     return KText("Complete Backyard Patio Key! Opens the white French glass door to the garden!", "完整的后院门钥匙！打开1号墙法式玻璃门去花园野餐吧！")
         }
     }
 
@@ -245,7 +272,7 @@ enum KidsItemID: String, CaseIterable, Codable, Identifiable {
 }
 
 enum KidsModalID: String, Identifiable {
-    // Room 1
+    // Room 1: Bedroom
     case treeBirdWindow
     case treeEasel
     case treeToyChest
@@ -254,7 +281,7 @@ enum KidsModalID: String, Identifiable {
     case treeRainbowBox
     case treeTrapdoor
 
-    // Room 2
+    // Room 2: Classroom
     case bakeMenuBoard
     case bakeCashRegister
     case bakeCandyBells
@@ -262,7 +289,7 @@ enum KidsModalID: String, Identifiable {
     case bakeMixer
     case bakeExitDoor
 
-    // Room 3
+    // Room 3: Family Kitchen & Living Room
     case dinoPlanetBanner
     case dinoSandbox
     case dinoLocker
@@ -274,27 +301,27 @@ enum KidsModalID: String, Identifiable {
 
     var title: KText {
         switch self {
-        case .treeBirdWindow:    return KText("Sunny Birdhouse Window", "阳光小鸟窗")
-        case .treeEasel:         return KText("Color Mixing Easel", "色彩魔法画架")
-        case .treeToyChest:      return KText("Animal Number Toy Chest", "数字密码玩具箱")
-        case .treePatternShelf:  return KText("Pattern Puzzle Toy Shelf", "找规律玩具架")
-        case .treeKnotHole:      return KText("Secret Tree Knot-Hole", "神秘小树洞")
-        case .treeRainbowBox:    return KText("Rainbow Lantern Mixer", "彩虹灯混色盒")
-        case .treeTrapdoor:      return KText("Treehouse Trapdoor", "树屋绳梯活板门")
+        case .treeBirdWindow:    return KText("Bedroom Window Birdhouses", "窗外树梢彩色鸟屋")
+        case .treeEasel:         return KText("Study Desk Color Poster", "书桌混色艺术海报")
+        case .treeToyChest:      return KText("Wooden Toy Chest Lock", "木质玩具宝箱密码锁")
+        case .treePatternShelf:  return KText("Bookshelf Puzzle Cubby", "书架找规律暗格")
+        case .treeKnotHole:      return KText("Under the Wooden Bed", "小木床床底缝隙")
+        case .treeRainbowBox:    return KText("Smart Rainbow Night-Light", "三灯彩虹夜灯盒")
+        case .treeTrapdoor:      return KText("Blue Wooden Bedroom Door", "天蓝色木质卧室门")
 
-        case .bakeMenuBoard:     return KText("Bakery Math Menu", "甜品店加法价目板")
-        case .bakeCashRegister:  return KText("Toy Cash Register", "复古小收银机")
-        case .bakeCandyBells:    return KText("Rainbow Candy Bells", "彩虹糖果音乐铃")
-        case .bakeCookieOven:    return KText("Warm Cookie Oven", "暖呼呼饼干烤箱")
-        case .bakeMixer:         return KText("11-Scoop Sprinkle Mixer", "11勺糖珠搅拌机")
-        case .bakeExitDoor:      return KText("Gingerbread Bakery Door", "姜饼甜品屋大门")
+        case .bakeMenuBoard:     return KText("Green Chalkboard Math Riddle", "绿黑板趣味加法题")
+        case .bakeCashRegister:  return KText("Teacher Desk Supply Box", "讲台粉色数字密码盒")
+        case .bakeCandyBells:    return KText("Classroom Rainbow Xylophone", "音乐角彩虹木琴")
+        case .bakeCookieOven:    return KText("Warm Science Cabinet", "科学恒温玻璃箱")
+        case .bakeMixer:         return KText("11 mL Science Beaker Station", "11 mL 科学量杯配比台")
+        case .bakeExitDoor:      return KText("Classroom Hallway Door", "木质教室走廊大门")
 
-        case .dinoPlanetBanner:  return KText("Solar System Poster", "太阳系行星科普图")
-        case .dinoSandbox:       return KText("Dino Fossil Sandbox", "恐龙化石考古沙盘")
-        case .dinoLocker:        return KText("Space Gear Locker", "太空数字密码柜")
-        case .dinoPlanetConsole: return KText("Planet Order Console", "行星轨道排序台")
-        case .dinoCodingGrid:    return KText("Robo-Dino Coding Grid", "机械恐龙编程格")
-        case .dinoRocketHatch:   return KText("Rocket Launch Hatch", "火箭发射舱门")
+        case .dinoPlanetBanner:  return KText("Living Room Solar System Poster", "客厅太阳系科普海报")
+        case .dinoSandbox:       return KText("Flour-Dusted Cutting Board", "厨房撒粉木案板")
+        case .dinoLocker:        return KText("Blue Kitchen Key Safe", "蓝色厨房墙面钥匙盒")
+        case .dinoPlanetConsole: return KText("Living Room 3D Planet Plaque", "客厅立体行星木板")
+        case .dinoCodingGrid:    return KText("Living Room Play Rug & RC Car", "客厅方格地毯与红遥控车")
+        case .dinoRocketHatch:   return KText("French Backyard Patio Door", "法式玻璃后院大门")
         }
     }
 }

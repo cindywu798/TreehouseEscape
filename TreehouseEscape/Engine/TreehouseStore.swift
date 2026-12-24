@@ -262,25 +262,25 @@ final class TreehouseStore: ObservableObject {
         case .treeBirdWindow:
             addSticker(KidsClueSticker(
                 id: "birds", emoji: "🐦",
-                title: KText("Birdhouse Count", "小鸟数量线索"),
+                title: KText("Window Birdhouse Count", "窗外鸟屋小鸟数"),
                 note: KText("Red house = 3 birds, Blue house = 5 birds, Yellow house = 2 birds.", "红鸟屋 = 3只，蓝鸟屋 = 5只，黄鸟屋 = 2只。")
             ))
         case .treeEasel:
             addSticker(KidsClueSticker(
                 id: "colors", emoji: "🎨",
-                title: KText("Color Mixing Recipe", "混色小魔法"),
+                title: KText("Study Desk Color Poster", "书桌混色海报"),
                 note: KText("Red + Yellow = Orange · Blue + Yellow = Green · Red + Blue = Purple.", "红+黄 = 橙色 · 蓝+黄 = 绿色 · 红+蓝 = 紫色。")
             ))
         case .bakeMenuBoard:
             addSticker(KidsClueSticker(
-                id: "menu", emoji: "🧁",
-                title: KText("Bakery Prices", "甜品价目表"),
-                note: KText("Cupcake = 4, Donut = 3, Cookie = 5. Register = (4+3), (5+3), (4+5)!", "纸杯蛋糕=4，甜甜圈=3，饼干=5。收银机密码 = (4+3), (5+3), (4+5)！")
+                id: "menu", emoji: "🍎",
+                title: KText("Chalkboard Math Riddle", "绿黑板加法题"),
+                note: KText("Apple = 4, Pencil = 3, Book = 5. Supply Box = (4+3), (5+3), (4+5)!", "苹果=4，铅笔=3，书本=5。密码盒 = (4+3), (5+3), (4+5)！")
             ))
         case .dinoPlanetBanner:
             addSticker(KidsClueSticker(
                 id: "planets", emoji: "🪐",
-                title: KText("Solar System Order", "太阳系行星顺序"),
+                title: KText("Living Room Solar Poster", "客厅太阳系海报"),
                 note: KText("Closest to Sun → Farthest: Mercury (1), Earth (3), Mars (4), Saturn (6).", "离太阳由近到远：水星(1) → 地球(3) → 火星(4) → 土星(6)。")
             ))
         default:
@@ -325,7 +325,7 @@ final class TreehouseStore: ObservableObject {
                     combineMode = false
                     KidsHaptics.shared.cheer()
                     MarimbaSoundEngine.shared.playMagicCraft()
-                    cheerToast(t("Magic Craft! You made \(crafted.name.en)!", "魔法合成成功！得到「\(crafted.name.zh)」！"), happy: true)
+                    cheerToast(t("Awesome! You assembled \(crafted.name.en)!", "拼合成功！得到「\(crafted.name.zh)」！"), happy: true)
                 } else {
                     combineMode = false
                     KidsHaptics.shared.boing()
@@ -349,11 +349,11 @@ final class TreehouseStore: ObservableObject {
         KidsHaptics.shared.pop()
         MarimbaSoundEngine.shared.playWoodPop()
         if combineMode {
-            cheerToast(t("Tap two matching halves in your Backpack to snap them together!", "点击背包里两半匹配的道具把它们拼成完整宝物吧！"), happy: false)
+            cheerToast(t("Tap two matching halves in your Backpack to snap them together!", "点击小书包里两半匹配的物品，把它们拼成完整的吧！"), happy: false)
         }
     }
 
-    // MARK: - ROOM 1: THE SUNNY TREEHOUSE
+    // MARK: - ROOM 1: MY SUNNY BEDROOM
 
     func pickupMagnetWand() {
         guard !state.magnetTaken else { return }
@@ -372,7 +372,7 @@ final class TreehouseStore: ObservableObject {
             state = s
             KidsHaptics.shared.cheer()
             MarimbaSoundEngine.shared.playMagicCraft()
-            cheerToast(t("Awesome counting! The Toy Chest popped open!", "数得真准！玩具宝箱弹开啦！"), happy: true)
+            cheerToast(t("Awesome counting! The Wooden Toy Chest popped open!", "数得真准！木质玩具宝箱弹开啦！"), happy: true)
         } else {
             state = s
         }
@@ -383,7 +383,7 @@ final class TreehouseStore: ObservableObject {
         var s = state; s.chestLootTaken = true; state = s
         addItem(.acornTop)
         addItem(.toyBattery)
-        cheerToast(t("Found Acorn Cap & Sunny Battery!", "获得「橡果帽」和「阳光小电池」！"), happy: true)
+        cheerToast(t("Found Key Handle & AA Battery!", "获得「钥匙柄（上半）」和「5号小电池」！"), happy: true)
     }
 
     func fishKnotHole() {
@@ -392,11 +392,11 @@ final class TreehouseStore: ObservableObject {
             useUpItem(.magnetWand)
             var s = state; s.knotHoleFished = true; state = s
             addItem(.acornBottom)
-            cheerToast(t("Click! Magnet pulled out the Acorn Nut (Bottom)!", "咔哒！磁铁吸出了「橡果仁（下半）」！"), happy: true)
+            cheerToast(t("Click! Your Toy Magnet pulled out the Key Blade (Bottom)!", "咔哒！马蹄小磁铁把「钥匙齿（下半）」吸出来啦！"), happy: true)
         } else {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Too deep for little paws! Equip the Magnet Wand first.", "树洞太深伸不进去啦！先选中「磁铁小魔棒」吧。"), happy: false)
+            cheerToast(t("Too far under the bed! Select the Toy Magnet from your Backpack first.", "滚进床底太深啦！先选中小书包里的「马蹄小磁铁」吧。"), happy: false)
         }
     }
 
@@ -412,7 +412,7 @@ final class TreehouseStore: ObservableObject {
             state = s
             KidsHaptics.shared.cheer()
             MarimbaSoundEngine.shared.playMagicCraft()
-            cheerToast(t("Pattern Genius! Secret toy cubby opened!", "找规律小天才！隐藏暗格打开啦！"), happy: true)
+            cheerToast(t("Pattern Genius! The Bookshelf puzzle cubby clicked open!", "找规律小天才！实木书架暗格弹开啦！"), happy: true)
         } else {
             state = s
         }
@@ -431,12 +431,12 @@ final class TreehouseStore: ObservableObject {
             var s = state; s.batteryInserted = true; state = s
             KidsHaptics.shared.cheer()
             MarimbaSoundEngine.shared.playPickupSparkle()
-            cheerToast(t("Battery clicked in!", "阳光小电池装好啦！"), happy: true)
+            cheerToast(t("AA Battery clicked in!", "5号小电池装好啦！"), happy: true)
             checkRainbowSolved()
         } else {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Equip the Sunny Battery from your Backpack first!", "请先从背包选中「阳光小电池」！"), happy: false)
+            cheerToast(t("Select the AA Battery from your Backpack first!", "请先从小书包选中「5号小电池」！"), happy: false)
         }
     }
 
@@ -447,12 +447,12 @@ final class TreehouseStore: ObservableObject {
             var s = state; s.plugInserted = true; state = s
             KidsHaptics.shared.cheer()
             MarimbaSoundEngine.shared.playPickupSparkle()
-            cheerToast(t("Rainbow Plug connected!", "彩虹插头插好啦！"), happy: true)
+            cheerToast(t("Night-Light Plug connected!", "夜灯电源插头插好啦！"), happy: true)
             checkRainbowSolved()
         } else {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Equip the Rainbow Plug from your Backpack first!", "请先从背包选中「彩虹插头」！"), happy: false)
+            cheerToast(t("Select the Night-Light Plug from your Backpack first!", "请先从小书包选中「夜灯电源插头」！"), happy: false)
         }
     }
 
@@ -473,14 +473,14 @@ final class TreehouseStore: ObservableObject {
         state = s
         KidsHaptics.shared.cheer()
         MarimbaSoundEngine.shared.playMagicCraft()
-        cheerToast(t("Rainbow lights glowing! The Trapdoor latch unlocked!", "彩虹彩灯点亮啦！活板门锁扣已经松开！"), happy: true)
+        cheerToast(t("Rainbow Night-Light glowing! The Bedroom Door latch unlocked!", "彩虹夜灯亮啦！1号墙卧室门智能锁扣已松开！"), happy: true)
     }
 
     func tryEscapeTreehouse() {
         if !state.rainbowSolved {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Light up the Rainbow Box on Wall 4 first!", "先去4号墙点亮彩虹灯盒松开锁扣吧！"), happy: false)
+            cheerToast(t("Sync the Rainbow Night-Light Box on Wall 4 first!", "先去4号墙点亮彩虹夜灯盒松开卧室门锁扣吧！"), happy: false)
             return
         }
         if selectedItem == .acornKey {
@@ -489,11 +489,11 @@ final class TreehouseStore: ObservableObject {
         } else {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Latch is open! Equip your crafted Golden Acorn Key!", "锁扣已开！快选中拼好的「金橡果钥匙」吧！"), happy: false)
+            cheerToast(t("Door latch is open! Select your Brass Bedroom Key!", "门锁扣已松开！快选中拼好的「完整卧室钥匙」吧！"), happy: false)
         }
     }
 
-    // MARK: - ROOM 2: THE CANDY BAKERY
+    // MARK: - ROOM 2: THE SUNNY CLASSROOM
 
     func pickupWhisk() {
         guard !state.whiskTaken else { return }
@@ -512,7 +512,7 @@ final class TreehouseStore: ObservableObject {
             state = s
             KidsHaptics.shared.cheer()
             MarimbaSoundEngine.shared.playMagicCraft()
-            cheerToast(t("Ding-a-ling! Super math! Cash drawer popped open!", "叮铃铃！算术太棒啦！收银机抽屉弹开了！"), happy: true)
+            cheerToast(t("A+ Math! The Teacher's Supply Box popped open!", "满分算术！讲台粉色密码盒弹开啦！"), happy: true)
         } else {
             state = s
         }
@@ -523,13 +523,13 @@ final class TreehouseStore: ObservableObject {
         var s = state; s.regLootTaken = true; state = s
         addItem(.ovenMitt)
         addItem(.starLeft)
-        cheerToast(t("Got Oven Mitt & Star Cookie (Left)!", "获得「隔热小手套」和「星星饼干（左半）」！"), happy: true)
+        cheerToast(t("Got Safety Gloves & Hall Pass (Left)!", "获得「科学隔热手套」和「星章（左半）」！"), happy: true)
     }
 
     func tapCandyBell(_ index: Int) {
         MarimbaSoundEngine.shared.playCandyBell(index: index)
         guard !state.bellsSolved else { return }
-        let target = [0, 2, 3, 1] // Pink, Yellow, Mint, Blue
+        let target = [0, 2, 3, 1] // Pink, Yellow, Green, Blue
         var s = state
         if index == target[s.bellProgress.count] {
             s.bellProgress.append(index)
@@ -539,7 +539,7 @@ final class TreehouseStore: ObservableObject {
                 state = s
                 KidsHaptics.shared.cheer()
                 MarimbaSoundEngine.shared.playMagicCraft()
-                cheerToast(t("Sweet melody! The Cupcake Glass Dome lifted!", "旋律真好听！蛋糕玻璃罩打开啦！"), happy: true)
+                cheerToast(t("Bravo! The Music Corner glass display lifted!", "演奏真好听！音乐角玻璃罩打开啦！"), happy: true)
             } else {
                 state = s
             }
@@ -547,7 +547,7 @@ final class TreehouseStore: ObservableObject {
             s.bellProgress = []
             state = s
             KidsHaptics.shared.boing()
-            cheerToast(t("Oops, try following the colorful cupcake song card again!", "哎呀，再对照彩色曲谱卡试试吧！"), happy: false)
+            cheerToast(t("Oops! Follow the 4 colored music notes on the stand again!", "哎呀，再对照乐谱架上的 4 个颜色顺序敲一次吧！"), happy: false)
         }
     }
 
@@ -563,11 +563,11 @@ final class TreehouseStore: ObservableObject {
             useUpItem(.ovenMitt)
             var s = state; s.ovenOpened = true; state = s
             addItem(.starRight)
-            cheerToast(t("Safe & warm! You got Star Cookie (Right)!", "戴手套安全取出「星星饼干（右半）」！"), happy: true)
+            cheerToast(t("Safe & warm! You got Hall Pass (Right)!", "戴上手套安全取出「星章（右半）」！"), happy: true)
         } else {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Whoa, hot tray! Equip the Oven Mitt to stay safe!", "烤盘好烫！先戴上背包里的「隔热小手套」哦！"), happy: false)
+            cheerToast(t("Careful, warm cabinet! Select your Safety Gloves first!", "恒温箱暖呼呼的！先戴上小书包里的「科学隔热手套」哦！"), happy: false)
         }
     }
 
@@ -582,7 +582,7 @@ final class TreehouseStore: ObservableObject {
         } else {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Equip the Bakery Whisk from your Backpack first!", "请先选中「打蛋搅拌棒」！"), happy: false)
+            cheerToast(t("Select the Wooden Stir Spoon from your Backpack first!", "请先选中「木质搅拌勺」！"), happy: false)
         }
     }
 
@@ -597,7 +597,7 @@ final class TreehouseStore: ObservableObject {
         } else {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Equip the Frosting Bag from your Backpack first!", "请先选中「彩色糖霜袋」！"), happy: false)
+            cheerToast(t("Select the Blue Lab Solution from your Backpack first!", "请先选中「蓝色实验液」！"), happy: false)
         }
     }
 
@@ -625,14 +625,14 @@ final class TreehouseStore: ObservableObject {
         state = s
         KidsHaptics.shared.cheer()
         MarimbaSoundEngine.shared.playMagicCraft()
-        cheerToast(t("Exactly 11 scoops! Frosting melted off the Gingerbread Door!", "正好 11 勺！姜饼大门的糖霜锁融化啦！"), happy: true)
+        cheerToast(t("Exactly 11 mL! The Classroom Hallway Door latch unlocked!", "精确 11 mL！1号墙教室大门的电铃锁扣松开啦！"), happy: true)
     }
 
     func tryEscapeBakery() {
         if !state.mixerSolved {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Finish the 11-Scoop Mixer on Wall 4 first!", "先去4号墙完成 11 勺搅拌机任务吧！"), happy: false)
+            cheerToast(t("Complete the 11 mL Science Beaker experiment on Wall 4 first!", "先去4号墙科学桌完成 11 mL 量杯实验吧！"), happy: false)
             return
         }
         if selectedItem == .starBadge {
@@ -641,11 +641,11 @@ final class TreehouseStore: ObservableObject {
         } else {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Frosting cleared! Equip your Golden Star Cookie!", "糖霜已融化！快选中拼好的「完整星星金饼干」吧！"), happy: false)
+            cheerToast(t("Door latch is ready! Select your Golden Hall Pass!", "大门锁扣已松开！快选中拼好的「完整金色通行星章」吧！"), happy: false)
         }
     }
 
-    // MARK: - ROOM 3: THE DINO SPACE LAB
+    // MARK: - ROOM 3: FAMILY KITCHEN & LIVING ROOM
 
     func pickupFossilBrush() {
         guard !state.brushTaken else { return }
@@ -661,15 +661,15 @@ final class TreehouseStore: ObservableObject {
             KidsHaptics.shared.cheer()
             MarimbaSoundEngine.shared.playMagicCraft()
             addSticker(KidsClueSticker(
-                id: "toes", emoji: "🐾",
-                title: KText("Dino Footprint Toes", "恐龙脚趾数量"),
-                note: KText("Left → Right dino footprints: 3 toes, 5 toes, 4 toes!", "从左到右的恐龙脚趾数：3趾、5趾、4趾！")
+                id: "toes", emoji: "🍪",
+                title: KText("Cookie Cutter Dots", "案板饼干糖点数"),
+                note: KText("Left → Right cookie cutter dots: Triangle = 3, Star = 5, Square = 4!", "从左到右的饼干压印糖点数：三角=3、星星=5、方形=4！")
             ))
-            cheerToast(t("Whoa! Sand brushed away—count the dino toes (3 - 5 - 4)!", "哇！细沙扫开啦——数数恐龙脚趾（3 - 5 - 4）！"), happy: true)
+            cheerToast(t("Flour brushed away! Count the cookie sugar dots (3 - 5 - 4)!", "面粉扫干净啦！从左到右数数饼干糖点（3 - 5 - 4）！"), happy: true)
         } else {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("It's covered in sand! Equip the Fossil Brush first!", "沙子把化石盖住啦！先选中「化石小毛刷」吧！"), happy: false)
+            cheerToast(t("Flour covers the board! Select the Pastry Brush first!", "案板被面粉盖住啦！先选中「厨房小毛刷」吧！"), happy: false)
         }
     }
 
@@ -684,7 +684,7 @@ final class TreehouseStore: ObservableObject {
             state = s
             KidsHaptics.shared.cheer()
             MarimbaSoundEngine.shared.playMagicCraft()
-            cheerToast(t("Space Locker unlocked!", "太空密码柜打开啦！"), happy: true)
+            cheerToast(t("Blue Kitchen Key Safe unlocked!", "蓝色厨房钥匙盒打开啦！"), happy: true)
         } else {
             state = s
         }
@@ -695,7 +695,7 @@ final class TreehouseStore: ObservableObject {
         var s = state; s.lockerLootTaken = true; state = s
         addItem(.rocketRing)
         addItem(.powerChip)
-        cheerToast(t("Got Rocket Key Ring & Dino Power Chip!", "获得「火箭钥匙环」和「恐龙能量芯片」！"), happy: true)
+        cheerToast(t("Got Patio Key Ring & RC Car Battery!", "获得「庭院钥匙环」和「遥控车电池组」！"), happy: true)
     }
 
     func tapPlanetButton(_ planetIdx: Int) {
@@ -711,7 +711,7 @@ final class TreehouseStore: ObservableObject {
                 state = s
                 KidsHaptics.shared.cheer()
                 MarimbaSoundEngine.shared.playMagicCraft()
-                cheerToast(t("Space Scientist! The Star Capsule opened!", "小小航天科学家！星光胶囊打开啦！"), happy: true)
+                cheerToast(t("Space Detective! The Living Room cabinet drawer popped open!", "小小天文学家！客厅行星展示柜的暗屉打开啦！"), happy: true)
             } else {
                 state = s
             }
@@ -720,7 +720,7 @@ final class TreehouseStore: ObservableObject {
             state = s
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Try starting with the planet closest to the Sun (check Wall 1 poster)!", "再试试从离太阳最近的行星开始点（看看1号墙海报）！"), happy: false)
+            cheerToast(t("Try starting with the planet closest to the Sun (check Wall 1 Solar Poster)!", "再试试从离太阳最近的行星开始点（看看1号墙太阳系海报）！"), happy: false)
         }
     }
 
@@ -737,11 +737,11 @@ final class TreehouseStore: ObservableObject {
             var s = state; s.chipInserted = true; state = s
             KidsHaptics.shared.cheer()
             MarimbaSoundEngine.shared.playMagicCraft()
-            cheerToast(t("Robo-Dino powered on! Guide it to the Gold Star!", "机械恐龙开机啦！用方向键带它走到金色星星吧！"), happy: true)
+            cheerToast(t("Vroom! Red RC Toy Car powered on! Drive to the Gold Star!", "嘀嘀！红色遥控小车通电啦！遥控它开到金色星星开关吧！"), happy: true)
         } else {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Robo-Dino is sleepy! Equip the Dino Power Chip first.", "机械恐龙没电啦！先装备「恐龙能量芯片」。"), happy: false)
+            cheerToast(t("RC Car needs batteries! Select the RC Car Battery first.", "遥控车没电啦！先选中「遥控车电池组」。"), happy: false)
         }
     }
 
@@ -759,7 +759,7 @@ final class TreehouseStore: ObservableObject {
         if Self.dinoRocks.contains(nr * 4 + nc) {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Bump! Steer around the Moon Rocks!", "哎呀撞到月球石头啦！绕开走吧！"), happy: false)
+            cheerToast(t("Boing! Steer around the ABC wooden toy blocks!", "哎呀撞到 ABC 积木啦！绕开走吧！"), happy: false)
             return
         }
         var s = state
@@ -772,7 +772,7 @@ final class TreehouseStore: ObservableObject {
             state = s
             KidsHaptics.shared.cheer()
             MarimbaSoundEngine.shared.playMagicCraft()
-            cheerToast(t("Coding Hero! Rocket Launch Hatch is fully powered!", "编程小英雄！火箭发射舱门能量满格！"), happy: true)
+            cheerToast(t("RC Driving Pro! The Backyard Patio smart lock clicked open!", "遥控车小冠军！法式玻璃后院门智能锁已通电解锁！"), happy: true)
         } else {
             state = s
         }
@@ -791,7 +791,7 @@ final class TreehouseStore: ObservableObject {
         if !state.codingSolved {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Guide Robo-Dino to the Gold Star on Wall 4 first!", "先去4号墙指挥机械恐龙吃到金色星星吧！"), happy: false)
+            cheerToast(t("Drive the Red RC Toy Car to the Gold Star switch on Wall 4 first!", "先去4号墙开动红色遥控小车压下金色星星开关吧！"), happy: false)
             return
         }
         if selectedItem == .rocketKey {
@@ -800,7 +800,7 @@ final class TreehouseStore: ObservableObject {
         } else {
             KidsHaptics.shared.boing()
             MarimbaSoundEngine.shared.playBoing()
-            cheerToast(t("Rocket powered! Equip your crafted Rocket Launch Key!", "火箭已通电！快选中拼好的「火箭发射总钥匙」吧！"), happy: false)
+            cheerToast(t("Patio lock is ready! Select your crafted Backyard Patio Key!", "后院门锁已就绪！快选中拼好的「完整后院门钥匙」吧！"), happy: false)
         }
     }
 
@@ -833,7 +833,7 @@ final class TreehouseStore: ObservableObject {
         state = s
     }
 
-    // MARK: - Pip the Squirrel's Friendly 3-Step Hints
+    // MARK: - Pip the Plush Squirrel's Friendly 3-Step Hints
 
     func pipHint() -> KidsHintStep {
         let s = state
@@ -841,148 +841,148 @@ final class TreehouseStore: ObservableObject {
         case .treehouse:
             if !s.magnetTaken {
                 return KidsHintStep(
-                    pipSay: KText("Check Wall 2 by the colorful painting easel!", "去2号墙的彩色画架旁边看看吧！"),
-                    clue: KText("There's a shiny Magnet Wand waiting for you to pick up.", "画架旁边放着一根亮晶晶的「磁铁小魔棒」！"),
-                    answer: KText("Go to Wall 2 and tap the Magnet Wand to put it in your Backpack.", "切到2号墙，点击「磁铁小魔棒」收进小书包。")
+                    pipSay: KText("Check your Study Desk on Wall 2!", "去2号墙的阳光书桌上看看吧！"),
+                    clue: KText("There's a bright red Toy Magnet sitting on your desk waiting for you.", "书桌上放着一块亮晶晶的「马蹄小磁铁」哦！"),
+                    answer: KText("Go to Wall 2 and tap the Toy Magnet to put it in your Backpack.", "切到2号墙，点击「马蹄小磁铁」收进小书包。")
                 )
             }
             if !s.knotHoleFished {
                 return KidsHintStep(
-                    pipSay: KText("Peek inside the tree knot-hole on Wall 4!", "去4号墙的神秘小树洞里探探险吧！"),
-                    clue: KText("Use your Magnet Wand to pull out what's hiding inside the hole.", "用「磁铁小魔棒」把树洞里藏着的宝物吸出来！"),
-                    answer: KText("Wall 4 → Knot-Hole → select Magnet Wand → tap Fish Out to get Acorn Nut.", "4号墙→小树洞→选中磁铁小魔棒→点击吸出「橡果仁」。")
+                    pipSay: KText("Peek under your wooden bed on Wall 3!", "去3号墙的小木床床底看一眼吧！"),
+                    clue: KText("Use your Toy Magnet to pull out the shiny metal half of your key hiding under the bed.", "用「马蹄小磁铁」把滚进床底的金属钥匙半截吸出来！"),
+                    answer: KText("Wall 3 → Under the Bed → select Toy Magnet → pull out the Key Blade (Bottom).", "3号墙→床底亮光→选中马蹄小磁铁→点击吸出「钥匙齿（下半）」。")
                 )
             }
             if !s.chestUnlocked || !s.chestLootTaken {
                 return KidsHintStep(
-                    pipSay: KText("Look out the sunny window on Wall 1 and count the friendly birds!", "去1号墙的阳光窗户数一数彩色鸟屋上的小鸟吧！"),
-                    clue: KText("Count Red, Blue, and Yellow birds, then put those 3 numbers on the Wall 2 Toy Chest.", "数出红、蓝、黄鸟屋的小鸟数量，填进2号墙玩具宝箱密码！"),
-                    answer: KText("Wall 2 → Toy Chest → enter 3 - 5 - 2 → take Acorn Cap & Sunny Battery!", "2号墙→玩具箱→输入 3 - 5 - 2 → 拿取「橡果帽」和「阳光小电池」！")
+                    pipSay: KText("Look out your bedroom window on Wall 1 and count the birds!", "去1号墙的阳光窗户数一数树梢鸟屋的小鸟吧！"),
+                    clue: KText("Count Red, Blue, and Yellow birds, then put those 3 numbers on your Wall 2 Wooden Toy Chest.", "数出红、蓝、黄鸟屋的小鸟数量，填进2号墙木质玩具箱密码！"),
+                    answer: KText("Wall 2 → Wooden Toy Chest → enter 3 - 5 - 2 → take Key Handle & AA Battery!", "2号墙→玩具宝箱→输入 3 - 5 - 2 → 拿取「钥匙柄（上半）」和「5号小电池」！")
                 )
             }
             if !s.backpack.contains(.acornKey) {
                 return KidsHintStep(
-                    pipSay: KText("You found both halves of the Acorn Key!", "你集齐了橡果钥匙的两半啦！"),
-                    clue: KText("Tap Combine in your Backpack to snap Acorn Cap and Acorn Nut together.", "点击小书包里的「拼合」，把橡果帽和橡果仁拼在一起！"),
-                    answer: KText("Tap Combine → Acorn Cap → Acorn Nut → Golden Acorn Key!", "点击「拼合」→ 橡果帽 → 橡果仁 → 得到「金橡果钥匙」！")
+                    pipSay: KText("You found both halves of your Brass Bedroom Key!", "你集齐了卧室钥匙的两半啦！"),
+                    clue: KText("Tap Combine in your Backpack to snap Key Handle and Key Blade together.", "点击小书包里的「拼合」，把钥匙柄和钥匙齿拼在一起！"),
+                    answer: KText("Tap Combine → Key Handle → Key Blade → Brass Bedroom Key!", "点击「拼合」→ 钥匙柄 → 钥匙齿 → 得到「完整卧室钥匙」！")
                 )
             }
             if !s.patternSolved || !s.plugTaken {
                 return KidsHintStep(
-                    pipSay: KText("Visit the playful Pattern Toy Shelf on Wall 3!", "去3号墙玩一玩找规律玩具架吧！"),
+                    pipSay: KText("Check your oak Bookshelf Puzzle Cubby on Wall 3!", "去3号墙玩一玩实木书架上的找规律暗格吧！"),
                     clue: KText("Pick the missing shape, fruit, and skip-counting number to finish all 3 rows.", "补全三排图形、水果和双数规律就能打开暗格哦！"),
-                    answer: KText("Wall 3 → Pattern Shelf → pick ▲, 🍎, and 8 → collect Rainbow Plug!", "3号墙→规律架→选 ▲、🍎、8 → 拿取「彩虹插头」！")
+                    answer: KText("Wall 3 → Bookshelf Puzzle → pick 🔺, 🍎, and 8 → take Night-Light Plug!", "3号墙→书架找规律→选 🔺、🍎、8 → 拿取「夜灯电源插头」！")
                 )
             }
             if !s.rainbowSolved {
                 return KidsHintStep(
-                    pipSay: KText("Time for color mixing magic on Wall 4's Rainbow Lantern Box!", "去4号墙彩虹灯盒施展混色魔法吧！"),
-                    clue: KText("Put in Sunny Battery + Rainbow Plug, then match Red+Yellow, Blue+Yellow, Red+Blue (check the Easel!).", "装入电池和彩虹插头，再按画架把三盏灯调成 红+黄、蓝+黄、红+蓝 的混合色！"),
-                    answer: KText("Insert Battery & Plug, then set lights to Orange, Green, Purple!", "装好电池与插头，把三盏灯调为：橙色、绿色、紫色！")
+                    pipSay: KText("Time for color mixing on Wall 4's Rainbow Night-Light Box!", "去4号墙衣柜旁的彩虹夜灯盒施展混色魔法吧！"),
+                    clue: KText("Insert AA Battery + Night-Light Plug, then match Red+Yellow, Blue+Yellow, Red+Blue (check Wall 2's Color Poster!).", "装入5号电池和夜灯插头，再按2号墙混色海报把三盏灯调成 红+黄、蓝+黄、红+蓝 的混合色！"),
+                    answer: KText("Insert Battery & Plug, then set bulbs to Orange, Green, Purple!", "装好电池与插头，把三盏灯调为：橙色、绿色、紫色！")
                 )
             }
             return KidsHintStep(
-                pipSay: KText("The Treehouse Trapdoor on Wall 1 is ready to open!", "1号墙的树屋活板门准备好打开啦！"),
-                clue: KText("Equip your Golden Acorn Key and unlock the Trapdoor!", "选中「金橡果钥匙」去打开活板门吧！"),
-                answer: KText("Wall 1 → Trapdoor → select Golden Acorn Key → Open!", "1号墙→活板门→选中「金橡果钥匙」→ 点击开门！")
+                pipSay: KText("Your Blue Bedroom Door on Wall 1 is ready to unlock!", "1号墙的天蓝色卧室门准备好打开啦！"),
+                clue: KText("Select your Brass Bedroom Key and unlock the bedroom door!", "选中「完整卧室钥匙」去打开卧室门吃早餐吧！"),
+                answer: KText("Wall 1 → Bedroom Door → select Brass Bedroom Key → Unlock!", "1号墙→卧室门→选中「完整卧室钥匙」→ 点击开门！")
             )
 
         case .bakery:
             if !s.whiskTaken {
                 return KidsHintStep(
-                    pipSay: KText("Grab the shiny Bakery Whisk on Wall 2!", "先去2号墙把亮晶晶的打蛋搅拌棒拿上吧！"),
-                    clue: KText("Look on the right pantry shelf on Wall 2.", "就在2号墙右边的食材架子上！"),
-                    answer: KText("Wall 2 → tap Bakery Whisk.", "2号墙→点击拾取「打蛋搅拌棒」。")
+                    pipSay: KText("Grab the Wooden Stir Spoon from the classroom cubbies on Wall 2!", "先去2号墙教室收纳格把「木质搅拌勺」拿上吧！"),
+                    clue: KText("Look in the open wooden cubby shelf on the right side of Wall 2.", "就在2号墙右边的教室收纳格里！"),
+                    answer: KText("Wall 2 → tap Wooden Stir Spoon.", "2号墙→点击拾取「木质搅拌勺」。")
                 )
             }
             if !s.regUnlocked || !s.regLootTaken {
                 return KidsHintStep(
-                    pipSay: KText("Check the Bakery Math Menu on Wall 1!", "去1号墙看看甜品店加法价目板吧！"),
-                    clue: KText("Add Cupcake(4)+Donut(3), Cookie(5)+Donut(3), Cupcake(4)+Cookie(5) for the Cash Register.", "算一算 4+3、5+3、4+5，输入2号墙小收银机！"),
-                    answer: KText("Wall 2 → Cash Register → enter 7 - 8 - 9 → take Oven Mitt & Star Cookie (Left).", "2号墙→收银机→输入 7 - 8 - 9 → 拿取「隔热小手套」和「星星饼干（左半）」。")
+                    pipSay: KText("Check the Green Chalkboard math riddle on Wall 1!", "去1号墙看看绿黑板上的趣味加法题吧！"),
+                    clue: KText("Add Apple(4)+Pencil(3), Book(5)+Pencil(3), Apple(4)+Book(5) for the coral Supply Box on the Teacher's Desk.", "算一算 4+3、5+3、4+5，输入2号墙讲台上的粉色密码盒！"),
+                    answer: KText("Wall 2 → Supply Lockbox → enter 7 - 8 - 9 → take Safety Gloves & Hall Pass (Left).", "2号墙→粉色密码盒→输入 7 - 8 - 9 → 拿取「科学隔热手套」和「星章（左半）」。")
                 )
             }
             if !s.ovenOpened {
                 return KidsHintStep(
-                    pipSay: KText("Something yummy is baking in the Wall 4 Cookie Oven!", "4号墙暖呼呼的烤箱里有香喷喷的宝物哦！"),
-                    clue: KText("Wear your Oven Mitt first so your hands stay safe!", "先戴上「隔热小手套」保护小手，再去开烤箱！"),
-                    answer: KText("Wall 4 → Cookie Oven → select Oven Mitt → Take Star Cookie (Right).", "4号墙→烤箱→选中隔热手套→拿取「星星饼干（右半）」。")
+                    pipSay: KText("Check the Warm Science Cabinet on Wall 4!", "4号墙暖呼呼的科学恒温箱里藏着宝物哦！"),
+                    clue: KText("Select your Safety Gloves first so you can open the warm cabinet safely!", "先戴上「科学隔热手套」保护小手，再去开恒温箱！"),
+                    answer: KText("Wall 4 → Warm Science Cabinet → select Safety Gloves → Take Hall Pass (Right).", "4号墙→科学恒温箱→选中隔热手套→拿取「星章（右半）」。")
                 )
             }
             if !s.backpack.contains(.starBadge) {
                 return KidsHintStep(
-                    pipSay: KText("Snap both Star Cookie halves together in your Backpack!", "在小书包里把两半星星饼干拼起来吧！"),
-                    clue: KText("Tap Combine → Star Cookie (Left) → Star Cookie (Right).", "点「拼合」→ 星星饼干左半 → 星星饼干右半。"),
-                    answer: KText("Combine both cookie halves to craft Golden Star Cookie!", "拼合两半得到「完整星星金饼干」！")
+                    pipSay: KText("Snap both Hall Pass halves together in your Backpack!", "在小书包里把两半通行星章拼起来吧！"),
+                    clue: KText("Tap Combine → Hall Pass (Left) → Hall Pass (Right).", "点「拼合」→ 星章左半 → 星章右半。"),
+                    answer: KText("Combine both halves to assemble the Golden Hall Pass!", "拼合两半得到「完整金色通行星章」！")
                 )
             }
             if !s.bellsSolved || !s.frostingTaken {
                 return KidsHintStep(
-                    pipSay: KText("Play a sweet song on Wall 3's Rainbow Candy Bells!", "去3号墙敲响彩虹糖果音乐铃吧！"),
-                    clue: KText("Tap the bells matching the 4 colorful cupcakes on the song card.", "按彩色曲谱卡上 4 颗纸杯蛋糕的颜色顺序敲铃！"),
-                    answer: KText("Wall 3 → Candy Bells → tap Pink, Yellow, Mint, Blue → take Frosting Bag!", "3号墙→音乐铃→依次敲 粉、黄、薄荷绿、蓝 → 拿「彩色糖霜袋」！")
+                    pipSay: KText("Play the colorful melody on Wall 3's Rainbow Xylophone!", "去3号墙音乐角敲响彩虹木琴吧！"),
+                    clue: KText("Tap the wooden bars matching the 4 colored music notes on the stand.", "按乐谱架上 4 个彩色音符的顺序敲响木琴！"),
+                    answer: KText("Wall 3 → Rainbow Xylophone → tap Pink, Yellow, Green, Blue → take Blue Lab Solution!", "3号墙→彩虹木琴→依次敲 粉、黄、绿、蓝 → 拿「蓝色实验液」！")
                 )
             }
             if !s.mixerSolved {
                 return KidsHintStep(
-                    pipSay: KText("Time to mix 11 sprinkle scoops on Wall 4!", "去4号墙搅拌机凑齐 11 勺彩糖吧！"),
-                    clue: KText("Attach Whisk & Frosting Bag, then pick scoops that add up to 11 (like 4+7 or 2+4+5!).", "装上搅拌棒和糖霜袋，再选相加等于 11 的勺子（4+7 或 2+4+5 都行哦！）。"),
-                    answer: KText("Wall 4 → Mixer → attach Whisk & Frosting → select +4 and +7 (= 11)!", "4号墙→搅拌机→装好工具→点选 +4 和 +7（共11勺）！")
+                    pipSay: KText("Measure exactly 11 mL at Wall 4's Science Beaker Station!", "去4号墙科学桌精确量出 11 mL 溶液吧！"),
+                    clue: KText("Place Stir Spoon & Blue Lab Solution, then pick droppers adding up to 11 mL (4+7 or 2+4+5!).", "放入木勺和蓝色实验液，再选相加等于 11 mL 的滴管（4+7 或 2+4+5 都行哦！）。"),
+                    answer: KText("Wall 4 → Beaker Station → add Spoon & Solution → select +4 mL and +7 mL (= 11 mL)!", "4号墙→科学量杯→放好工具→点选 +4 mL 和 +7 mL（共 11 mL）！")
                 )
             }
             return KidsHintStep(
-                pipSay: KText("The Gingerbread Door on Wall 1 is ready!", "1号墙的姜饼大门糖霜化开啦！"),
-                clue: KText("Equip your Golden Star Cookie and open the bakery door!", "装备「完整星星金饼干」打开大门吧！"),
-                answer: KText("Wall 1 → Gingerbread Door → select Golden Star Cookie → Open!", "1号墙→姜饼大门→选中完整星星金饼干→点击开门！")
+                pipSay: KText("The Classroom Hallway Door on Wall 1 is unlocked and ready!", "1号墙的木质教室大门锁扣已经松开啦！"),
+                clue: KText("Select your Golden Hall Pass and open the classroom door for recess!", "选中「完整金色通行星章」打开教室门去操场玩吧！"),
+                answer: KText("Wall 1 → Hallway Door → select Golden Hall Pass → Open!", "1号墙→教室大门→选中金色通行星章→点击开门！")
             )
 
         case .dinoLab:
             if !s.brushTaken {
                 return KidsHintStep(
-                    pipSay: KText("Pick up the Fossil Brush on Wall 2!", "先去2号墙拿起「化石小毛刷」吧！"),
-                    clue: KText("Look right beside the Dino Fossil Sandbox.", "就在恐龙化石沙盘旁边！"),
-                    answer: KText("Wall 2 → tap Fossil Brush.", "2号墙→点击拾取「化石小毛刷」。")
+                    pipSay: KText("Pick up the wooden Pastry Brush on the Kitchen Counter (Wall 2)!", "先去2号墙厨房台面上拿起「厨房小毛刷」吧！"),
+                    clue: KText("Look right beside the flour-dusted cutting board on Wall 2.", "就在厨房撒满面粉的木案板旁边！"),
+                    answer: KText("Wall 2 → tap Pastry Brush.", "2号墙→点击拾取「厨房小毛刷」。")
                 )
             }
             if !s.sandBrushed {
                 return KidsHintStep(
-                    pipSay: KText("Brush away the sand in Wall 2's Dino Sandbox!", "用毛刷轻轻扫开2号墙沙盘里的细沙吧！"),
-                    clue: KText("Equip your Fossil Brush and tap the sandy fossil box.", "选中「化石小毛刷」点击化石沙盘！"),
-                    answer: KText("Wall 2 → Sandbox → select Fossil Brush → Brush Sand (reveals 3-5-4 toes).", "2号墙→化石沙盘→选中毛刷扫沙，露出 3-5-4 个脚趾。")
+                    pipSay: KText("Sweep the white flour off the Kitchen Cutting Board on Wall 2!", "用小毛刷轻轻扫开2号墙木案板上的面粉吧！"),
+                    clue: KText("Select your Pastry Brush and sweep the flour-covered cutting board.", "选中「厨房小毛刷」点击厨房木案板！"),
+                    answer: KText("Wall 2 → Cutting Board → select Pastry Brush → Sweep Flour (reveals 3-5-4 cookie dots).", "2号墙→撒粉案板→选中毛刷扫粉，露出 3-5-4 颗饼干糖点。")
                 )
             }
             if !s.lockerUnlocked || !s.lockerLootTaken {
                 return KidsHintStep(
-                    pipSay: KText("Unlock the Space Gear Locker on Wall 2!", "用恐龙脚趾数字打开2号墙太空密码柜！"),
-                    clue: KText("Enter the 3 dino footprint toe counts from Left to Right.", "从左到右输入三枚恐龙脚印的脚趾数。"),
-                    answer: KText("Wall 2 → Space Locker → enter 3 - 5 - 4 → take Rocket Key Ring & Dino Power Chip!", "2号墙→密码柜→输入 3 - 5 - 4 → 拿取「火箭钥匙环」和「恐龙能量芯片」！")
+                    pipSay: KText("Unlock the Blue Kitchen Key Safe on Wall 2!", "用饼干糖点数字打开2号墙的蓝色厨房钥匙盒！"),
+                    clue: KText("Enter the 3 cookie sugar dot counts from Left to Right.", "从左到右输入三块饼干压印里的糖点数。"),
+                    answer: KText("Wall 2 → Kitchen Key Safe → enter 3 - 5 - 4 → take Patio Key Ring & RC Car Battery!", "2号墙→蓝色钥匙盒→输入 3 - 5 - 4 → 拿取「庭院钥匙环」和「遥控车电池组」！")
                 )
             }
             if !s.planetsSolved || !s.crystalTaken {
                 return KidsHintStep(
-                    pipSay: KText("Check the Solar System Poster on Wall 1, then visit Wall 3!", "先看1号墙的太阳系科普图，再去3号墙排序台！"),
-                    clue: KText("Tap the 4 planets in order from closest to farthest from the Sun.", "按离太阳由近到远的顺序点击4颗行星！"),
-                    answer: KText("Wall 3 → Planet Console → tap Mercury, Earth, Mars, Saturn → take Star Crystal!", "3号墙→行星台→依次点 水星、地球、火星、土星 → 拿「星光能量晶石」！")
+                    pipSay: KText("Check the Solar System Poster on Wall 1, then visit Wall 3's Living Room Cabinet!", "先看1号墙客厅太阳系海报，再去3号墙立体行星木板！"),
+                    clue: KText("Press the 4 sculpted planets from closest to farthest from the Sun.", "按离太阳由近到远的顺序按下这 4 颗行星！"),
+                    answer: KText("Wall 3 → 3D Planet Plaque → press Mercury, Earth, Mars, Saturn → take Key Star Charm!", "3号墙→行星木板→依次点 水星、地球、火星、土星 → 拿「钥匙星形挂饰」！")
                 )
             }
             if !s.backpack.contains(.rocketKey) {
                 return KidsHintStep(
-                    pipSay: KText("Craft the Rocket Launch Key in your Backpack!", "在小书包里合成「火箭发射总钥匙」吧！"),
-                    clue: KText("Combine Rocket Key Ring + Star Crystal.", "点击「拼合」→ 火箭钥匙环 → 星光能量晶石。"),
-                    answer: KText("Tap Combine → Rocket Key Ring → Star Crystal → Rocket Launch Key!", "拼合得到「火箭发射总钥匙」！")
+                    pipSay: KText("Assemble the Backyard Patio Key in your Backpack!", "在小书包里拼好「完整后院门钥匙」吧！"),
+                    clue: KText("Combine Patio Key Ring + Key Star Charm.", "点击「拼合」→ 庭院钥匙环 → 钥匙星形挂饰。"),
+                    answer: KText("Tap Combine → Patio Key Ring → Key Star Charm → Backyard Patio Key!", "拼合得到「完整后院门钥匙」！")
                 )
             }
             if !s.codingSolved {
                 return KidsHintStep(
-                    pipSay: KText("Power up Robo-Dino on Wall 4's Coding Grid!", "去4号墙启动机械恐龙编程格吧！"),
-                    clue: KText("Insert the Dino Power Chip, then tap arrow buttons to walk around rocks to the Gold Star!", "插上能量芯片，用方向按钮带恐龙绕开石头走到右上角星星！"),
-                    answer: KText("Insert Power Chip → go Right, Right, Right, Up, Up, Up (or Up, Up, Up, Right, Right, Right)!", "插上芯片→沿边缘走 右右右上上上（或 上上上右右右）吃到星星！")
+                    pipSay: KText("Power up your Red RC Toy Car on Wall 4's Living Room Play Rug!", "去4号墙客厅方格地毯启动红色遥控小车吧！"),
+                    clue: KText("Insert the RC Car Battery, then steer around the ABC blocks to press the Gold Star switch!", "装上遥控车电池组，用方向键绕开 ABC 积木压下右上角星星开关！"),
+                    answer: KText("Insert RC Car Battery → drive Right, Right, Right, Up, Up, Up (or Up×3, Right×3)!", "装好电池→沿边缘开 右右右上上上（或 上上上右右右）压下开关！")
                 )
             }
             return KidsHintStep(
-                pipSay: KText("Countdown ready on Wall 1's Rocket Hatch!", "1号墙火箭发射门已经满电倒计时啦！"),
-                clue: KText("Equip your Rocket Launch Key and launch the Rocket Hatch!", "装备「火箭发射总钥匙」开启火箭发射门吧！"),
-                answer: KText("Wall 1 → Rocket Hatch → select Rocket Launch Key → BLAST OFF!", "1号墙→火箭门→选中火箭发射总钥匙→发射通关！")
+                pipSay: KText("The French Backyard Patio Door on Wall 1 is ready to unlock!", "1号墙的法式玻璃后院门已经解锁供电啦！"),
+                clue: KText("Select your Backyard Patio Key and open the patio door to join the family picnic!", "选中「完整后院门钥匙」打开后院玻璃门去野餐吧！"),
+                answer: KText("Wall 1 → Backyard Patio Door → select Backyard Patio Key → Unlock!", "1号墙→后院玻璃门→选中完整后院门钥匙→开门通关！")
             )
         }
     }
