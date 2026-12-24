@@ -3,11 +3,13 @@ import SwiftUI
 @main
 struct TreehouseEscapeApp: App {
     @StateObject private var store = TreehouseStore()
+    @StateObject private var doors = HundredDoorsStore()
 
     var body: some Scene {
         WindowGroup {
             KidsContentView()
                 .environmentObject(store)
+                .environmentObject(doors)
                 .preferredColorScheme(.light)
                 .onAppear {
                     #if DEBUG

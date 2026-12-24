@@ -12,6 +12,10 @@ struct KidsContentView: View {
                 KidsMapView()
             case .playing:
                 KidsGameView()
+            case .doorsMap:
+                HundredDoorsMapView()
+            case .doorsPlaying:
+                HundredDoorsPlayView()
             }
         }
         .animation(.easeInOut(duration: 0.25), value: store.route)

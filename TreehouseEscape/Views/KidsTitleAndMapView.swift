@@ -22,7 +22,7 @@ struct KidsTitleView: View {
                     HStack {
                         HStack(spacing: 6) {
                             Text("🏡")
-                            Text(store.t("AGES 6–12 · 9 REAL-WORLD KIDS ESCAPE ROOMS", "小学生真实房间 · 9 大益智密室逃脱"))
+                            Text(store.t("AGES 6–12 · 9 STORY ROOMS + 100 DOORS", "小学生真实密室 · 9 间实景房 + 百门大闯关"))
                                 .font(.system(size: 12, weight: .heavy, design: .rounded))
                                 .foregroundColor(StorybookTheme.leafGreen)
                         }
@@ -71,9 +71,9 @@ struct KidsTitleView: View {
 
                     Spacer()
 
-                    HStack(spacing: 14) {
-                        badgeChip("🏡", KText("9 Real Rooms · 36 Walls", "9 间真实房间 · 36 面实景"))
-                        badgeChip("🖍️", KText("Apple Pencil Doodle Pad", "手写彩色算草板"))
+                    HStack(spacing: 12) {
+                        badgeChip("🏡", KText("9 Story Rooms · 36 Walls", "9 间实景房 · 36 面墙"))
+                        badgeChip("🚪", KText("100 Rooms Rush Mode", "百门大闯关 · 100 关"))
                         badgeChip("✨", KText("No Ads · 100% Offline", "无广告 · 纯离线"))
                     }
                     .padding(.bottom, 20)
@@ -84,7 +84,7 @@ struct KidsTitleView: View {
 
     private var roomPreviewShowcase: some View {
         VStack(spacing: 10) {
-            Image("bed_w1")
+            Image("door_castle")
                 .resizable()
                 .aspectRatio(16.0 / 9.0, contentMode: .fill)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -92,10 +92,10 @@ struct KidsTitleView: View {
                 .shadow(color: Color.black.opacity(0.16), radius: 16, y: 8)
 
             HStack(spacing: 8) {
-                miniThumb("lib_w1")
-                miniThumb("bak_w1")
-                miniThumb("mus_w1")
-                miniThumb("pet_w1")
+                miniThumb("bed_w1")
+                miniThumb("door_attic")
+                miniThumb("door_aqua")
+                miniThumb("door_train")
             }
         }
     }
@@ -114,39 +114,45 @@ struct KidsTitleView: View {
                 .font(.system(size: 40, weight: .black, design: .rounded))
                 .foregroundColor(StorybookTheme.cocoaInk)
 
-            Text(store.t("Everyday Room Detective for Kids", "小学生真实生活场景解谜"))
-                .font(.system(size: 18, weight: .bold, design: .rounded))
+            Text(store.t("Two Escape Modes · 9 Big Rooms + 100 Doors Rush!", "双模式密室 · 9 间深度实景房 + 100 关百门大闯关！"))
+                .font(.system(size: 16.5, weight: .bold, design: .rounded))
                 .foregroundColor(StorybookTheme.sunnyOrange)
 
             Text(store.t(
-                "Explore 9 sunlit real-world rooms — Bedroom, Classroom, Kitchen, Library, Greenhouse, Art Studio, Corner Bakery, Science Museum, and Cozy Pet Shop! Solve math, fractions, magnets, circuits, clocks, and balance clues to escape!",
-                "探索 9 间阳光真实生活场景：卧室、小学教室、温馨客厅、社区图书馆、植物温室、艺术画室、街角面包店、儿童科学博物馆与阳光萌宠店！用数学、分数、磁铁、电路、时钟和天平推理通关吧！"
+                "Choose between 9 deep 4-wall real-world rooms OR the classic 100 Rooms Rush mode (100 sequential single-screen escape doors across 10 chapters & Boss rooms)! Zero-scroll modals, bilingual EN/中文, and Pip's 3-step hints.",
+                "任选两大模式：9 间四面墙深度探索真实房间，或经典「越狱 100 个房间」百门单屏闯关（10 大主题章节 + 每 10 关 Boss 房）！全部免下拉操作，支持中英一键切换与皮普分步提示。"
             ))
-            .font(.system(size: 15, weight: .medium, design: .rounded))
+            .font(.system(size: 14.5, weight: .medium, design: .rounded))
             .foregroundColor(StorybookTheme.softCocoa)
             .multilineTextAlignment(align == .leading ? .leading : .center)
             .lineSpacing(4)
 
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
+                Button {
+                    store.route = .doorsMap
+                    KidsHaptics.shared.pop()
+                    MarimbaSoundEngine.shared.playPickupSparkle()
+                } label: {
+                    HStack(spacing: 7) {
+                        Text("🚪")
+                        Text(store.t("100 Rooms Mode", "百门闯关 (100关)"))
+                    }
+                    .padding(.horizontal, 4)
+                }
+                .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.sunnyOrange, fg: .white))
+
                 Button {
                     store.route = .map
                     KidsHaptics.shared.pop()
                     MarimbaSoundEngine.shared.playPickupSparkle()
                 } label: {
-                    HStack(spacing: 8) {
-                        Text("🗺️")
-                        Text(store.t("All 9 Rooms", "选择 9 间房间"))
+                    HStack(spacing: 7) {
+                        Text("🏡")
+                        Text(store.t("9 Story Rooms", "9 间实景探索"))
                     }
-                    .padding(.horizontal, 6)
+                    .padding(.horizontal, 4)
                 }
                 .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.leafGreen, fg: .white))
-
-                Button {
-                    store.enterRoom(.treehouse)
-                } label: {
-                    Text(store.t("Play Room 1!", "开始第 1 关！"))
-                }
-                .buttonStyle(KidsBouncyButtonStyle(bg: StorybookTheme.honeyGold, fg: StorybookTheme.cocoaInk))
             }
             .padding(.top, 6)
         }
@@ -194,7 +200,7 @@ struct KidsMapView: View {
                         Spacer()
 
                         VStack(spacing: 2) {
-                            Text(store.t("SUNNYROOM DETECTIVE MAP · 9 ROOMS", "阳光真实房间地图 · 共 9 关"))
+                            Text(store.t("STORY MODE · 9 REAL-WORLD ROOMS", "深度实景模式 · 共 9 间四面墙房间"))
                                 .font(.system(size: 11, weight: .heavy, design: .rounded))
                                 .foregroundColor(StorybookTheme.sunnyOrange)
                             Text(store.t("Pick Any Real Room to Explore!", "任选一间真实房间开始探险吧！"))
@@ -203,6 +209,18 @@ struct KidsMapView: View {
                         }
 
                         Spacer()
+
+                        Button {
+                            store.route = .doorsMap
+                            KidsHaptics.shared.pop()
+                        } label: {
+                            Text("🚪 " + store.t("100 Rooms", "百门模式"))
+                                .font(.system(size: 13.5, weight: .heavy, design: .rounded))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 13)
+                                .padding(.vertical, 8)
+                                .background(Capsule().fill(StorybookTheme.sunnyOrange))
+                        }
 
                         Button {
                             store.toggleLang()

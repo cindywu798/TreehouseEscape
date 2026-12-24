@@ -1,8 +1,14 @@
-# SunnyRoom Escape (`TreehouseEscape`) — 9 Real-World Kids Escape Rooms (Ages 6–12)
+# SunnyRoom Escape (`TreehouseEscape`) — 9 Story Rooms + 100 Rooms Rush Mode (Ages 6–12)
 
-A warm, Pixar-style 3D realistic indoor escape room puzzle adventure crafted for **elementary school kids on iPad Landscape** (plus iPad Portrait & iPhone). Features **9 real-world rooms (36 sunlit 3D walls)** with furniture click hotspots, **zero-scroll** puzzle modals with inline Quick-Equip Backpack & Combine, **Pip the Plush Squirrel**'s 3-step progressive hints, Apple Pencil / finger Crayon Doodle Pad, procedural marimba/xylophone audio, and instant English (`EN` default) / Simplified Chinese (`中文`) switching.
+A warm, Pixar-style 3D realistic indoor escape room puzzle adventure crafted for **elementary school kids on iPad Landscape** (plus iPad Portrait & iPhone). Features **two full game modes** (**42 sunlit 3D scene backdrops**), **zero-scroll** puzzle modals with inline Quick-Equip Pocket/Backpack & Combine, **Pip the Plush Squirrel**'s 3-step progressive hints, Apple Pencil / finger Crayon Doodle Pad, procedural marimba/xylophone audio, and instant English (`EN` default) / Simplified Chinese (`中文`) switching.
 
-## 9 Real-World Educational Rooms (36 Sunlit Walls)
+## Mode 1 · 🚪 100 Rooms Rush Mode (100 Sequential Single-Screen Escape Doors)
+Classic *"100 Rooms / 越狱100个房间"* gameplay across **10 themed chapters × 10 rooms = 100 unique doors** using **15 door-facing Pixar-3D room backdrops** (the 9 story room fronts + 6 dedicated 100-Doors venues: Attic Star Observatory, Toy Maker Workshop, Aquarium Hall, Express Train Cabin, Ice Cream Parlor, and Clocktower Castle Boss Vault):
+- Every room follows the crisp single-screen point-and-click loop: **Hidden Tool Pickup → Secret Clue Spot → Zero-Scroll Lockbox Mechanism → Room Key → Locked Exit Door → instant `Next Room (Room N+1) →`**.
+- **10 Rotating Puzzle Mechanics**: 3/4-Digit Math Dials, Crystal Color Sequences, 4-Switch Circuit Breakers, Exact Target Sums (`g`/`mL`/`¢`/`L`), Musical Chime Melodies, Symbol Tumbler Wheels, Directional Arrow Paths, 10 Kids Science/Logic Categories (3-of-5), Mirror Symmetry Tiles, and **Milestone Boss Vaults every 10th room (10, 20, …, 100)** with 4-digit Carved Boss Chests + Two-Half Golden Boss Key crafting!
+- Includes persistent progress, 1–3 star ratings, and a 1-tap **`🔓 All 100 Open` / `🔒 Sequential`** toggle.
+
+## Mode 2 · 🏡 9 Story Rooms (36 Sunlit 4-Wall Exploration Scenes)
 1. **Room 1 — My Sunny Bedroom**: Birdhouse Counting (`3-5-2`), Color-Mixing Poster (`Orange · Green · Purple`), Oak Bookshelf Patterns (`🔺`, `🍎`, `8`), Toy Magnet under bed, Rainbow Night-Light, and Brass Bedroom Key assembly.
 2. **Room 2 — The Sunny Classroom**: Green Chalkboard Addition (`7-8-9`), Music Corner Rainbow Xylophone, Science Safety Gloves & Warm Cabinet, 11 mL Graduated Beaker Station (`4+7` or `2+4+5`), and Golden Hall Pass assembly.
 3. **Room 3 — Family Kitchen & Living Room**: Flour Cutting Board & Pastry Brush (`3-5-4`), Living Room 3D Planet Plaque (`Mercury → Earth → Mars → Saturn`), 4×4 Play Rug Red RC Toy Car Coding, and Backyard Patio Key assembly.

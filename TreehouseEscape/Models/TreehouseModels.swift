@@ -685,4 +685,6 @@ enum KidsRoute: Equatable {
     case title
     case map
     case playing(KidsRoomID)
+    case doorsMap
+    case doorsPlaying(Int)
 }

@@ -254,6 +254,49 @@
     width: 50px; height: 50px; border-radius: 9px;
     border: 1.5px solid rgba(61,158,242,.45); display: flex; align-items: center; justify-content: center; font-size: 25px;
   }
+
+  /* 100 Rooms Rush Mode */
+  .doors-map-screen { flex: 1; display: flex; flex-direction: column; padding: 14px 22px; overflow-y: auto; background: var(--cream); gap: 11px; }
+  .doors-ch-bar { display: flex; align-items: center; gap: 10px; max-width: 1120px; width: 100%; margin: 0 auto; }
+  .doors-ch-tabs { display: flex; gap: 7px; overflow-x: auto; flex: 1; padding: 2px 0; }
+  .doors-ch-tab {
+    flex-shrink: 0; padding: 6px 11px; border-radius: 12px; background: #fff; color: var(--cocoa);
+    border: 2px solid rgba(194,138,82,.45); display: flex; flex-direction: column; align-items: center; line-height: 1.2;
+  }
+  .doors-ch-tab.sel { color: #fff; }
+  .doors-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
+    max-width: 1120px; width: 100%; margin: 0 auto; padding-bottom: 12px;
+  }
+  @media (max-width: 900px) { .doors-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .doors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .doors-card {
+    background: #fff; border-radius: 16px; padding: 9px; border: 2px solid rgba(194,138,82,.35);
+    box-shadow: 0 6px 14px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 6px; text-align: left;
+    transition: transform .12s;
+  }
+  .doors-card:hover { transform: translateY(-2px); }
+  .doors-card.locked { opacity: .62; }
+  .doors-card.cleared { border-color: var(--leaf); border-width: 2.5px; }
+  .doors-thumb-wrap { position: relative; border-radius: 11px; overflow: hidden; }
+  .doors-thumb { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+  .doors-pocket-bar {
+    display: flex; align-items: center; gap: 10px; padding: 8px 14px; margin: 0 12px 10px;
+    background: #fff; border: 2px solid rgba(250,184,56,.7); border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.06); z-index: 10; min-height: 50px;
+  }
+  .doors-clue-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 11px;
+    background: rgba(250,184,56,.28); border: 1.8px solid var(--honey);
+    font-size: 12px; font-weight: 900; color: var(--cocoa); white-space: nowrap; max-width: 300px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .doors-pocket-strip { display: flex; align-items: center; gap: 7px; overflow-x: auto; flex: 1; }
+  .doors-pocket-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 11px;
+    background: var(--cream); border: 1.5px solid rgba(194,138,82,.45);
+    font-size: 12px; font-weight: 800; color: var(--cocoa); white-space: nowrap;
+  }
+  .doors-pocket-chip.sel { background: rgba(250,184,56,.45); border: 2.5px solid var(--orange); }
 </style>
 </head>
 <body>
@@ -761,8 +804,8 @@
 
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (state.modal || state.showStickers || state.showHint) {
-        state.modal = null; state.showStickers = false; state.showHint = false; sfx.pop(); render();
+      if (state.modal || state.showStickers || state.showHint || doorsState.modal) {
+        state.modal = null; state.showStickers = false; state.showHint = false; doorsState.modal = null; sfx.pop(); render();
       }
       return;
     }
@@ -1630,38 +1673,799 @@
     </div>`;
   }
 
+  // === 100 ROOMS RUSH MODE (10 CHAPTERS x 10 ROOMS = 100 SEQUENTIAL SINGLE-SCREEN ESCAPE DOORS) ===
+  const DOORS_CHAPTERS = [
+    ['Ch. 1 · Sunny Home & Attic', '第 1 章 · 阳光家园与阁楼'],
+    ['Ch. 2 · School & Library Wing', '第 2 章 · 校园与图书走廊'],
+    ['Ch. 3 · Bakery & Ice Cream Row', '第 3 章 · 面包店与冰淇淋屋'],
+    ['Ch. 4 · Toy Maker\'s Workshop', '第 4 章 · 木工玩具工坊'],
+    ['Ch. 5 · Ocean Aquarium Hall', '第 5 章 · 海底珊瑚水族馆'],
+    ['Ch. 6 · Scenic Express Train', '第 6 章 · 复古观光特快列车'],
+    ['Ch. 7 · Greenhouse & Pet Plaza', '第 7 章 · 阳光温室与萌宠街'],
+    ['Ch. 8 · Science Discovery Lab', '第 8 章 · 儿童科学探索馆'],
+    ['Ch. 9 · Art & Toy Gallery', '第 9 章 · 艺术画廊与玩具厅'],
+    ['Ch. 10 · Clocktower Castle Finale', '第 10 章 · 钟楼城堡终极百门']
+  ];
+  const DOORS_ACCENTS = ['#2ea86f','#8f5ce0','#e65a8c','#e57038','#1fa389','#4c7cf3','#35a854','#3b6ee8','#f08c00','#d99b00'];
+  const DOORS_TEMPLATES = {
+    bed_w1: { img:'scenes/bed_w1.jpg', roomType:['Sunny Bedroom','阳光卧室'], clueLbl:['Window Frame','窗台线索'], safeLbl:['Desk Safe','床头密码盒'], doorLbl:['Bedroom Door','卧室出口门'], tool:[42,68], clue:[24.5,44,24,48], safe:[50,77,20,22], door:[78.5,51,21,66] },
+    cls_w1: { img:'scenes/cls_w1.jpg', roomType:['Sunny Classroom','阳光教室'], clueLbl:['Green Chalkboard','绿黑板线索'], safeLbl:['Supply Lockbox','课桌机关盒'], doorLbl:['Hallway Door','教室出口门'], tool:[56,72], clue:[35,38,42,42], safe:[34,78,24,22], door:[78,50,22,72] },
+    hom_w1: { img:'scenes/hom_w1.jpg', roomType:['Family Living Room','温馨客厅'], clueLbl:['Wall Poster','墙面海报'], safeLbl:['Cabinet Lock','边柜密码锁'], doorLbl:['Patio Door','花园出口门'], tool:[52,78], clue:[31.5,38,28,32], safe:[33,75,26,24], door:[73.5,51,22,68] },
+    lib_w1: { img:'scenes/lib_w1.jpg', roomType:['Neighborhood Library','社区图书馆'], clueLbl:['Story Wall Clocks','墙面挂钟'], safeLbl:['Bench Lockbox','书凳密码箱'], doorLbl:['Oak Exit Door','橡木出口门'], tool:[16,78], clue:[33.5,33,36,22], safe:[35,70,30,26], door:[69,50,25,78] },
+    grn_w1: { img:'scenes/grn_w1.jpg', roomType:['Glass Greenhouse','阳光温室'], clueLbl:['Windowsill Pots','窗台花盆'], safeLbl:['Seed Lockbox','窗下种子盒'], doorLbl:['Glass Door','温室推拉门'], tool:[49,76], clue:[28.5,52,34,34], safe:[28,82,26,20], door:[74.5,49,32,76] },
+    art_w1: { img:'scenes/art_w1.jpg', roomType:['Art & Music Studio','艺术画室'], clueLbl:['Framed Canvases','墙面几何画'], safeLbl:['Easel Supply Box','画架密码箱'], doorLbl:['Balcony Door','画室阳台门'], tool:[88,66], clue:[32,37,38,30], safe:[15,70,22,28], door:[67,49,22,72] },
+    bak_w1: { img:'scenes/bak_w1.jpg', roomType:['Corner Bakery','街角面包店'], clueLbl:['Pastry Case','甜品橱窗'], safeLbl:['Counter Safe','吧台密码盒'], doorLbl:['Bakery Door','薄荷绿店门'], tool:[90,78], clue:[25.5,54,36,50], safe:[46,83,22,18], door:[75,50,23,76] },
+    mus_w1: { img:'scenes/mus_w1.jpg', roomType:['Science Museum','科学博物馆'], clueLbl:['Fossil Display','化石展柜'], safeLbl:['Stone Pedestal','石雕暗格'], doorLbl:['Museum Exit','展厅出口门'], tool:[51,56], clue:[26.5,54,30,62], safe:[51,75,18,26], door:[75.5,56,22,64] },
+    pet_w1: { img:'scenes/pet_w1.jpg', roomType:['Cozy Pet Shop','萌宠小店'], clueLbl:['Pet Toy Shelf','玩具陈列架'], safeLbl:['Treat Lockbox','地板零食盒'], doorLbl:['Yellow Park Door','黄色花园门'], tool:[10,78], clue:[32,60,34,50], safe:[55,82,18,18], door:[74,52,22,74] },
+    door_attic: { img:'scenes/door_attic.jpg', roomType:['Attic Observatory','阁楼观星室'], clueLbl:['Telescope & Star Map','望远镜与星图'], safeLbl:['Padlock Trunk','木质密码宝箱'], doorLbl:['Arched Oak Door','拱形橡木门'], tool:[42,61], clue:[17,45,24,50], safe:[40,84,18,22], door:[66.5,53,18,52] },
+    door_toy: { img:'scenes/door_toy.jpg', roomType:['Toy Maker Workshop','木工玩具坊'], clueLbl:['Tool Pegboard','挂墙工具板'], safeLbl:['Iron Lockbox','桌面金属箱'], doorLbl:['Red Workshop Door','红色工坊门'], tool:[14,68], clue:[17,39,22,36], safe:[38,63,14,16], door:[84,51,18,66] },
+    door_aqua: { img:'scenes/door_aqua.jpg', roomType:['Aquarium Hall','海底水族馆'], clueLbl:['Coral Reef Tank','珊瑚礁水族箱'], safeLbl:['Dive Chest','潜水宝藏箱'], doorLbl:['Submarine Door','潜艇舱门'], tool:[36,74], clue:[26,48,42,44], safe:[49,67,14,18], door:[81,56,20,56] },
+    door_train: { img:'scenes/door_train.jpg', roomType:['Express Train Cabin','观光列车车厢'], clueLbl:['Train Clock & Window','车窗与挂钟'], safeLbl:['Leather Suitcase','复古密码皮箱'], doorLbl:['Cabin Sliding Door','车厢移门'], tool:[63,75], clue:[28,40,22,30], safe:[27,70,16,22], door:[50,51,20,62] },
+    door_icecream: { img:'scenes/door_icecream.jpg', roomType:['Ice Cream Parlor','冰淇淋甜品屋'], clueLbl:['Menu & Jukebox','点歌机与菜单'], safeLbl:['Counter Mini Safe','吧台保险箱'], doorLbl:['Pink Exit Door','粉色出口门'], tool:[8,66], clue:[43,43,28,32], safe:[17.5,65,12,18], door:[89,51,16,76] },
+    door_castle: { img:'scenes/door_castle.jpg', roomType:['Clocktower Castle Vault','钟楼城堡密室'], clueLbl:['Rose Window & Gears','玫瑰彩窗与齿轮'], safeLbl:['Carved Boss Chest','雕花巨型宝箱'], doorLbl:['Grand Boss Door','黄金主出口大门'], tool:[32,66], clue:[22,40,28,48], safe:[39,81,20,26], door:[70,51,20,54] }
+  };
+  const DOORS_CH_SCENES = [
+    ['bed_w1','hom_w1','door_attic'], ['cls_w1','lib_w1','art_w1'], ['bak_w1','door_icecream','hom_w1'],
+    ['door_toy','bed_w1','art_w1'], ['door_aqua','grn_w1','mus_w1'], ['door_train','door_attic','lib_w1'],
+    ['grn_w1','pet_w1','bak_w1'], ['mus_w1','cls_w1','door_aqua'], ['art_w1','door_toy','door_icecream'],
+    ['door_castle','door_attic','door_train']
+  ];
+  const DOORS_TOOLS = [
+    ['🔍',['Brass Magnifier','黄铜放大镜']], ['🔦',['UV Flashlight','紫外线手电']], ['🖌️',['Soft Duster Brush','除尘小毛刷']],
+    ['🔧',['Mini Wrench','迷你小扳手']], ['🧲',['Pocket Magnet','口袋小磁铁']], ['✂️',['Craft Scissors','手工小剪刀']],
+    ['🪛',['Star Screwdriver','星形螺丝刀']], ['🧽',['Clean Sponge','清洁小海绵']], ['🔨',['Toy Mallet','木头小锤子']],
+    ['🧭',['Golden Compass','金色指南针']]
+  ];
+  const DOORS_LOGIC = [
+    [['Tap ONLY the 3 EVEN numbers!','只点击 3 个偶数！'], [['2️⃣',['Two (2)','数字 2'],true],['3️⃣',['Three (3)','数字 3'],false],['6️⃣',['Six (6)','数字 6'],true],['7️⃣',['Seven (7)','数字 7'],false],['8️⃣',['Eight (8)','数字 8'],true]]],
+    [['Tap ONLY the 3 VOWEL letters (A E I O U)!','只点击 3 个元音字母（A E I O U）！'], [['🅰️',['Letter A','字母 A'],true],['🅱️',['Letter B','字母 B'],false],['📧',['Letter E','字母 E'],true],['🅾️',['Letter O','字母 O'],true],['🇹',['Letter T','字母 T'],false]]],
+    [['Tap ONLY the 3 sweet FRUITS!','只点击 3 种水果！'], [['🍎',['Apple','苹果'],true],['🥕',['Carrot','胡萝卜'],false],['🍌',['Banana','香蕉'],true],['🥦',['Broccoli','西兰花'],false],['🍇',['Grapes','葡萄'],true]]],
+    [['Tap ONLY the 3 vehicles with WHEELS!','只点击 3 种带轮子的交通工具！'], [['🚲',['Bicycle','自行车'],true],['⛵',['Sailboat','帆船'],false],['🚂',['Train','小火车'],true],['🎈',['Balloon','热气球'],false],['🚗',['Car','小汽车'],true]]],
+    [['Tap ONLY the 3 OCEAN animals!','只点击 3 种海洋动物！'], [['🐳',['Whale','鲸鱼'],true],['🦁',['Lion','狮子'],false],['🐙',['Octopus','章鱼'],true],['🦒',['Giraffe','长颈鹿'],false],['🦀',['Crab','螃蟹'],true]]],
+    [['Tap ONLY the 3 multiples of 5!','只点击 3 个 5 的倍数！'], [['🔟',['10','10'],true],['🔢',['12','12'],false],['⭐',['15','15'],true],['🎲',['18','18'],false],['🏅',['25','25'],true]]],
+    [['Tap ONLY the 3 LIVING PLANTS!','只点击 3 种活植物！'], [['🌻',['Sunflower','向日葵'],true],['🪨',['Rock','石头'],false],['🌵',['Cactus','仙人掌'],true],['🧱',['Brick','红砖'],false],['🌲',['Pine Tree','松树'],true]]],
+    [['Tap ONLY the 3 MAGNETIC iron/steel items!','只点击 3 件能被磁铁吸住的铁钢物品！'], [['📎',['Paperclip','回形针'],true],['🟨',['Wood Block','木方块'],false],['🔩',['Steel Bolt','钢螺栓'],true],['🧽',['Eraser','橡皮擦'],false],['🗝️',['Iron Key','铁钥匙'],true]]],
+    [['Tap ONLY the 3 MUSICAL instruments!','只点击 3 件乐器！'], [['🎹',['Piano','钢琴'],true],['🎨',['Palette','调色盘'],false],['🎸',['Guitar','吉他'],true],['✂️',['Scissors','剪刀'],false],['🥁',['Drum','小鼓'],true]]],
+    [['Tap ONLY the 3 Solar System PLANETS!','只点击 3 颗太阳系行星！'], [['🌍',['Earth','地球'],true],['🌙',['Moon','月球'],false],['🔴',['Mars','火星'],true],['☄️',['Comet','彗星'],false],['🪐',['Saturn','土星'],true]]]
+  ];
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function buildDoorsLevel(id) {
+    const ch = Math.floor((id - 1) / 10);
+    const slot = (id - 1) % 10;
+    const isBoss = slot === 9;
+    const sceneKey = isBoss ? 'door_castle' : DOORS_CH_SCENES[ch][slot % 3];
+    const tpl = DOORS_TEMPLATES[sceneKey];
+    const tool = DOORS_TOOLS[(ch * 3 + slot) % DOORS_TOOLS.length];
+    const accent = isBoss ? '#d99b00' : DOORS_ACCENTS[ch];
+    const roomTitle = isBoss
+      ? [`Boss Door #${id} · ${tpl.roomType[0]}`, `第 ${id} 关 Boss 房 · ${tpl.roomType[1]}`]
+      : [`Room ${pad2(id)} · ${tpl.roomType[0]}`, `第 ${pad2(id)} 关 · ${tpl.roomType[1]}`];
+
+    const cEN = ['Red','Blue','Yellow','Green','Purple'], cZH = ['红','蓝','黄','绿','紫'], cDot = ['🔴','🔵','🟡','🟢','🟣'];
+    const nNames = ['Do(C)','Re(D)','Mi(E)','Sol(G)','Do↑(C5)'];
+    const aIco = ['⬆️','➡️','⬇️','⬅️'], aEN = ['Up','Right','Down','Left'], aZH = ['上','右','下','左'];
+
+    const base = { id, ch, slot, isBoss, accent, tpl, toolEmoji: tool[0], toolName: tool[1], roomTitle, chapterTitle: DOORS_CHAPTERS[ch] };
+
+    if (slot === 0) {
+      const is4 = ch >= 5;
+      const d0 = ((ch*3+2)%8)+1, d1 = ((ch*5+4)%8)+1, d2 = ((ch*7+1)%8)+1, d3 = ((ch*2+6)%8)+1;
+      const code = is4 ? [d0,d1,d2,d3] : [d0,d1,d2];
+      const a0 = Math.max(1, d0-2), b0 = d0-a0, a1 = Math.max(1, d1-3), b1 = d1-a1;
+      const expr = is4 ? `🔢 ${a0}+${b0} = ? · ${a1}+${b1} = ? · ${d2} · ${d3}` : `🔢 ${a0}+${b0} = ? · ${a1}+${b1} = ? · ${d2}`;
+      const cs = code.join(' - ');
+      return { ...base, kind:'digitLock', digitCode: code, clueSummary:[expr, expr],
+        clueDetail:[`Solve left-to-right for the ${is4?4:3}-digit lockbox code!`, `从左到右算出这 ${is4?4:3} 位密码打开密码箱！`],
+        answerCheat:[`Enter code ${cs} on the lockbox!`, `在密码箱输入 ${cs}！`] };
+    }
+    if (slot === 1) {
+      const len = ch >= 5 ? 5 : 4, seq = [];
+      for (let k=0; k<len; k++) seq.push((ch*2 + k*3 + 1) % 5);
+      const vis = seq.map(i=>cDot[i]).join(' → ');
+      return { ...base, kind:'colorSequence', colorSeq: seq, clueSummary:[vis, vis],
+        clueDetail:['Tap the glowing crystal colors in this exact order!','按这个精确顺序依次点击彩色宝石按钮！'],
+        answerCheat:[`Tap ${seq.map(i=>cEN[i]).join(' → ')}!`, `依次点击：${seq.map(i=>cZH[i]).join(' → ')}！`] };
+    }
+    if (slot === 2) {
+      const pats = [[true,false,true,false],[false,true,true,false],[true,true,false,true],[false,true,false,true],[true,false,false,true],[true,true,true,false],[false,true,true,true],[true,false,true,true],[false,false,true,true],[true,true,false,false]];
+      const pat = pats[ch % pats.length], dots = ['🔴','🟡','🔵','🟢'];
+      const sEN = pat.map((v,i)=>`${dots[i]} ${v?'ON':'OFF'}`).join(' · ');
+      const sZH = pat.map((v,i)=>`${dots[i]} ${v?'开':'关'}`).join(' · ');
+      return { ...base, kind:'switchPanel', switchTarget: pat, clueSummary:['⚡ '+sEN, '⚡ '+sZH],
+        clueDetail:['Flip the 4 breaker switches to match this circuit diagram!','对照这张电路图纸拨好 4 个彩色电源开关！'],
+        answerCheat:[`Set switches: ${sEN}`, `设置开关：${sZH}`] };
+    }
+    if (slot === 3) {
+      const pre = [[[2,4,6,9],13,'g'],[[3,5,7,10],15,'mL'],[[5,10,15,25],35,'¢'],[[2,6,8,11],17,'g'],[[3,4,9,12],16,'L'],[[5,10,20,25],45,'¢'],[[4,6,9,13],19,'g'],[[3,7,8,14],21,'mL'],[[5,15,20,25],40,'¢'],[[4,7,11,15],26,'g']];
+      const [vals, target, unit] = pre[ch % pre.length];
+      let pair = `${target}${unit}`;
+      for (let i=0;i<4;i++) for (let j=i+1;j<4;j++) if (vals[i]+vals[j]===target) pair = `${vals[i]}${unit} + ${vals[j]}${unit} = ${target}${unit}`;
+      return { ...base, kind:'targetSum', sumValues: vals, sumTarget: target, sumUnit: unit,
+        clueSummary:[`⚖️ Exact Target: ${target} ${unit}`, `⚖️ 精确目标：${target} ${unit}`],
+        clueDetail:[`Select pieces on the lockbox adding up to exactly ${target} ${unit}!`, `点选机关里相加正好等于 ${target} ${unit} 的组合！`],
+        answerCheat:[`Pick ${pair}!`, `点选 ${pair}！`] };
+    }
+    if (slot === 4) {
+      const len = ch >= 5 ? 5 : 4, seq = [];
+      for (let k=0; k<len; k++) seq.push((ch + k*2 + (k%2)) % 5);
+      const score = seq.map(i=>nNames[i]).join(' → ');
+      return { ...base, kind:'musicNotes', noteSeq: seq, clueSummary:['🎵 '+score, '🎵 '+score],
+        clueDetail:['Play these exact chime keys on the Music Lockbox!','在音乐机关盒上按顺序敲响这段旋律！'],
+        answerCheat:[`Play ${score}!`, `依次弹奏：${score}！`] };
+    }
+    if (slot === 5) {
+      const pools = [['☀️','🌙','⭐','🌈'],['🦊','🐢','🦉','🐳'],['🔺','🟦','🟡','💎'],['🌸','🍀','🍄','🌻'],['🚀','🪐','🛸','☄️']];
+      const pool = pools[ch % pools.length], len = ch >= 5 ? 4 : 3, target = [];
+      for (let k=0; k<len; k++) target.push(((ch + k + 1) % 3) + 1);
+      const vis = target.map(i=>pool[i]).join(' · ');
+      return { ...base, kind:'symbolWheel', symbolPool: pool, symbolTarget: target, clueSummary:[vis, vis],
+        clueDetail:[`Spin the ${len} symbol wheels on the lockbox to match this crest!`, `转动密码盒上的 ${len} 个图案转盘拼出这个纹章！`],
+        answerCheat:[`Set wheels to ${vis}!`, `把转盘调成 ${vis}！`] };
+    }
+    if (slot === 6) {
+      const len = ch >= 5 ? 5 : 4, seq = [];
+      for (let k=0; k<len; k++) seq.push((ch*3 + k*5 + 1) % 4);
+      const vis = seq.map(i=>aIco[i]).join(' ');
+      return { ...base, kind:'arrowCode', arrowSeq: seq, clueSummary:['🗺️ '+vis, '🗺️ '+vis],
+        clueDetail:['Enter this secret arrow path on the Directional Keypad!','在方向密码锁上按顺序按下这条箭头路线！'],
+        answerCheat:[`Tap ${seq.map(i=>aEN[i]).join(' → ')} (${vis})!`, `依次按：${seq.map(i=>aZH[i]).join(' → ')}（${vis}）！`] };
+    }
+    if (slot === 7) {
+      const [prompt, opts] = DOORS_LOGIC[ch % DOORS_LOGIC.length];
+      const rEN = opts.filter(o=>o[2]).map(o=>o[1][0]).join(', ');
+      const rZH = opts.filter(o=>o[2]).map(o=>o[1][1]).join('、');
+      return { ...base, kind:'logicPick', logicPrompt: prompt, logicOptions: opts, clueSummary: prompt,
+        clueDetail:['Open the lockbox and tap ONLY the 3 items matching this rule!','打开机关盒，只点击符合这条规律的 3 样物品！'],
+        answerCheat:[`Select: ${rEN}!`, `只选择：${rZH}！`] };
+    }
+    if (slot === 8) {
+      const pools = [['☀️','⭐','💎','🌈'],['🌸','🦋','🍀','🐝'],['🎈','🎁','🎂','🎀'],['⚓','🐚','⭐','🐠'],['🎵','🎹','🔔','🎺']];
+      const pool = pools[ch % pools.length];
+      const target = [((ch+0)%3)+1, ((ch+1)%3)+1, ((ch+2)%3)+1];
+      const vis = target.map(i=>pool[i]).join(' / ');
+      return { ...base, kind:'mirrorGrid', mirrorPool: pool, mirrorTarget: target,
+        clueSummary:[`🪞 Mirror Right = Left (${vis})`, `🪞 左右镜面对称（${vis}）`],
+        clueDetail:['Tap the 3 Right tiles on the mosaic lock to mirror the Left icons!','点击右侧 3 格彩绘砖，使其与左侧完全镜面对称！'],
+        answerCheat:[`Set Right side top-to-bottom to ${vis}!`, `右侧从上到下调为 ${vis}！`] };
+    }
+    // Slot 9: Milestone Boss Room (10, 20, ..., 100)
+    const c0 = ((ch*3+1)%8)+1, c1 = ((ch*5+3)%8)+1, c2 = ((ch*2+7)%8)+1, c3 = ((ch*7+2)%8)+1;
+    const code = [c0,c1,c2,c3], cs = code.join(' - ');
+    return { ...base, kind:'bossDualLock', digitCode: code,
+      clueSummary:[`👑 Boss Vault Code: ${cs}`, `👑 Boss 宝箱密码：${cs}`],
+      clueDetail:['You also uncovered Boss Key Half A! Unlock the Carved Chest for Half B, then Combine both halves!','同时获得了「Boss 钥匙（上半）」！用这 4 位密码打开雕花宝箱拿「下半」，再拼合出黄金主钥匙！'],
+      answerCheat:[`Dial ${cs} on Carved Chest → Take Half B → Combine Half A + Half B → Open Boss Door!`, `宝箱输入 ${cs} → 拿取下半 → 拼合两半钥匙 → 打开黄金 Boss 大门！`] };
+  }
+
+  const DOORS_LEVELS = Array.from({length: 100}, (_, i) => buildDoorsLevel(i + 1));
+
+  function loadDoorsSave() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('sunnyroom.doors100.v1') || '{}');
+      return {
+        cleared: new Set(Array.isArray(raw.cleared) ? raw.cleared : []),
+        stars: raw.stars && typeof raw.stars === 'object' ? raw.stars : {},
+        highest: Math.max(1, Math.min(100, Number(raw.highest) || 1)),
+        freePlay: Boolean(raw.freePlay)
+      };
+    } catch { return { cleared: new Set(), stars: {}, highest: 1, freePlay: false }; }
+  }
+  const dsSaved = loadDoorsSave();
+  const doorsState = {
+    cleared: dsSaved.cleared, stars: dsSaved.stars, highest: dsSaved.highest, freePlay: dsSaved.freePlay,
+    chapter: Math.floor((dsSaved.highest - 1) / 10),
+    roomID: 1, toolTaken: false, clueRevealed: false, puzzleSolved: false,
+    keyCollected: false, keyHalfATaken: false, keyHalfBTaken: false, bossKeyCrafted: false,
+    doorCleared: false, hintsUsed: 0, hintStep: 1, modal: null, selPocket: null, combineMode: false,
+    dialDigits: [0,0,0], colorProgress: [], switchValues: [false,false,false,false],
+    sumSelected: [false,false,false,false], noteProgress: [], symbolValues: [0,0,0],
+    arrowProgress: [], logicPicked: [false,false,false,false,false], mirrorValues: [0,0,0]
+  };
+  function saveDoorsProgress() {
+    try {
+      localStorage.setItem('sunnyroom.doors100.v1', JSON.stringify({
+        cleared: Array.from(doorsState.cleared).sort((a,b)=>a-b),
+        stars: doorsState.stars, highest: doorsState.highest, freePlay: doorsState.freePlay
+      }));
+    } catch {}
+  }
+  const dLevel = () => DOORS_LEVELS[doorsState.roomID - 1];
+  const dUnlocked = (id) => doorsState.freePlay || id <= doorsState.highest || doorsState.cleared.has(id);
+  const dHasReadyKey = () => dLevel().isBoss ? doorsState.bossKeyCrafted : doorsState.keyCollected;
+  function dPocketItems() {
+    const arr = [], lvl = dLevel();
+    if (doorsState.toolTaken && !doorsState.clueRevealed) arr.push('tool');
+    if (lvl.isBoss) {
+      if (doorsState.keyHalfATaken && !doorsState.bossKeyCrafted) arr.push('keyHalfA');
+      if (doorsState.keyHalfBTaken && !doorsState.bossKeyCrafted) arr.push('keyHalfB');
+      if (doorsState.bossKeyCrafted && !doorsState.doorCleared) arr.push('doorKey');
+    } else if (doorsState.keyCollected && !doorsState.doorCleared) arr.push('doorKey');
+    return arr;
+  }
+  function dPocketLabel(item) {
+    const lvl = dLevel();
+    if (item === 'tool') return [lvl.toolEmoji, lvl.toolName];
+    if (item === 'keyHalfA') return ['👑', ['Boss Key Half A','Boss 钥匙（上半）']];
+    if (item === 'keyHalfB') return ['🗝️', ['Boss Key Half B','Boss 钥匙（下半）']];
+    return ['🔑', lvl.isBoss ? ['Golden Boss Key','黄金 Boss 主钥匙'] : [`Room ${lvl.id} Key`, `第 ${lvl.id} 关钥匙`]];
+  }
+  function doorsStartRoom(id) {
+    const clamped = Math.max(1, Math.min(100, id));
+    const lvl = DOORS_LEVELS[clamped - 1];
+    doorsState.roomID = clamped;
+    doorsState.chapter = Math.floor((clamped - 1) / 10);
+    doorsState.toolTaken = false; doorsState.clueRevealed = false; doorsState.puzzleSolved = false;
+    doorsState.keyCollected = false; doorsState.keyHalfATaken = false; doorsState.keyHalfBTaken = false;
+    doorsState.bossKeyCrafted = false; doorsState.doorCleared = false;
+    doorsState.hintsUsed = 0; doorsState.hintStep = 1; doorsState.modal = null;
+    doorsState.selPocket = null; doorsState.combineMode = false;
+    doorsState.dialDigits = Array((lvl.digitCode && lvl.digitCode.length) || 3).fill(0);
+    doorsState.colorProgress = []; doorsState.switchValues = [false,false,false,false];
+    doorsState.sumSelected = [false,false,false,false]; doorsState.noteProgress = [];
+    doorsState.symbolValues = Array((lvl.symbolTarget && lvl.symbolTarget.length) || 3).fill(0);
+    doorsState.arrowProgress = []; doorsState.logicPicked = [false,false,false,false,false];
+    doorsState.mirrorValues = [0,0,0];
+    state.route = 'doorsPlaying';
+    sfx.sparkle();
+  }
+  function doorsMarkSolved() {
+    doorsState.puzzleSolved = true;
+    sfx.craft();
+    cheer(L('🎉 Lockbox clicked open! Collect your Key!', '🎉 机关弹开啦！快收下钥匙开门！'), true);
+  }
+  function doorsSumTotal() {
+    const vals = dLevel().sumValues || [];
+    return doorsState.sumSelected.reduce((acc, on, i) => acc + (on && vals[i] ? vals[i] : 0), 0);
+  }
+  function doorsCurrentHint() {
+    const lvl = dLevel();
+    if (!doorsState.toolTaken) return [
+      L('Look around the room for a glowing tool!','先在房间里找找闪闪发光的小工具！'),
+      L(`Tap ${lvl.toolEmoji} ${lvl.toolName[0]} to put it in your Pocket.`, `点击「${lvl.toolEmoji} ${lvl.toolName[1]}」收进口袋里！`),
+      L(`Tap the glowing ${lvl.toolName[0]} pin right on the room scene.`, `直接点击画面里发光的「${lvl.toolName[1]}」圆标即可拾取。`)
+    ];
+    if (!doorsState.clueRevealed) return [
+      L(`Use your ${lvl.toolName[0]} on ${lvl.tpl.clueLbl[0]}!`, `用「${lvl.toolName[1]}」去查看「${lvl.tpl.clueLbl[1]}」吧！`),
+      L(`Open ${lvl.tpl.clueLbl[0]} and tap Use ${lvl.toolName[0]} to reveal the hidden clue.`, `点开「${lvl.tpl.clueLbl[1]}」，点击使用「${lvl.toolName[1]}」就能发现秘密线索！`),
+      L(`Tap ${lvl.tpl.clueLbl[0]} → tap Use ${lvl.toolName[0]}!`, `点击「${lvl.tpl.clueLbl[1]}」→ 点击使用「${lvl.toolName[1]}」！`)
+    ];
+    if (!doorsState.puzzleSolved) return [
+      L(`Take your clue to ${lvl.tpl.safeLbl[0]}!`, `带着线索去解开「${lvl.tpl.safeLbl[1]}」吧！`),
+      t(lvl.clueSummary),
+      t(lvl.answerCheat)
+    ];
+    if (!dHasReadyKey()) {
+      if (lvl.isBoss) return [
+        L('Collect Boss Key Half B and snap both halves together!','收下 Boss 钥匙下半并拼合成完整主钥匙！'),
+        L('Tap ✨ Combine in your Pocket, then tap Half A + Half B.','点击口袋里的「✨ 拼合」，再依次点上半和下半！'),
+        L('Collect Half B → ✨ Combine → Half A + Half B → Golden Master Boss Key!','收下下半 → 点✨拼合 → 上半+下半 → 得到黄金主钥匙！')
+      ];
+      return [
+        L('Don\'t forget to grab the key from the open lockbox!','别忘了从打开的密码盒里拿走钥匙哦！'),
+        L(`Open ${lvl.tpl.safeLbl[0]} and tap Collect Key.`, `打开「${lvl.tpl.safeLbl[1]}」点击拿取钥匙！`),
+        L(`Tap ${lvl.tpl.safeLbl[0]} → Collect Room Key!`, `点开「${lvl.tpl.safeLbl[1]}」→ 拿取房间钥匙！`)
+      ];
+    }
+    return [
+      L(`You have the key — time to unlock ${lvl.tpl.doorLbl[0]}!`, `钥匙到手啦，快去打开「${lvl.tpl.doorLbl[1]}」逃出这一关！`),
+      L(`Tap ${lvl.tpl.doorLbl[0]} and press Unlock Door!`, `点击房间里的「${lvl.tpl.doorLbl[1]}」，再点开门！`),
+      L(`Tap ${lvl.tpl.doorLbl[0]} → Unlock Door & Advance to Room ${Math.min(100, lvl.id+1)}!`, `点击「${lvl.tpl.doorLbl[1]}」→ 开门进入下一关！`)
+    ];
+  }
+
+  function renderDoorsMap(app) {
+    const ch = doorsState.chapter, accent = DOORS_ACCENTS[ch];
+    const start = ch * 10 + 1, nextRoom = Math.min(100, doorsState.highest);
+    app.innerHTML = `<div class="doors-map-screen">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1120px;width:100%;margin:0 auto;flex-wrap:wrap;">
+        <button class="btn-white" data-act="goTitle">← ${L('Home','首页')}</button>
+        <div style="text-align:center;">
+          <div style="font-size:11px;font-weight:900;color:var(--orange);">🚪 ${L(`100 ROOMS ESCAPE · ${doorsState.cleared.size}/100 CLEARED`, `百门密室大闯关 · 已通关 ${doorsState.cleared.size}/100 关`)}</div>
+          <strong style="font-size:20px;">${t(DOORS_CHAPTERS[ch])}</strong>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-white" data-act="goMap">🏡 ${L('9 Story Rooms','9 间实景')}</button>
+          <button class="${doorsState.freePlay?'btn-pop':'btn-white'}" style="padding:7px 12px;font-size:12.5px;" data-act="d:toggleFree">${doorsState.freePlay ? L('🔓 All 100 Open','🔓 100关全开') : L('🔒 Sequential','🔒 逐关解锁')}</button>
+          <button class="btn-white" data-act="lang">${state.lang==='en'?'EN':'中文'}</button>
+        </div>
+      </div>
+
+      <div class="doors-ch-bar">
+        <button class="btn-pop" style="white-space:nowrap;" data-act="d:start:${nextRoom}">🚪 ${L(`Play Room ${pad2(nextRoom)}!`, `进入第 ${pad2(nextRoom)} 关！`)}</button>
+        <div class="doors-ch-tabs">
+          ${DOORS_CHAPTERS.map((_, idx) => {
+            const lo = idx*10+1, hi = lo+9, col = DOORS_ACCENTS[idx], isSel = idx === ch;
+            let cnt = 0; for (let r=lo; r<=hi; r++) if (doorsState.cleared.has(r)) cnt++;
+            return `<button class="doors-ch-tab ${isSel?'sel':''}" style="border-color:${col};${isSel?`background:${col};`:''}" data-act="d:ch:${idx}">
+              <strong style="font-size:13px;">${lo}–${hi}</strong>
+              <span style="font-size:10px;opacity:.9;">${cnt}/10</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="doors-grid">
+        ${Array.from({length: 10}, (_, offset) => {
+          const lvl = DOORS_LEVELS[start + offset - 1];
+          const unlocked = dUnlocked(lvl.id), cleared = doorsState.cleared.has(lvl.id), stars = doorsState.stars[lvl.id] || 0;
+          const badgeBg = lvl.isBoss ? '#fab838' : accent;
+          const badgeFg = lvl.isBoss ? '#3d291c' : '#fff';
+          return `<button class="doors-card ${cleared?'cleared':''} ${!unlocked?'locked':''}" style="border-color:${cleared?'var(--leaf)':badgeBg+'99'};" data-act="d:start:${lvl.id}">
+            <div class="doors-thumb-wrap">
+              <img class="doors-thumb" src="${lvl.tpl.img}" alt="${t(lvl.tpl.roomType)}" />
+              <span class="room-badge" style="top:6px;left:6px;background:${badgeBg};color:${badgeFg};font-size:10px;padding:3px 8px;">${lvl.isBoss ? `👑 BOSS ${lvl.id}` : L(`DOOR ${pad2(lvl.id)}`, `第 ${pad2(lvl.id)} 门`)}</span>
+              ${cleared ? `<span style="position:absolute;top:6px;right:6px;background:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:13px;">✅</span>`
+                : (!unlocked ? `<span style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;">🔒</span>` : '')}
+            </div>
+            <strong style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t(lvl.tpl.roomType)}</strong>
+            <div style="font-size:11.5px;font-weight:800;color:${cleared?'var(--leaf)':(unlocked?badgeBg:'var(--soft)')};">
+              ${cleared ? '⭐'.repeat(stars)+'☆'.repeat(3-stars) : `${lvl.toolEmoji} ${unlocked ? L('Tap to Escape!','点击挑战！') : L('Locked','未解锁')}`}
+            </div>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }
+
+  function renderDoorsModal() {
+    const m = doorsState.modal;
+    if (!m) return '';
+    const lvl = dLevel(), accent = lvl.accent, pocket = dPocketItems();
+    let title = '', body = '';
+
+    if (m === 'clueSpot') {
+      title = t(lvl.tpl.clueLbl);
+      if (doorsState.clueRevealed) {
+        body = `<div style="width:100%;background:var(--cream);border:2.5px solid var(--leaf);border-radius:16px;padding:15px;text-align:center;">
+          <div style="font-size:20px;font-weight:900;margin-bottom:6px;">${t(lvl.clueSummary)}</div>
+          <div style="font-size:13.5px;font-weight:800;color:${accent};">${t(lvl.clueDetail)}</div>
+        </div>
+        <strong style="color:var(--leaf);font-size:13px;text-align:center;">✅ ${L(`Clue pinned to your Pocket Bar! Go open ${lvl.tpl.safeLbl[0]}.`, `线索已固定在底部口袋栏！快去打开「${lvl.tpl.safeLbl[1]}」吧！`)}</strong>`;
+      } else {
+        body = `<div style="width:100%;height:80px;background:var(--cream);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:34px;">✨ &nbsp;❓&nbsp; ✨</div>
+        <p style="margin:0;text-align:center;color:var(--soft);font-weight:700;font-size:13.5px;">${L(`A secret clue is hidden here! Find ${lvl.toolEmoji} ${lvl.toolName[0]} in the room and use it here.`, `这里藏着一条秘密线索！先在房间里拿到「${lvl.toolEmoji} ${lvl.toolName[1]}」再来这里查看吧。`)}</p>
+        <button class="btn-pop" style="background:${accent};" data-act="d:useTool">${lvl.toolEmoji} ${L(`Use ${lvl.toolName[0]}!`, `使用「${lvl.toolName[1]}」！`)}</button>`;
+      }
+    } else if (m === 'safePuzzle') {
+      title = t(lvl.tpl.safeLbl);
+      const alreadyTaken = lvl.isBoss ? doorsState.keyHalfBTaken : doorsState.keyCollected;
+      let topBanner = '';
+      if (doorsState.puzzleSolved) {
+        topBanner = `<div style="width:100%;background:var(--cream);border:2.2px solid var(--leaf);border-radius:15px;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <span style="font-size:28px;">${lvl.isBoss?'🗝️':'🔑'}</span>
+          ${!alreadyTaken
+            ? `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><strong style="color:var(--leaf);font-size:14px;">🎉 ${L('Lockbox Popped Open!','机关盒弹开啦！')}</strong><button class="btn-pop" data-act="d:collectKey">${lvl.isBoss ? L('Collect Boss Key Half B!','拿取 Boss 钥匙（下半）！') : L(`Collect Room ${lvl.id} Key!`, `拿取第 ${lvl.id} 关钥匙！`)}</button></div>`
+            : `<strong style="color:var(--leaf);font-size:13.5px;">✅ ${lvl.isBoss ? L('Boss Key Half B collected! Combine Half A + Half B below.','已拿取 Boss 钥匙（下半）！在下方点✨拼合两半钥匙吧。') : L(`Room ${lvl.id} Key collected! Go unlock ${lvl.tpl.doorLbl[0]}!`, `已收下第 ${lvl.id} 关钥匙！快去打开「${lvl.tpl.doorLbl[1]}」吧！`)}</strong>`}
+        </div>`;
+      } else if (doorsState.clueRevealed) {
+        topBanner = `<div style="background:rgba(250,184,56,.26);padding:6px 14px;border-radius:999px;font-size:13.5px;font-weight:900;">📋 ${t(lvl.clueSummary)}</div>`;
+      } else {
+        topBanner = `<div style="font-size:12.5px;font-weight:700;color:var(--soft);text-align:center;">${L(`Tip: Inspect ${lvl.tpl.clueLbl[0]} with ${lvl.toolName[0]} to uncover the clue!`, `小提示：先用「${lvl.toolName[1]}」查看「${lvl.tpl.clueLbl[1]}」找到线索哦！`)}</div>`;
+      }
+
+      let mech = '';
+      if (lvl.kind === 'digitLock' || lvl.kind === 'bossDualLock') {
+        mech = doorsState.puzzleSolved
+          ? `<div style="display:inline-flex;align-items:center;gap:10px;background:var(--leaf);color:#fff;padding:8px 20px;border-radius:999px;font-weight:900;font-size:18px;">🔓 ${doorsState.dialDigits.join(' · ')} <span style="font-size:13px;">${L('Unlocked!','已解锁！')}</span></div>`
+          : `<div class="roller-row">${doorsState.dialDigits.map((d,i)=>`
+              <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+                <button class="btn-pop" style="background:${accent};padding:5px 15px;" data-act="d:dial:${i}:1">▲</button>
+                <div class="roller-digit" style="border-color:${accent};width:56px;height:56px;">${d}</div>
+                <button class="btn-pop" style="background:${accent};padding:5px 15px;" data-act="d:dial:${i}:-1">▼</button>
+              </div>`).join('')}</div>`;
+      } else if (lvl.kind === 'colorSequence') {
+        const gems = [[0,'🔴','#ed5c8f',['Red','红']],[1,'🔵','#3d9ef2',['Blue','蓝']],[2,'🟡','#fab838',['Yellow','黄']],[3,'🟢','#2ea86f',['Green','绿']],[4,'🟣','#8f5ce0',['Purple','紫']]];
+        mech = `<div style="display:flex;gap:8px;">${lvl.colorSeq.map((ci,i)=>{
+          const done = i < doorsState.colorProgress.length || doorsState.puzzleSolved;
+          return `<span style="width:22px;height:22px;border-radius:50%;background:${done?gems[ci][2]:'rgba(194,138,82,.25)'};display:inline-block;"></span>`;
+        }).join('')}</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;">
+          ${gems.map(([gi,em,bg,nm])=>`<button data-act="d:color:${gi}" ${doorsState.puzzleSolved?'disabled':''} style="background:${bg};color:#fff;border-radius:13px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:12px;"><span style="font-size:24px;">${em}</span>${t(nm)}</button>`).join('')}
+        </div>`;
+      } else if (lvl.kind === 'switchPanel') {
+        const meta = [[0,'🔴',['Red','红'],'#ed5c8f'],[1,'🟡',['Yellow','黄'],'#fab838'],[2,'🔵',['Blue','蓝'],'#3d9ef2'],[3,'🟢',['Green','绿'],'#2ea86f']];
+        mech = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;">
+          ${meta.map(([i,em,nm,col])=>{
+            const on = doorsState.switchValues[i];
+            return `<button data-act="d:sw:${i}" ${doorsState.puzzleSolved?'disabled':''} style="background:${on?col+'28':'var(--cream)'};border:2px solid ${col};border-radius:13px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;">
+              <span style="font-size:22px;">${on?'💡':'⚪️'}</span>
+              <strong style="font-size:12px;">${em} ${t(nm)}</strong>
+              <span style="background:${on?'var(--leaf)':'var(--wood)'};color:#fff;border-radius:999px;padding:2px 11px;font-size:12px;font-weight:900;">${on?'ON':'OFF'}</span>
+            </button>`;
+          }).join('')}
+        </div>`;
+      } else if (lvl.kind === 'targetSum') {
+        const total = doorsSumTotal();
+        mech = `<div style="background:var(--cream);padding:8px 18px;border-radius:13px;font-size:21px;font-weight:900;color:${total===lvl.sumTarget?'var(--leaf)':(total>lvl.sumTarget?'var(--berry)':'var(--cocoa)')};">⚖️ ${total} ${lvl.sumUnit} / ${lvl.sumTarget} ${lvl.sumUnit}</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;">
+          ${lvl.sumValues.map((v,i)=>{
+            const sel = doorsState.sumSelected[i];
+            return `<button data-act="d:sum:${i}" ${doorsState.puzzleSolved?'disabled':''} style="background:${sel?accent:'var(--cream)'};color:${sel?'#fff':'var(--cocoa)'};border:2px solid ${accent};border-radius:13px;padding:12px 4px;font-weight:900;font-size:16px;">+${v} ${lvl.sumUnit}</button>`;
+          }).join('')}
+        </div>`;
+      } else if (lvl.kind === 'musicNotes') {
+        const keys = [[0,'Do','C','#ed5c8f'],[1,'Re','D','#f77f33'],[2,'Mi','E','#fab838'],[3,'Sol','G','#2ea86f'],[4,'Do↑','C5','#3d9ef2']];
+        mech = `<div style="display:flex;gap:8px;font-size:18px;">${lvl.noteSeq.map((_,i)=> (i < doorsState.noteProgress.length || doorsState.puzzleSolved) ? '🎵' : '⬜️').join('')}</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;">
+          ${keys.map(([k,nm,lt,col])=>`<button data-act="d:note:${k}" ${doorsState.puzzleSolved?'disabled':''} style="height:82px;background:#fff;border:2.2px solid ${col};border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding-bottom:8px;">
+            <span style="background:${col};color:#fff;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:900;">${nm}</span>
+            <strong style="font-size:12px;">${lt}</strong>
+          </button>`).join('')}
+        </div>`;
+      } else if (lvl.kind === 'symbolWheel') {
+        mech = `<div style="display:flex;gap:14px;justify-content:center;">
+          ${doorsState.symbolValues.map((v,i)=>{
+            const ok = v === lvl.symbolTarget[i] && doorsState.puzzleSolved;
+            return `<button data-act="d:sym:${i}" ${doorsState.puzzleSolved?'disabled':''} style="width:78px;height:82px;background:${ok?'rgba(46,168,111,.2)':'var(--cream)'};border:2.5px solid ${ok?'var(--leaf)':accent};border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;">
+              <span style="font-size:34px;">${lvl.symbolPool[v]}</span>
+              <span style="font-size:10.5px;font-weight:800;color:var(--soft);">${L('Tap','点击')}</span>
+            </button>`;
+          }).join('')}
+        </div>`;
+      } else if (lvl.kind === 'arrowCode') {
+        const arrows = ['⬆️','➡️','⬇️','⬅️'];
+        mech = `<div style="display:flex;gap:8px;">${lvl.arrowSeq.map((ai,i)=>{
+          const done = i < doorsState.arrowProgress.length || doorsState.puzzleSolved;
+          return `<span style="width:34px;height:34px;border-radius:9px;background:${done?'rgba(46,168,111,.2)':'var(--cream)'};display:inline-flex;align-items:center;justify-content:center;font-size:19px;">${done?arrows[ai]:'⬜️'}</span>`;
+        }).join('')}</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;">
+          ${arrows.map((ar,d)=>`<button data-act="d:arr:${d}" ${doorsState.puzzleSolved?'disabled':''} style="background:${accent}22;border:2px solid ${accent};border-radius:13px;padding:10px;font-size:24px;">${ar}</button>`).join('')}
+        </div>`;
+      } else if (lvl.kind === 'logicPick') {
+        mech = `<strong style="font-size:13.5px;text-align:center;">${t(lvl.logicPrompt)}</strong>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;">
+          ${lvl.logicOptions.map((o,i)=>{
+            const picked = doorsState.logicPicked[i];
+            return `<button data-act="d:logic:${i}" ${doorsState.puzzleSolved?'disabled':''} style="background:${picked?'rgba(46,168,111,.2)':'var(--cream)'};border:2px solid ${picked?'var(--leaf)':accent};border-radius:13px;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <span style="font-size:25px;">${o[0]}</span>
+              <strong style="font-size:11px;">${t(o[1])}</strong>
+              ${picked ? `<span style="color:var(--leaf);font-size:12px;">✅</span>` : ''}
+            </button>`;
+          }).join('')}
+        </div>`;
+      } else if (lvl.kind === 'mirrorGrid') {
+        mech = `<div style="width:100%;background:var(--cream);border-radius:15px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+          ${[0,1,2].map(r=>{
+            const curV = doorsState.mirrorValues[r], ok = curV === lvl.mirrorTarget[r];
+            return `<div style="display:flex;align-items:center;gap:16px;">
+              <div style="width:68px;height:42px;border-radius:11px;background:rgba(250,184,56,.28);border:2px solid var(--honey);display:flex;align-items:center;justify-content:center;font-size:24px;">${lvl.mirrorPool[lvl.mirrorTarget[r]]}</div>
+              <div style="width:4px;height:36px;border-radius:9px;background:var(--orange);"></div>
+              <button data-act="d:mir:${r}" ${doorsState.puzzleSolved?'disabled':''} style="width:68px;height:42px;border-radius:11px;background:${ok?'rgba(46,168,111,.22)':'#fff'};border:2.2px solid ${ok?'var(--leaf)':'var(--wood)'};font-size:24px;">${lvl.mirrorPool[curV]}</button>
+            </div>`;
+          }).join('')}
+        </div>`;
+      }
+      body = topBanner + mech;
+    } else if (m === 'exitDoor') {
+      title = t(lvl.tpl.doorLbl);
+      body = `<div style="display:flex;gap:12px;width:100%;">
+        <div style="flex:1;background:var(--cream);border-radius:14px;padding:10px;text-align:center;">
+          <div style="font-size:12px;font-weight:800;color:var(--soft);">${t(lvl.tpl.safeLbl)}</div>
+          <strong style="color:${doorsState.puzzleSolved?'var(--leaf)':'var(--orange)'};">${doorsState.puzzleSolved?L('✓ Solved!','✓ 已解开！'):L('🔒 Locked','🔒 未解开')}</strong>
+        </div>
+        <div style="flex:1;background:var(--cream);border-radius:14px;padding:10px;text-align:center;">
+          <div style="font-size:12px;font-weight:800;color:var(--soft);">${lvl.isBoss?L('Golden Boss Key','黄金 Boss 主钥匙'):L(`Room ${lvl.id} Key`,`第 ${lvl.id} 关钥匙`)}</div>
+          <strong style="color:${dHasReadyKey()?'var(--leaf)':'var(--orange)'};">${dHasReadyKey()?L('✓ Ready!','✓ 已到手！'):L('🔑 Needed','🔑 需要钥匙')}</strong>
+        </div>
+      </div>
+      <button class="btn-pop" style="background:${dHasReadyKey()?'var(--leaf)':accent};padding:13px 22px;font-size:15.5px;" data-act="d:unlockDoor">🔑 ${L(`Unlock Door & Escape Room ${pad2(lvl.id)}!`, `打开大门逃出第 ${pad2(lvl.id)} 关！`)}</button>`;
+    } else if (m === 'hintSheet') {
+      title = '🐿️ ' + L('Pip\'s 100-Rooms Hint','皮普百门闯关提示');
+      const hs = doorsCurrentHint();
+      body = `<div style="width:100%;display:flex;flex-direction:column;gap:9px;">
+        ${hs.map((txt,i)=>`<div style="background:${i===0?'var(--cream)':(i===1?'rgba(250,184,56,.18)':'rgba(46,168,111,.15)')};border:2px solid var(--honey);border-radius:14px;padding:12px;">
+          <div style="font-size:11.5px;font-weight:900;color:var(--orange);margin-bottom:4px;">${L(`Step ${i+1}`,`第 ${i+1} 步提示`)}</div>
+          ${(i+1) <= doorsState.hintStep ? `<div style="font-size:14.5px;font-weight:800;">${txt}</div>` : `<button class="btn-pop btn-honey" data-act="d:hintMore:${i+1}">${L('Show More Help','展开下一步提示')}</button>`}
+        </div>`).join('')}
+      </div>`;
+    }
+
+    const inlinePocket = (m !== 'hintSheet' && pocket.length > 0) ? `<div class="modal-bag-bar">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div class="modal-bag-strip">
+          <span>🎒</span>
+          ${pocket.map(it => {
+            const [em, nm] = dPocketLabel(it);
+            return `<button class="modal-bag-chip ${doorsState.selPocket===it?'sel':''}" data-act="d:pocket:${it}"><span>${em}</span><span>${t(nm)}</span></button>`;
+          }).join('')}
+        </div>
+        ${pocket.length >= 2 ? `<button class="btn-pop ${doorsState.combineMode?'btn-grape':'btn-honey'}" style="padding:4px 10px;font-size:11.5px;" data-act="d:combine">✨ ${doorsState.combineMode?L('Combining…','拼合中…'):L('Combine','拼合')}</button>` : ''}
+      </div>
+    </div>` : '';
+
+    return `<div class="modal-backdrop" data-act="d:closeModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <strong style="font-size:18px;">${title}</strong>
+          <button class="btn-pop btn-berry" style="padding:5px 12px;" data-act="d:closeModal">✕</button>
+        </div>
+        <div class="modal-body">${body}</div>
+        ${inlinePocket}
+      </div>
+    </div>`;
+  }
+
+  function renderDoorsCleared() {
+    if (!doorsState.doorCleared) return '';
+    const lvl = dLevel(), id = lvl.id, stars = doorsState.hintsUsed === 0 ? 3 : (doorsState.hintsUsed <= 2 ? 2 : 1), isFinal = id >= 100;
+    return `<div class="modal-backdrop">
+      <div class="modal-card" style="max-width:460px;text-align:center;">
+        <div class="modal-body" style="padding:26px;">
+          <div style="font-size:52px;">${isFinal?'🏆':(lvl.isBoss?'👑':'🎉')}</div>
+          <h2 style="margin:0;font-size:25px;">${isFinal ? L('ALL 100 ROOMS ESCAPED!','恭喜通关全部 100 关！') : L(`ROOM ${pad2(id)} CLEARED!`, `第 ${pad2(id)} 关逃脱成功！`)}</h2>
+          <div style="font-size:30px;">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+          <p style="margin:0;color:var(--soft);font-weight:700;line-height:1.5;">${isFinal
+            ? L('Incredible! You unlocked every single door from Room 01 to Room 100!','太了不起了！你从第 1 关一路解谜闯到了第 100 关，真正的百门逃脱大师！')
+            : L(`Click! The door swings open — Room ${pad2(id+1)} is unlocked and waiting!`, `咔哒！大门敞开啦——第 ${pad2(id+1)} 关已经解锁，快推门进入下一间密室吧！`)}</p>
+          <div style="display:flex;gap:12px;margin-top:6px;">
+            <button class="btn-white" data-act="d:goMap">${L('100 Map','百门地图')}</button>
+            ${!isFinal ? `<button class="btn-pop" data-act="d:start:${id+1}">${L(`Next Room (${pad2(id+1)}) →`, `下一关（第 ${pad2(id+1)} 关）→`)}</button>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderDoorsPlaying(app) {
+    const lvl = dLevel(), tpl = lvl.tpl, pocket = dPocketItems();
+    const safeDone = lvl.isBoss ? doorsState.keyHalfBTaken : doorsState.keyCollected;
+    app.innerHTML = `
+      <div class="top-hud">
+        <button class="btn-white" data-act="d:goMap">🗺️ ${L('100 Rooms','百门地图')}</button>
+        <span style="background:${lvl.accent};color:#fff;padding:6px 13px;border-radius:999px;font-size:14px;font-weight:900;">${lvl.isBoss?'👑':'🚪'} ${t(lvl.roomTitle)}</span>
+        <div style="flex:1;"></div>
+        <button class="btn-white ${state.scan?'active':''}" data-act="scan">✨ ${L('Scan','找点')}</button>
+        <button class="btn-pop btn-orange" style="padding:7px 12px;font-size:13px;" data-act="d:openHint">💡 ${L('Hint','提示')}</button>
+        <button class="btn-white" data-act="sound">${soundOn?'🔊':'🔇'}</button>
+        <button class="btn-white" data-act="lang">${state.lang==='en'?'EN':'中文'}</button>
+      </div>
+      <div class="stage" style="flex:1;min-height:0;">
+        <div class="scene-frame">
+          <img class="scene-img" src="${tpl.img}" alt="${t(lvl.roomTitle)}" />
+          ${realSpot('d:open:clueSpot', tpl.clueLbl, doorsState.clueRevealed, tpl.clue[0], tpl.clue[1], tpl.clue[2], tpl.clue[3])}
+          ${realSpot('d:open:safePuzzle', doorsState.puzzleSolved ? [tpl.safeLbl[0]+' (Open)', tpl.safeLbl[1]+'（已开）'] : tpl.safeLbl, safeDone, tpl.safe[0], tpl.safe[1], tpl.safe[2], tpl.safe[3])}
+          ${realSpot('d:open:exitDoor', dHasReadyKey() ? [tpl.doorLbl[0]+' (Key Ready!)', tpl.doorLbl[1]+'（可开门！）'] : tpl.doorLbl, doorsState.doorCleared, tpl.door[0], tpl.door[1], tpl.door[2], tpl.door[3])}
+          ${!doorsState.toolTaken ? pickupPin('d:pickTool', lvl.toolName, lvl.toolEmoji, tpl.tool[0], tpl.tool[1]) : ''}
+        </div>
+        ${state.toast ? `<div class="pip-toast ${state.toastHappy?'happy':''}">🐿️ ${state.toast}</div>` : ''}
+      </div>
+      <div class="doors-pocket-bar">
+        <strong style="font-size:13px;white-space:nowrap;">🎒 ${L('Pocket','口袋')}</strong>
+        ${doorsState.clueRevealed ? `<button class="doors-clue-pill" data-act="d:open:clueSpot">📋 ${t(lvl.clueSummary)}</button>` : ''}
+        <div class="doors-pocket-strip">
+          ${pocket.length === 0
+            ? `<span style="font-size:12px;font-weight:700;color:var(--soft);">${doorsState.clueRevealed ? L('Solve the lockbox for your Key!','解开密码箱拿钥匙吧！') : L('Tap glowing items in the room!','点击房间里闪光的物品！')}</span>`
+            : pocket.map(it => {
+                const [em, nm] = dPocketLabel(it);
+                return `<button class="doors-pocket-chip ${doorsState.selPocket===it?'sel':''}" data-act="d:pocket:${it}"><span>${em}</span><span>${t(nm)}</span></button>`;
+              }).join('')}
+        </div>
+        ${pocket.length >= 2 ? `<button class="btn-pop ${doorsState.combineMode?'btn-grape':'btn-honey'}" style="padding:5px 11px;font-size:12px;white-space:nowrap;" data-act="d:combine">✨ ${doorsState.combineMode?L('Combining…','拼合中…'):L('Combine','拼合')}</button>` : ''}
+      </div>
+      ${renderDoorsModal()}
+      ${renderDoorsCleared()}
+    `;
+  }
+
+  function handleDoorsAction(cmd, el, e) {
+    const lvl = dLevel();
+    if (cmd === 'd:goMap') { doorsState.modal = null; doorsState.doorCleared = false; state.route = 'doorsMap'; sfx.pop(); return render(); }
+    if (cmd === 'd:toggleFree') { doorsState.freePlay = !doorsState.freePlay; saveDoorsProgress(); sfx.pop(); return render(); }
+    if (cmd.startsWith('d:ch:')) { doorsState.chapter = Number(cmd.split(':')[2]); sfx.pop(); return render(); }
+    if (cmd.startsWith('d:start:')) {
+      const id = Number(cmd.split(':')[2]);
+      if (!dUnlocked(id)) { sfx.boing(); return; }
+      doorsStartRoom(id);
+      return render();
+    }
+    if (cmd === 'd:closeModal') {
+      if (el.classList.contains('modal-backdrop') && e.target !== el) return;
+      doorsState.modal = null; sfx.pop(); return render();
+    }
+    if (cmd.startsWith('d:open:')) { doorsState.modal = cmd.split(':')[2]; sfx.pop(); return render(); }
+    if (cmd === 'd:openHint') { doorsState.hintStep = 1; doorsState.hintsUsed++; doorsState.modal = 'hintSheet'; sfx.pop(); return render(); }
+    if (cmd.startsWith('d:hintMore:')) { doorsState.hintStep = Number(cmd.split(':')[2]); doorsState.hintsUsed++; sfx.pop(); return render(); }
+    if (cmd === 'd:pickTool') {
+      if (!doorsState.toolTaken) {
+        doorsState.toolTaken = true; doorsState.selPocket = 'tool'; sfx.sparkle();
+        cheer(L(`Picked up ${lvl.toolName[0]}! Use it on ${lvl.tpl.clueLbl[0]}.`, `拿到「${lvl.toolName[1]}」！快去查看「${lvl.tpl.clueLbl[1]}」吧！`), true);
+      }
+      return render();
+    }
+    if (cmd === 'd:combine') {
+      doorsState.combineMode = !doorsState.combineMode; sfx.pop();
+      if (doorsState.combineMode) cheer(L('Tap Key Half A & Key Half B in your Pocket!','点选口袋里的两半 Boss 钥匙拼合！'));
+      return render();
+    }
+    if (cmd.startsWith('d:pocket:')) {
+      const it = cmd.split(':')[2];
+      if (doorsState.combineMode) {
+        if (!doorsState.selPocket) { doorsState.selPocket = it; sfx.pop(); return render(); }
+        if (doorsState.selPocket === it) { doorsState.selPocket = null; doorsState.combineMode = false; return render(); }
+        const pair = [doorsState.selPocket, it].sort().join('+');
+        if (pair === 'keyHalfA+keyHalfB') {
+          doorsState.bossKeyCrafted = true; doorsState.selPocket = 'doorKey'; doorsState.combineMode = false;
+          sfx.craft(); cheer(L('👑 Golden Master Boss Key forged!','👑 拼合成功！得到「黄金 Boss 主钥匙」！'), true);
+        } else {
+          doorsState.combineMode = false; sfx.boing();
+          cheer(L('Tap Boss Key Half A + Half B together!','请把 Boss 钥匙的上半与下半拼合！'));
+        }
+        return render();
+      }
+      doorsState.selPocket = doorsState.selPocket === it ? null : it; sfx.pop(); return render();
+    }
+    if (cmd === 'd:useTool') {
+      if (doorsState.clueRevealed) return;
+      const pocket = dPocketItems();
+      if (doorsState.selPocket === 'tool' || (doorsState.toolTaken && pocket.length === 1 && pocket[0] === 'tool')) {
+        doorsState.clueRevealed = true;
+        if (doorsState.selPocket === 'tool') doorsState.selPocket = null;
+        if (lvl.isBoss) { doorsState.keyHalfATaken = true; doorsState.selPocket = 'keyHalfA'; }
+        sfx.craft();
+        cheer(lvl.isBoss
+          ? L('Clue uncovered + Found Boss Key Half A!','发现隐藏线索，并获得「Boss 钥匙（上半）」！')
+          : L(`Secret clue uncovered! Use it on ${lvl.tpl.safeLbl[0]}.`, `发现隐藏线索！快去解开「${lvl.tpl.safeLbl[1]}」吧！`), true);
+      } else {
+        sfx.boing();
+        cheer(doorsState.toolTaken
+          ? L(`Tap ${lvl.toolName[0]} in the Pocket bar below first!`, `先点选下方口袋里的「${lvl.toolName[1]}」！`)
+          : L(`Find ${lvl.toolName[0]} in the room first!`, `先在房间里找到「${lvl.toolName[1]}」哦！`));
+      }
+      return render();
+    }
+    if (cmd.startsWith('d:dial:')) {
+      if (doorsState.puzzleSolved) return;
+      const parts = cmd.split(':'), idx = Number(parts[2]), delta = Number(parts[3]);
+      doorsState.dialDigits[idx] = (doorsState.dialDigits[idx] + delta + 10) % 10; sfx.tick();
+      if (doorsState.dialDigits.join('') === lvl.digitCode.join('')) doorsMarkSolved();
+      return render();
+    }
+    if (cmd.startsWith('d:color:')) {
+      if (doorsState.puzzleSolved) return;
+      const c = Number(cmd.split(':')[2]); sfx.bell(c % 5);
+      if (c === lvl.colorSeq[doorsState.colorProgress.length]) {
+        doorsState.colorProgress.push(c);
+        if (doorsState.colorProgress.length === lvl.colorSeq.length) doorsMarkSolved();
+      } else {
+        doorsState.colorProgress = []; sfx.boing();
+        cheer(L('Oops! Check the clue card color order and try again.','顺序不对哦，看一眼线索卡重新点吧！'));
+      }
+      return render();
+    }
+    if (cmd.startsWith('d:sw:')) {
+      if (doorsState.puzzleSolved) return;
+      const idx = Number(cmd.split(':')[2]);
+      doorsState.switchValues[idx] = !doorsState.switchValues[idx]; sfx.tick();
+      if (doorsState.switchValues.every((v,i)=>v===lvl.switchTarget[i])) doorsMarkSolved();
+      return render();
+    }
+    if (cmd.startsWith('d:sum:')) {
+      if (doorsState.puzzleSolved) return;
+      const idx = Number(cmd.split(':')[2]);
+      doorsState.sumSelected[idx] = !doorsState.sumSelected[idx]; sfx.tick();
+      if (doorsSumTotal() === lvl.sumTarget) doorsMarkSolved();
+      return render();
+    }
+    if (cmd.startsWith('d:note:')) {
+      const n = Number(cmd.split(':')[2]); sfx.bell(n % 5);
+      if (doorsState.puzzleSolved) return;
+      if (n === lvl.noteSeq[doorsState.noteProgress.length]) {
+        doorsState.noteProgress.push(n);
+        if (doorsState.noteProgress.length === lvl.noteSeq.length) doorsMarkSolved();
+      } else {
+        doorsState.noteProgress = []; sfx.boing();
+        cheer(L('Try playing the melody from the Clue Card again!','旋律不太对哦，对照线索卡再弹一次！'));
+      }
+      return render();
+    }
+    if (cmd.startsWith('d:sym:')) {
+      if (doorsState.puzzleSolved) return;
+      const idx = Number(cmd.split(':')[2]);
+      doorsState.symbolValues[idx] = (doorsState.symbolValues[idx] + 1) % 4; sfx.bell(doorsState.symbolValues[idx]);
+      if (doorsState.symbolValues.every((v,i)=>v===lvl.symbolTarget[i])) doorsMarkSolved();
+      return render();
+    }
+    if (cmd.startsWith('d:arr:')) {
+      if (doorsState.puzzleSolved) return;
+      const dir = Number(cmd.split(':')[2]);
+      if (dir === lvl.arrowSeq[doorsState.arrowProgress.length]) {
+        doorsState.arrowProgress.push(dir); sfx.tick();
+        if (doorsState.arrowProgress.length === lvl.arrowSeq.length) doorsMarkSolved();
+      } else {
+        doorsState.arrowProgress = []; sfx.boing();
+        cheer(L('Wrong turn! Follow the arrow path on your Clue Card.','方向按错啦！对照线索卡上的箭头路线再按一次。'));
+      }
+      return render();
+    }
+    if (cmd.startsWith('d:logic:')) {
+      if (doorsState.puzzleSolved) return;
+      const idx = Number(cmd.split(':')[2]);
+      if (!lvl.logicOptions[idx][2]) {
+        sfx.boing(); cheer(L('That one doesn\'t match the rule — try another!','这个不符合规律哦，换一个试试！')); return render();
+      }
+      if (!doorsState.logicPicked[idx]) {
+        doorsState.logicPicked[idx] = true; sfx.bell(idx % 5);
+        if (lvl.logicOptions.every((o,i)=>!o[2] || doorsState.logicPicked[i])) doorsMarkSolved();
+      }
+      return render();
+    }
+    if (cmd.startsWith('d:mir:')) {
+      if (doorsState.puzzleSolved) return;
+      const r = Number(cmd.split(':')[2]);
+      doorsState.mirrorValues[r] = (doorsState.mirrorValues[r] + 1) % 4; sfx.bell(doorsState.mirrorValues[r]);
+      if (doorsState.mirrorValues.every((v,i)=>v===lvl.mirrorTarget[i])) doorsMarkSolved();
+      return render();
+    }
+    if (cmd === 'd:collectKey') {
+      if (!doorsState.puzzleSolved) return;
+      if (lvl.isBoss) {
+        if (!doorsState.keyHalfBTaken) {
+          doorsState.keyHalfBTaken = true; doorsState.selPocket = 'keyHalfB'; sfx.sparkle();
+          cheer(L('Got Boss Key Half B! Tap Combine in your Pocket!','拿到「Boss 钥匙（下半）」！点口袋「拼合」合成主钥匙！'), true);
+        }
+      } else if (!doorsState.keyCollected) {
+        doorsState.keyCollected = true; doorsState.selPocket = 'doorKey'; sfx.sparkle();
+        cheer(L(`🔑 Got Room ${lvl.id} Key! Unlock the Exit Door!`, `🔑 拿到第 ${lvl.id} 关钥匙！快去开出口门吧！`), true);
+      }
+      return render();
+    }
+    if (cmd === 'd:unlockDoor') {
+      if (doorsState.doorCleared) return;
+      if (!dHasReadyKey()) {
+        sfx.boing();
+        cheer(lvl.isBoss
+          ? L('Combine Boss Key Half A + Half B first!','先把 Boss 钥匙上下两半拼合成完整主钥匙吧！')
+          : L(`Locked! Solve ${lvl.tpl.safeLbl[0]} to get the Room Key.`, `门锁着呢！先解开「${lvl.tpl.safeLbl[1]}」拿到钥匙吧。`));
+        return render();
+      }
+      doorsState.doorCleared = true; doorsState.modal = null; doorsState.selPocket = null;
+      doorsState.cleared.add(lvl.id);
+      const stars = doorsState.hintsUsed === 0 ? 3 : (doorsState.hintsUsed <= 2 ? 2 : 1);
+      doorsState.stars[lvl.id] = Math.max(doorsState.stars[lvl.id] || 0, stars);
+      if (lvl.id < 100 && doorsState.highest < lvl.id + 1) doorsState.highest = lvl.id + 1;
+      saveDoorsProgress();
+      sfx.victory();
+      return render();
+    }
+  }
+
   function render() {
     const app = document.getElementById('app');
+
+    if (state.route === 'doorsMap') return renderDoorsMap(app);
+    if (state.route === 'doorsPlaying') return renderDoorsPlaying(app);
 
     if (state.route === 'title') {
       app.innerHTML = `<div class="title-screen">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="background:rgba(255,255,255,.92);padding:7px 14px;border-radius:999px;font-size:12px;font-weight:800;color:var(--leaf);">🏡 ${L('AGES 6–12 · 9 REAL-WORLD KIDS ESCAPE ROOMS','小学生真实房间 · 9 大益智密室逃脱')}</span>
+          <span style="background:rgba(255,255,255,.92);padding:7px 14px;border-radius:999px;font-size:12px;font-weight:800;color:var(--leaf);">🏡 ${L('AGES 6–12 · 9 STORY ROOMS + 100 DOORS','小学生真实密室 · 9 间实景房 + 百门大闯关')}</span>
           <button class="btn-white" data-act="lang">🌐 ${state.lang==='en'?'EN / 中文':'中文 / EN'}</button>
         </div>
         <div class="title-hero">
           <div class="hero-photos">
-            <img class="hero-main-img" src="scenes/bed_w1.jpg" alt="My Sunny Bedroom" />
+            <img class="hero-main-img" src="scenes/door_castle.jpg" alt="Clocktower Castle 100 Doors" />
             <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
-              <img class="hero-sub-img" src="scenes/lib_w1.jpg" alt="Neighborhood Library" />
-              <img class="hero-sub-img" src="scenes/bak_w1.jpg" alt="The Corner Bakery" />
-              <img class="hero-sub-img" src="scenes/mus_w1.jpg" alt="Children's Science Museum" />
-              <img class="hero-sub-img" src="scenes/pet_w1.jpg" alt="The Cozy Pet Shop" />
+              <img class="hero-sub-img" src="scenes/bed_w1.jpg" alt="My Sunny Bedroom" />
+              <img class="hero-sub-img" src="scenes/door_attic.jpg" alt="Attic Observatory" />
+              <img class="hero-sub-img" src="scenes/door_aqua.jpg" alt="Aquarium Hall" />
+              <img class="hero-sub-img" src="scenes/door_train.jpg" alt="Express Train Cabin" />
             </div>
           </div>
           <div style="max-width:440px;display:flex;flex-direction:column;gap:12px;">
             <h1 style="margin:0;font-size:40px;font-weight:900;line-height:1.1;">${L('SunnyRoom Escape','阳光真实密室屋')}</h1>
-            <div style="font-size:18px;font-weight:800;color:var(--orange);">${L('Everyday Room Detective for Kids','小学生真实生活场景解谜')}</div>
-            <p style="margin:0;font-size:15px;line-height:1.6;color:var(--soft);">${L('Explore 9 sunlit real-world rooms — Bedroom, Classroom, Kitchen, Library, Greenhouse, Art Studio, Corner Bakery, Science Museum, and Cozy Pet Shop! Solve math, fractions, magnets, circuits, clocks, and balance clues to escape!','探索 9 间阳光真实生活场景：卧室、小学教室、温馨客厅、社区图书馆、植物温室、艺术画室、街角面包店、儿童科学博物馆与阳光萌宠店！用数学、分数、磁铁、电路、时钟和天平推理通关吧！')}</p>
+            <div style="font-size:17px;font-weight:800;color:var(--orange);">${L('Two Escape Modes · 9 Big Rooms + 100 Doors Rush!','双模式密室 · 9 间深度实景房 + 100 关百门大闯关！')}</div>
+            <p style="margin:0;font-size:14.5px;line-height:1.6;color:var(--soft);">${L('Choose between 9 deep 4-wall real-world rooms OR the classic 100 Rooms Rush mode (100 sequential single-screen escape doors across 10 chapters & Boss rooms)! Zero-scroll modals, bilingual EN/中文, and Pip\'s 3-step hints.','任选两大模式：9 间四面墙深度探索真实房间，或经典「越狱 100 个房间」百门单屏闯关（10 大主题章节 + 每 10 关 Boss 房）！全部免下拉操作，支持中英一键切换与皮普分步提示。')}</p>
             <div style="display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;">
-              <button class="btn-pop" data-act="goMap">🗺️ ${L('All 9 Rooms','选择 9 间房间')}</button>
-              <button class="btn-pop btn-honey" data-act="play:treehouse">${L('Play Room 1!','开始第 1 关！')}</button>
+              <button class="btn-pop btn-orange" data-act="d:goMap">🚪 ${L('100 Rooms Mode','百门闯关 (100关)')}</button>
+              <button class="btn-pop" data-act="goMap">🏡 ${L('9 Story Rooms','9 间实景探索')}</button>
             </div>
           </div>
         </div>
         <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-size:12.5px;font-weight:800;">
-          <span style="background:rgba(255,255,255,.9);padding:6px 12px;border-radius:999px;">🏡 ${L('9 Real Rooms · 36 Walls','9 间真实房间 · 36 面实景')}</span>
-          <span style="background:rgba(255,255,255,.9);padding:6px 12px;border-radius:999px;">🖍️ ${L('Crayon Doodle Pad','彩色画板算草纸')}</span>
+          <span style="background:rgba(255,255,255,.9);padding:6px 12px;border-radius:999px;">🏡 ${L('9 Story Rooms · 36 Walls','9 间实景房 · 36 面墙')}</span>
+          <span style="background:rgba(255,255,255,.9);padding:6px 12px;border-radius:999px;">🚪 ${L('100 Rooms Rush Mode','百门大闯关 · 100 关')}</span>
           <span style="background:rgba(255,255,255,.9);padding:6px 12px;border-radius:999px;">✨ ${L('No Ads · 100% Offline','无广告 · 纯离线')}</span>
         </div>
       </div>`;
@@ -1670,13 +2474,16 @@
 
     if (state.route === 'map') {
       app.innerHTML = `<div class="map-screen">
-        <div style="display:flex;justify-content:space-between;align-items:center;max-width:1100px;width:100%;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;max-width:1100px;width:100%;margin:0 auto;gap:10px;flex-wrap:wrap;">
           <button class="btn-white" data-act="goTitle">← ${L('Home','首页')}</button>
           <div style="text-align:center;">
-            <div style="font-size:11px;font-weight:900;color:var(--orange);">${L('SUNNYROOM DETECTIVE MAP · 9 ROOMS','阳光真实房间地图 · 共 9 关')}</div>
+            <div style="font-size:11px;font-weight:900;color:var(--orange);">${L('STORY MODE · 9 REAL-WORLD ROOMS','深度实景模式 · 共 9 间四面墙房间')}</div>
             <strong style="font-size:21px;">${L('Pick Any Real Room to Explore!','任选一间真实房间开始探险吧！')}</strong>
           </div>
-          <button class="btn-white" data-act="lang">${state.lang==='en'?'EN':'中文'}</button>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn-pop btn-orange" style="padding:7px 13px;font-size:13px;" data-act="d:goMap">🚪 ${L('100 Rooms','百门模式')}</button>
+            <button class="btn-white" data-act="lang">${state.lang==='en'?'EN':'中文'}</button>
+          </div>
         </div>
         <div class="map-grid">
           ${Object.values(ROOMS).map(rm => {
@@ -1867,6 +2674,7 @@
     const cmd = el.dataset.act;
     const s = cur();
 
+    if (cmd.startsWith('d:')) return handleDoorsAction(cmd, el, e);
     if (cmd === 'lang') { state.lang = state.lang==='en'?'zh':'en'; sfx.pop(); return render(); }
     if (cmd === 'sound') { soundOn = !soundOn; return render(); }
     if (cmd === 'goTitle') { state.route = 'title'; state.showVictory = false; sfx.pop(); return render(); }
